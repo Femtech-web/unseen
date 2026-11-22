@@ -1,0 +1,30 @@
+# Feasibility gates (before the full build)
+
+The full build starts only if every gate passes. Each gate states its pass rule before the run.
+
+| Gate | Question | Pass rule | Status |
+|---|---|---|---|
+| F1 Rules parity | Do the encrypted contract, plaintext Solidity and TS rules agree? | 0 mismatches | **PASS.** All 8,464 cases of target, hunter and draw, plus scan bands. 18+ encrypted hunts checked against hidden state every turn, all audited consistent onchain |
+| F2 Cost | Does a turn fit Sepolia's live HCU limits with headroom? | ≤ 50% of 20M total and 5M depth | **PASS locally**: ≤ 10.8% and ≤ 11.8%. Recheck on Sepolia |
+| F3 Leakage | Can public data locate the courier? | ACL, refusals, cost independence; statistical peeker no better than prior | **PARTIAL.** First three pass. Sepolia timing and peeker run pending |
+| F4 Skill | Does deduction beat luck? | Large gap between deduction, deaf and random play | **PASS (simulated, rules v2)**: 73.0% vs 35.2% vs 0.8% |
+| F5 Speed | What does a player actually wait on Sepolia? | Over 5 hunts: scan wait p50 ≤ 20 s and p90 ≤ 30 s; a net including its proof p50 ≤ 40 s; audit end to end; 0 unrecovered failures | **PASS (run 1, 4 complete hunts):** scan 12.3 s p50 / 18.8 s p90, net 18.7 s p50. Every audit consistent onchain and offchain. One stale-RPC revert, recovered and fixed. Run 2 (5 hunts, JSON with all tx hashes) in progress. [speed.md](speed.md) |
+| F6 Fun | Do real people, including non-crypto players, enjoy it? | 6+ testers, 3+ outside crypto, using a plaintext prototype with Sepolia-measured delays. Understand turn 1 unaided: 5/6. Finish a hunt: 5/6. Start another unprompted: 4/6. First-hunt capture rate 30–70% | **IN PROGRESS:** prototype built ([playtest.md](playtest.md)). The first AI tester's findings are fixed: four bands, plan while waiting, clearer rules, closable help. Human sessions are next |
+
+## If a gate fails
+
+- **F5 too slow:** the redesign must be based on the measured numbers. Options:
+  - plan-ahead input while the transaction confirms;
+  - two moves per transaction;
+  - session keys, so the player never sees a wallet prompt mid-hunt;
+  - an asynchronous daily hunt.
+- **F6 not fun:** tune the map, radii, turns and nets using the simulator. If it still fails, fall back to Tell, the runner-up concept.
+- **F3 leak found:** fix it before anything else. A leak is the one result that invalidates the premise.
+
+## Reproduce
+
+```
+make test          # rules + contracts (FHEVM mock): parity, confidentiality, adversarial, cost
+make sim           # skill-vs-luck balance → docs/results/balance-district-1.json
+make bench-sepolia # live latency (needs .secrets/sepolia-deployer.key funded) → docs/results/sepolia-latency-*.json
+```

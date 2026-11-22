@@ -1,0 +1,32 @@
+# ---- secrets and local configuration: never committed ----
+.env
+.env.*
+!.env.example
+.secrets/
+*.key
+*.pem
+
+# ---- never-public material ----
+private-notes/
+research/
+measurements/
+
+# ---- third-party clones (read-only references) ----
+third_party/*
+
+# ---- build outputs and caches ----
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+coverage/
+contracts/evm/artifacts/
+contracts/evm/cache/
+contracts/evm/types/
+contracts/evm/deployments/localhost/
+.DS_Store
+*.tsbuildinfo
+
+# ---- local rehearsal artifacts ----
+deployments/localhost.json
+docs/results/localhost-*

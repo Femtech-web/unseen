@@ -1,0 +1,15 @@
+{
+  "measuredAt": "2026-11-22",
+  "network": "sepolia",
+  "arena": "0x2894B89d45dD73C53B65EED58D47247F6A5d56EB",
+  "method": "gasUsed from the receipts of every transaction that emitted an arena event (48 txs, deployment block to latest)",
+  "gasUsed": {
+    "startHunt": { "n": 6, "min": 1085602, "max": 1183522 },
+    "play": { "n": 29, "min": 1711858, "max": 1874557 },
+    "resolveCatch": { "n": 5, "min": 370138, "max": 372108 },
+    "conclude": { "n": 4, "min": 1271244, "max": 3089923, "note": "grows with turns: 3 turns → 1.27M, 8 turns → 3.09M" },
+    "audit": { "n": 4, "min": 619100, "max": 1092378 }
+  },
+  "versusMock": "Sepolia's host contracts cost 2–4× the local mock's gas (hcu-local.json gasMax). HCU is priced per operation type and is unaffected.",
+  "perHunt": "≈ 16M gas for a 6-turn hunt with one net"
+}

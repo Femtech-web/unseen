@@ -1,0 +1,336 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.27;
+
+import {FHE, ebool, euint8, euint64} from "@fhevm/solidity/lib/FHE.sol";
+import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
+import {Bitboard} from "./board/Bitboard.sol";
+import {HuntRules} from "./board/HuntRules.sol";
+
+/// @title HuntArena — hunt a target whose cell exists only as a ciphertext.
+/// @notice The target's position is a one-hot euint64. No account is ever granted access to it or to the
+/// draws that move it: only this contract computes on them, and the threshold KMS decrypts them for the
+/// public once the hunt is over. Every value that drives the hunt is then audited against HuntRules.
+contract HuntArena is ZamaEthereumConfig {
+    enum Status {
+        None,
+        Active,
+        PendingCatch,
+        Captured,
+        Escaped,
+        Abandoned
+    }
+
+    enum Audit {
+        None,
+        Consistent,
+        Inconsistent
+    }
+
+    struct Hunt {
+        address player;
+        uint8 hunter;
+        uint8 turn;
+        uint8 netsUsed;
+        Status status;
+        bool concluded;
+        Audit audit;
+        euint8 spawnIndex;
+        euint64 start;
+        euint64 target;
+    }
+
+    struct TurnLog {
+        uint8 hunter;
+        uint8 action;
+        euint8 draw;
+        /// @dev Scan band (0 cold, 1 cool, 2 warm, 3 hot) or catch result (1 netted, 0 missed).
+        euint8 result;
+        euint64 targetAfter;
+    }
+
+    uint64 public immutable walk;
+    uint8 public immutable hunterStart;
+    uint64 public immutable spawns;
+
+    uint256 public huntCount;
+    mapping(uint256 huntId => Hunt) private _hunts;
+    mapping(uint256 huntId => TurnLog[]) private _turns;
+
+    event HuntStarted(uint256 indexed huntId, address indexed player, uint8 hunter);
+    event TurnPlayed(uint256 indexed huntId, uint8 turn, uint8 hunter, uint8 action, bytes32 result);
+    event CatchResolved(uint256 indexed huntId, uint8 turn, bool netted);
+    event HuntEnded(uint256 indexed huntId, Status status, uint8 turns);
+    event HuntConcluded(uint256 indexed huntId, bytes32[] transcript);
+    event HuntAudited(uint256 indexed huntId, bool consistent, uint256 firstMismatch);
+
+    error NotPlayer();
+    error WrongStatus(Status status);
+    error OutOfReach(uint8 from, uint8 dest);
+    error UnknownAction(uint8 action);
+    error NoNetsLeft();
+    error AlreadyConcluded();
+    error NotConcluded();
+    error AlreadyAudited();
+
+    constructor(uint64 walk_, uint8 hunterStart_, uint64 spawns_) {
+        HuntRules.validate(HuntRules.District(walk_, hunterStart_, spawns_));
+        walk = walk_;
+        hunterStart = hunterStart_;
+        spawns = spawns_;
+    }
+
+    // ───────────────────────────── play ─────────────────────────────
+
+    function startHunt() external returns (uint256 huntId) {
+        huntId = ++huntCount;
+        euint8 spawnIndex = FHE.randEuint8(HuntRules.SPAWN_COUNT);
+        euint64 start = _spawnBoard(spawnIndex);
+
+        FHE.allowThis(spawnIndex);
+        FHE.allowThis(start);
+        _hunts[huntId] = Hunt({
+            player: msg.sender,
+            hunter: hunterStart,
+            turn: 0,
+            netsUsed: 0,
+            status: Status.Active,
+            concluded: false,
+            audit: Audit.None,
+            spawnIndex: spawnIndex,
+            start: start,
+            target: start
+        });
+        emit HuntStarted(huntId, msg.sender, hunterStart);
+    }
+
+    /// @notice Move up to MOVE_RANGE streets, then scan (private band) or throw the net (public result).
+    function play(uint256 huntId, uint8 dest, uint8 action) external {
+        Hunt storage hunt = _hunts[huntId];
+        if (hunt.player != msg.sender) revert NotPlayer();
+        if (hunt.status != Status.Active) revert WrongStatus(hunt.status);
+        if (!HuntRules.isLegalDestination(_district(), hunt.hunter, dest)) revert OutOfReach(hunt.hunter, dest);
+        if (action > HuntRules.ACTION_CATCH) revert UnknownAction(action);
+        if (action == HuntRules.ACTION_CATCH) {
+            if (hunt.netsUsed == HuntRules.NETS) revert NoNetsLeft();
+            hunt.netsUsed += 1;
+        }
+
+        euint64 target = hunt.target;
+        euint8 draw = FHE.randEuint8(HuntRules.DRAW_BOUND);
+        euint64 moved = _moveTarget(target, dest, draw);
+        euint8 result;
+        euint64 targetAfter;
+
+        if (action == HuntRules.ACTION_SCAN) {
+            ebool hot = FHE.ne(FHE.and(target, Bitboard.ring(dest, HuntRules.HOT_RADIUS)), 0);
+            ebool warm = FHE.ne(FHE.and(target, Bitboard.ring(dest, HuntRules.WARM_RADIUS)), 0);
+            ebool cool = FHE.ne(FHE.and(target, Bitboard.ring(dest, HuntRules.COOL_RADIUS)), 0);
+            result = FHE.add(FHE.add(FHE.asEuint8(hot), FHE.asEuint8(warm)), FHE.asEuint8(cool));
+            targetAfter = moved;
+            FHE.allow(result, msg.sender);
+        } else {
+            ebool netted = FHE.ne(FHE.and(target, Bitboard.ring(dest, HuntRules.NET_RADIUS)), 0);
+            result = FHE.asEuint8(netted);
+            targetAfter = FHE.select(netted, target, moved);
+            FHE.makePubliclyDecryptable(result);
+        }
+
+        FHE.allowThis(draw);
+        FHE.allowThis(result);
+        FHE.allowThis(targetAfter);
+        _turns[huntId].push(TurnLog(dest, action, draw, result, targetAfter));
+
+        hunt.hunter = dest;
+        hunt.target = targetAfter;
+        hunt.turn += 1;
+        emit TurnPlayed(huntId, hunt.turn, dest, action, FHE.toBytes32(result));
+
+        if (action == HuntRules.ACTION_CATCH) {
+            hunt.status = Status.PendingCatch;
+        } else if (hunt.turn == HuntRules.MAX_TURNS) {
+            _end(huntId, hunt, Status.Escaped);
+        }
+    }
+
+    /// @notice Settles the latest net with the KMS-signed cleartext. Anyone may relay the proof.
+    function resolveCatch(uint256 huntId, bool netted, bytes calldata decryptionProof) external {
+        Hunt storage hunt = _hunts[huntId];
+        if (hunt.status != Status.PendingCatch) revert WrongStatus(hunt.status);
+        TurnLog storage last = _turns[huntId][hunt.turn - 1];
+
+        bytes32[] memory handles = new bytes32[](1);
+        handles[0] = FHE.toBytes32(last.result);
+        FHE.checkSignatures(handles, abi.encode(uint8(netted ? 1 : 0)), decryptionProof);
+
+        emit CatchResolved(huntId, hunt.turn, netted);
+        if (netted) _end(huntId, hunt, Status.Captured);
+        else if (hunt.turn == HuntRules.MAX_TURNS) _end(huntId, hunt, Status.Escaped);
+        else hunt.status = Status.Active;
+    }
+
+    function abandon(uint256 huntId) external {
+        Hunt storage hunt = _hunts[huntId];
+        if (hunt.player != msg.sender) revert NotPlayer();
+        if (hunt.status != Status.Active && hunt.status != Status.PendingCatch) revert WrongStatus(hunt.status);
+        _end(huntId, hunt, Status.Abandoned);
+    }
+
+    // ──────────────────────── conclude and audit ────────────────────────
+
+    /// @notice Once a hunt is over, opens its whole hidden transcript to public decryption.
+    function conclude(uint256 huntId) external {
+        Hunt storage hunt = _hunts[huntId];
+        if (!_isOver(hunt.status)) revert WrongStatus(hunt.status);
+        if (hunt.concluded) revert AlreadyConcluded();
+        hunt.concluded = true;
+
+        bytes32[] memory handles = transcriptHandles(huntId);
+        FHE.makePubliclyDecryptable(hunt.spawnIndex);
+        FHE.makePubliclyDecryptable(hunt.start);
+        TurnLog[] storage turns = _turns[huntId];
+        for (uint256 t = 0; t < turns.length; t++) {
+            FHE.makePubliclyDecryptable(turns[t].draw);
+            FHE.makePubliclyDecryptable(turns[t].result);
+            FHE.makePubliclyDecryptable(turns[t].targetAfter);
+        }
+        emit HuntConcluded(huntId, handles);
+    }
+
+    /// @notice Verifies the KMS signatures over the decrypted transcript, then re-executes HuntRules on it:
+    /// the spawn, every scan band, every net result and every target move must match. The verdict is
+    /// recorded rather than reverted so a mismatch is itself public evidence.
+    function audit(uint256 huntId, bytes calldata cleartexts, bytes calldata decryptionProof) external {
+        Hunt storage hunt = _hunts[huntId];
+        if (!hunt.concluded) revert NotConcluded();
+        if (hunt.audit != Audit.None) revert AlreadyAudited();
+        FHE.checkSignatures(transcriptHandles(huntId), cleartexts, decryptionProof);
+
+        uint256 mismatch = _replay(huntId, cleartexts);
+        bool consistent = mismatch == type(uint256).max;
+        hunt.audit = consistent ? Audit.Consistent : Audit.Inconsistent;
+        emit HuntAudited(huntId, consistent, mismatch);
+    }
+
+    // ───────────────────────────── views ─────────────────────────────
+
+    /// @notice Handle order: spawnIndex, start, then per turn: draw, result, targetAfter.
+    function transcriptHandles(uint256 huntId) public view returns (bytes32[] memory handles) {
+        Hunt storage hunt = _hunts[huntId];
+        TurnLog[] storage turns = _turns[huntId];
+        handles = new bytes32[](2 + 3 * turns.length);
+        handles[0] = FHE.toBytes32(hunt.spawnIndex);
+        handles[1] = FHE.toBytes32(hunt.start);
+        for (uint256 t = 0; t < turns.length; t++) {
+            handles[2 + 3 * t] = FHE.toBytes32(turns[t].draw);
+            handles[3 + 3 * t] = FHE.toBytes32(turns[t].result);
+            handles[4 + 3 * t] = FHE.toBytes32(turns[t].targetAfter);
+        }
+    }
+
+    function huntOf(
+        uint256 huntId
+    )
+        external
+        view
+        returns (address player, uint8 hunter, uint8 turn, uint8 netsUsed, Status status, bool concluded, Audit verdict)
+    {
+        Hunt storage hunt = _hunts[huntId];
+        return (hunt.player, hunt.hunter, hunt.turn, hunt.netsUsed, hunt.status, hunt.concluded, hunt.audit);
+    }
+
+    function turnOf(
+        uint256 huntId,
+        uint256 index
+    ) external view returns (uint8 hunter, uint8 action, bytes32 draw, bytes32 result, bytes32 targetAfter) {
+        TurnLog storage t = _turns[huntId][index];
+        return (t.hunter, t.action, FHE.toBytes32(t.draw), FHE.toBytes32(t.result), FHE.toBytes32(t.targetAfter));
+    }
+
+    function targetHandle(uint256 huntId) external view returns (bytes32) {
+        return FHE.toBytes32(_hunts[huntId].target);
+    }
+
+    // ─────────────────────────── internals ───────────────────────────
+
+    function _district() private view returns (HuntRules.District memory) {
+        return HuntRules.District(walk, hunterStart, spawns);
+    }
+
+    function _spawnBoard(euint8 index) private returns (euint64 board) {
+        uint8 last = HuntRules.SPAWN_COUNT - 1;
+        board = FHE.asEuint64(Bitboard.bit(uint8(spawns >> (8 * last))));
+        for (uint8 k = last; k > 0; k--) {
+            uint8 cell = uint8(spawns >> (8 * (k - 1)));
+            board = FHE.select(FHE.eq(index, k - 1), FHE.asEuint64(Bitboard.bit(cell)), board);
+        }
+    }
+
+    /// @dev HuntRules.moveTarget over ciphertexts. All four exits are evaluated and the draw picks, without
+    /// branching, which clockwise priority order applies, so the op graph never depends on hidden values.
+    function _moveTarget(euint64 target, uint8 hunter, euint8 draw) private returns (euint64) {
+        uint64 safe = ~Bitboard.ring(hunter, HuntRules.DANGER_RADIUS);
+        euint64[4] memory exits;
+        ebool[4] memory open;
+        exits[Bitboard.NORTH] = FHE.and(FHE.shr(target, 8), Bitboard.dirMask(Bitboard.NORTH, walk) & safe);
+        exits[Bitboard.EAST] = FHE.and(FHE.shl(target, 1), Bitboard.dirMask(Bitboard.EAST, walk) & safe);
+        exits[Bitboard.SOUTH] = FHE.and(FHE.shl(target, 8), Bitboard.dirMask(Bitboard.SOUTH, walk) & safe);
+        exits[Bitboard.WEST] = FHE.and(FHE.shr(target, 1), Bitboard.dirMask(Bitboard.WEST, walk) & safe);
+        for (uint8 dir = 0; dir < 4; dir++) open[dir] = FHE.ne(exits[dir], 0);
+
+        euint64 chosen = _firstOpen(exits, open, target, 3);
+        for (uint8 rho = 3; rho > 0; rho--) {
+            chosen = FHE.select(FHE.eq(draw, rho - 1), _firstOpen(exits, open, target, rho - 1), chosen);
+        }
+        return chosen;
+    }
+
+    function _firstOpen(
+        euint64[4] memory exits,
+        ebool[4] memory open,
+        euint64 stay,
+        uint8 first
+    ) private returns (euint64 chosen) {
+        chosen = stay;
+        for (uint8 k = 4; k > 0; k--) {
+            uint8 dir = (first + k - 1) % 4;
+            chosen = FHE.select(open[dir], exits[dir], chosen);
+        }
+    }
+
+    function _replay(uint256 huntId, bytes calldata words) private view returns (uint256 mismatch) {
+        TurnLog[] storage turns = _turns[huntId];
+        HuntRules.District memory d = _district();
+        uint256 spawnIndex = _word(words, 0);
+        if (spawnIndex >= HuntRules.SPAWN_COUNT) return 0;
+        uint8 position = HuntRules.spawnCell(d, uint8(spawnIndex));
+        if (_word(words, 1) != Bitboard.bit(position)) return 1;
+
+        for (uint256 t = 0; t < turns.length; t++) {
+            uint256 base = 2 + 3 * t;
+            uint256 draw = _word(words, base);
+            if (draw >= HuntRules.DRAW_BOUND) return base;
+            uint8 hunter = turns[t].hunter;
+            bool netted = turns[t].action == HuntRules.ACTION_CATCH && HuntRules.caught(position, hunter);
+            uint8 expected = turns[t].action == HuntRules.ACTION_SCAN
+                ? HuntRules.scanBand(position, hunter)
+                : (netted ? 1 : 0);
+            if (_word(words, base + 1) != expected) return base + 1;
+            if (!netted) position = HuntRules.moveTarget(d.walk, position, hunter, uint8(draw));
+            if (_word(words, base + 2) != Bitboard.bit(position)) return base + 2;
+        }
+        return type(uint256).max;
+    }
+
+    function _word(bytes calldata data, uint256 index) private pure returns (uint256 value) {
+        value = uint256(bytes32(data[32 * index:32 * index + 32]));
+    }
+
+    function _end(uint256 huntId, Hunt storage hunt, Status status) private {
+        hunt.status = status;
+        emit HuntEnded(huntId, status, hunt.turn);
+    }
+
+    function _isOver(Status status) private pure returns (bool) {
+        return status == Status.Captured || status == Status.Escaped || status == Status.Abandoned;
+    }
+}

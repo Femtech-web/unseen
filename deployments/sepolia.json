@@ -1,0 +1,22 @@
+{
+  "chainId": 11155111,
+  "deployer": "0x853c690357837F1F079B8a89484E264e1653C364",
+  "deployedAt": "2026-11-22T18:38:14.935Z",
+  "district": {
+    "walk": "17283631740543145463",
+    "hunterStart": 56,
+    "spawns": "3973333847093216256"
+  },
+  "contracts": {
+    "HuntArena": {
+      "address": "0x90C44e00f8C43A581bd121c8002459ce1570F24A",
+      "tx": "0xc64b85a2d87828661de6d706d9eec6542203a6d5d60e59fd2b1b80aa4e26822c",
+      "block": 12190518
+    },
+    "GlassArena": {
+      "address": "0x89a42439d0064171D3C5b8498bAc9fa10eEA8CFe",
+      "tx": "0xa55aaba9d11e35e3d1c48076f0bc48b4a61a10b69690a9cec5b1c2b0d742206c",
+      "block": 12190519
+    }
+  }
+}

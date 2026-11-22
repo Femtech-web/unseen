@@ -1,0 +1,59 @@
+{
+  "measuredAt": "2026-11-22T18:36:29.928Z",
+  "environment": "hardhat + @fhevm/hardhat-plugin 0.4.2 mock (host-contracts 0.10.0), @fhevm/solidity 0.11.1",
+  "caveat": "HCU prices come from the mock's HCULimit; Sepolia runs HCULimit v0.5.0 and confirms on deployment.",
+  "sepoliaLimits": {
+    "maxHCUPerTx": 20000000,
+    "maxHCUDepthPerTx": 5000000
+  },
+  "profile": {
+    "startHunt": {
+      "samples": 5,
+      "gasMax": 421480,
+      "hcuMax": 793256,
+      "hcuDepthMax": 463000,
+      "hcuShareOfSepoliaTxLimit": 0.0397,
+      "depthShareOfSepoliaLimit": 0.0926
+    },
+    "play:scan": {
+      "samples": 24,
+      "gasMax": 902509,
+      "hcuMax": 2371096,
+      "hcuDepthMax": 537000,
+      "hcuShareOfSepoliaTxLimit": 0.1186,
+      "depthShareOfSepoliaLimit": 0.1074
+    },
+    "play:catch": {
+      "samples": 12,
+      "gasMax": 766940,
+      "hcuMax": 2014032,
+      "hcuDepthMax": 592000,
+      "hcuShareOfSepoliaTxLimit": 0.1007,
+      "depthShareOfSepoliaLimit": 0.1184
+    },
+    "resolveCatch": {
+      "samples": 12,
+      "gasMax": 98088,
+      "hcuMax": 0,
+      "hcuDepthMax": 0,
+      "hcuShareOfSepoliaTxLimit": 0,
+      "depthShareOfSepoliaLimit": 0
+    },
+    "conclude": {
+      "samples": 5,
+      "gasMax": 828522,
+      "hcuMax": 0,
+      "hcuDepthMax": 0,
+      "hcuShareOfSepoliaTxLimit": 0,
+      "depthShareOfSepoliaLimit": 0
+    },
+    "audit": {
+      "samples": 5,
+      "gasMax": 979004,
+      "hcuMax": 0,
+      "hcuDepthMax": 0,
+      "hcuShareOfSepoliaTxLimit": 0,
+      "depthShareOfSepoliaLimit": 0
+    }
+  }
+}

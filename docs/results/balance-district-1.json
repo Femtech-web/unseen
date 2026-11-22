@@ -1,0 +1,103 @@
+{
+  "map": "district-1",
+  "rules": {
+    "maxTurns": 8,
+    "moveRange": 2,
+    "hotRadius": 1,
+    "warmRadius": 3,
+    "coolRadius": 5,
+    "netRadius": 1,
+    "dangerRadius": 1,
+    "nets": 3,
+    "drawBound": 4
+  },
+  "hunts": 3000,
+  "seed": 1,
+  "reports": [
+    {
+      "policy": "random",
+      "hunts": 3000,
+      "captureRate": 0.008333333333333333,
+      "meanTurnsToCapture": 5.64,
+      "capturesByTurn": [
+        0,
+        0,
+        1,
+        3,
+        9,
+        5,
+        5,
+        2
+      ],
+      "catchAttemptsPerHunt": 2.1323333333333334
+    },
+    {
+      "policy": "deaf@0.5",
+      "hunts": 3000,
+      "captureRate": 0.352,
+      "meanTurnsToCapture": 6.714015151515151,
+      "capturesByTurn": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        584,
+        190,
+        282
+      ],
+      "catchAttemptsPerHunt": 2.5473333333333334
+    },
+    {
+      "policy": "deduction@0.35",
+      "hunts": 3000,
+      "captureRate": 0.6973333333333334,
+      "meanTurnsToCapture": 6.440248565965583,
+      "capturesByTurn": [
+        0,
+        0,
+        0,
+        74,
+        553,
+        347,
+        614,
+        504
+      ],
+      "catchAttemptsPerHunt": 2.1526666666666667
+    },
+    {
+      "policy": "deduction@0.5",
+      "hunts": 3000,
+      "captureRate": 0.7303333333333333,
+      "meanTurnsToCapture": 6.450935645823825,
+      "capturesByTurn": [
+        0,
+        0,
+        0,
+        76,
+        421,
+        576,
+        675,
+        443
+      ],
+      "catchAttemptsPerHunt": 2.0656666666666665
+    },
+    {
+      "policy": "deduction@0.65",
+      "hunts": 3000,
+      "captureRate": 0.7396666666666667,
+      "meanTurnsToCapture": 6.493014871563767,
+      "capturesByTurn": [
+        0,
+        0,
+        0,
+        76,
+        373,
+        627,
+        667,
+        476
+      ],
+      "catchAttemptsPerHunt": 2.064
+    }
+  ]
+}
