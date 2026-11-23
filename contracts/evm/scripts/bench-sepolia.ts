@@ -11,6 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import { ethers, fhevm, network } from "hardhat";
 import { resolve } from "path";
 import { districtArgs } from "../test/helpers/district";
+import { liveFees } from "./lib/fees";
 import { checkTranscript } from "./lib/transcript";
 
 const HUNTS = Number(process.env.HUNTS ?? 2);
@@ -65,11 +66,7 @@ async function main() {
   let nonce = await ethers.provider.getTransactionCount(player!.address, "pending");
   let fees = { maxFeePerGas: 0n, maxPriorityFeePerGas: 0n };
   const refreshFees = async () => {
-    // Sepolia blocks are far from full: the node's suggested tip (a few wei) lands in the next block.
-    const block = await ethers.provider.getBlock("latest");
-    const suggested = BigInt(await ethers.provider.send("eth_maxPriorityFeePerGas", []));
-    const tip = suggested > 1_000_000n ? suggested : 1_000_000n;
-    fees = { maxFeePerGas: (block!.baseFeePerGas ?? 0n) * 3n + tip, maxPriorityFeePerGas: tip };
+    fees = await liveFees();
   };
 
   const send = async (kind: keyof typeof GAS, pending: (overrides: Overrides) => Promise<ContractTransactionResponse>) => {

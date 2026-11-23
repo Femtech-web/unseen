@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from "fs";
 import { ethers, network } from "hardhat";
 import { resolve } from "path";
 import { districtArgs } from "../test/helpers/district";
+import { liveFees } from "./lib/fees";
 
 async function main() {
   const [deployer] = await ethers.getSigners();
@@ -12,7 +13,7 @@ async function main() {
 
   const deployments: Record<string, unknown> = {};
   for (const name of ["HuntArena", "GlassArena"]) {
-    const contract = await ethers.deployContract(name, args);
+    const contract = await ethers.deployContract(name, args, await liveFees());
     const receipt = await contract.deploymentTransaction()!.wait();
     deployments[name] = { address: await contract.getAddress(), tx: receipt!.hash, block: receipt!.blockNumber };
     console.log(`${name} ${await contract.getAddress()} (tx ${receipt!.hash})`);

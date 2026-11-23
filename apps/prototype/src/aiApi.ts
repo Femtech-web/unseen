@@ -1,6 +1,6 @@
 import { DISTRICT_ONE, RULES, SIZE, cellAt, cells, has, legalDestinations, type Action, type Cell } from '@blackops/rules';
 import { COLS, cellName } from './components/Board';
-import { describe } from './components/TurnPanel';
+import { describe } from './components/Controls';
 import { trailOf } from './components/EndPanel';
 import { RULES_TEXT } from './components/Intro';
 import type { HuntController } from './useHunt';

@@ -1,14 +1,14 @@
-import { RULES } from '@blackops/rules';
+import { LEVELS, RULES } from '@blackops/rules';
 import { useEffect, useRef } from 'react';
 import { PROFILES, type ProfileId } from '../latency';
-import type { Settings } from '../useHunt';
+import type { LevelId, Settings } from '../useHunt';
 
 export const RULES_TEXT = [
-  'A courier is hiding somewhere in the Underpass. Nobody knows where, not even us.',
-  `You have ${RULES.maxTurns} turns. Every turn has two steps: move up to 2 streets (or stay), then Scan or Throw a net.`,
-  'Scan tells only you how close it is, counting squares straight across the grid (through buildings, diagonals count 2): HOT within 1, WARM 2–3, COOL 4–5, COLD 6+.',
-  `A net covers your square and the 4 squares touching its sides (not diagonals). You have ${RULES.nets} nets.`,
-  'After every turn the courier moves one street. It never steps next to you, so standing at the mouth of a dead end traps it.',
+  'Something is hiding in the city. Every step gives you a clue. Find it before it escapes.',
+  'Tap a square up to 2 steps away to step there. You hear how close it is: Hot (next to you), Warm (2–3 squares), Cool (4–5), Cold (6+). Distance counts straight across the map, through buildings.',
+  'Step onto its square and you find it. The purple glow shows every square it can still be on.',
+  `Close but not sure? Choose Throw net and tap a square: the net covers that square and the 4 touching it (not diagonals), but gives no clue. You have ${RULES.nets} nets and ${RULES.maxTurns} turns.`,
+  'Level 1: the package stands still. Level 2: the courier sneaks one square away after every turn, and never steps next to you.',
 ];
 
 interface Props {
@@ -44,35 +44,46 @@ export function Intro({ settings, onSettings, midHunt, onStart, onClose }: Props
         <button type="button" className="close" aria-label="Close" onClick={onClose}>
           ×
         </button>
-        <p className="kicker">BLACKOPS · playtest</p>
-        <h1 id="intro-title">Catch the courier nobody can see.</h1>
-        <p className="lede">{RULES_TEXT[0]}</p>
-        <ul className="cards">
+        <h1 id="intro-title">Something is hiding in the city.</h1>
+        <p className="lede">Every step gives you a clue: hot or cold. Find it before it escapes. Nobody knows where it is, not even us.</p>
+        <ol className="steps">
           <li>
-            <span className="card-icon move" aria-hidden="true" />
-            <strong>1 · Move</strong>
-            <span>up to 2 streets (or stay), then:</span>
-          </li>
-          <li>
-            <span className="card-icon scan" aria-hidden="true" />
-            <strong>2 · Scan</strong>
+            <span className="step-icon walk" aria-hidden="true" />
             <span>
-              <b className="hot">HOT</b> ≤1 · <b className="warm">WARM</b> 2–3 · <b className="cool">COOL</b> 4–5 · <b className="cold">COLD</b> 6+
-              squares, straight through buildings
+              <strong>Tap a square to step there.</strong> You hear if you are getting <b className="hot">warmer</b> or <b className="cold">colder</b>.
             </span>
           </li>
           <li>
-            <span className="card-icon net" aria-hidden="true" />
-            <strong>or Net</strong>
-            <span>covers a + shape: your square and the 4 touching it · {RULES.nets} nets</span>
+            <span className="step-icon glow" aria-hidden="true" />
+            <span>
+              <strong>Follow the purple glow.</strong> It shows every square it can still be on.
+            </span>
           </li>
-        </ul>
-        <p className="lede small">It moves one street after every turn and never steps next to you. Stand at the mouth of a dead end and it is trapped.</p>
-
-        <div className="settings">
+          <li>
+            <span className="step-icon net" aria-hidden="true" />
+            <span>
+              <strong>Step onto it to find it.</strong> Not sure which square? Throw a net over 5 squares ({RULES.nets} nets).
+            </span>
+          </li>
+        </ol>
+        <p className="why">
+          It is hidden with encryption on Ethereum, so no one can peek, and every hunt is proven fair at the end.
+        </p>
+        <button ref={start} type="button" className="primary big" onClick={midHunt ? onClose : onStart}>
+          {midHunt ? 'Back to the hunt' : 'Start'}
+        </button>
+        <details className="options">
+          <summary>Options</summary>
+          <label className="select">
+            <span>Level</span>
+            <select value={settings.level} onChange={(e) => onSettings({ ...settings, level: e.target.value as LevelId })}>
+              <option value="package">1 · {LEVELS.package.name} (stands still)</option>
+              <option value="courier">2 · {LEVELS.courier.name} (moves)</option>
+            </select>
+          </label>
           <label className="toggle">
             <input type="checkbox" checked={settings.assist} onChange={(e) => onSettings({ ...settings, assist: e.target.checked })} />
-            <span>Show where it could be</span>
+            <span>Show the purple glow</span>
           </label>
           <label className="select">
             <span>Network speed</span>
@@ -84,11 +95,8 @@ export function Intro({ settings, onSettings, midHunt, onStart, onClose }: Props
               ))}
             </select>
           </label>
-          <p className="fineprint">{PROFILES[settings.profile].blurb}</p>
-        </div>
-        <button ref={start} type="button" className="primary big" onClick={midHunt ? onClose : onStart}>
-          {midHunt ? 'Back to the hunt' : 'Start the hunt'}
-        </button>
+          <p className="fineprint">{PROFILES[settings.profile].blurb} Keyboard: arrow keys look around, Enter acts, N for the net.</p>
+        </details>
       </div>
     </div>
   );

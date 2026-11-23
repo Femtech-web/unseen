@@ -53,6 +53,12 @@ export class Belief {
     this.normalize();
   }
 
+  /** Under stepFinds, a scan that did not find it also rules out the square the hunter stepped on. */
+  observeStepMiss(hunter: Cell): void {
+    this.p[hunter] = 0;
+    this.normalize();
+  }
+
   observeCatchMiss(hunter: Cell): void {
     const net = netMask(hunter);
     for (let c = 0; c < CELLS; c++) if (has(net, c)) this.p[c] = 0;

@@ -1,6 +1,7 @@
-import { cells, manhattan, type Cell } from './board.js';
+import { cells, type Cell } from './board.js';
 import { Belief } from './belief.js';
-import { BAND_COUNT, RULES, legalDestinations, netMask, scanBand, type Action, type HunterView } from './rules.js';
+import { streetDistance } from './map.js';
+import { BAND_COUNT, legalDestinations, netMask, scanBand, type Action, type HunterView } from './rules.js';
 
 export type Rng = () => number;
 
@@ -50,7 +51,7 @@ export function deductionHunter(catchThreshold = 0.5, listens = true): HunterPol
     listens,
     decide(state, belief) {
       const net = bestNet(state, belief);
-      const turnsLeft = RULES.maxTurns - state.turn;
+      const turnsLeft = state.level.maxTurns - state.turn;
       const mustUseNets = state.netsLeft > 0 && state.netsLeft >= turnsLeft;
       if (state.netsLeft > 0 && (net.mass >= catchThreshold || mustUseNets)) return { dest: net.dest, action: 'catch' };
       return { dest: bestScan(state, belief), action: 'scan' };
@@ -71,7 +72,8 @@ function bestScan(state: HunterView, belief: Belief): Cell {
   let best = { dest: state.hunter, score: Infinity };
   const support = belief.support();
   for (const dest of cells(legalDestinations(state.map, state.hunter))) {
-    // Expected remaining entropy after hearing the band, with a small pull toward the mass.
+    // Expected remaining entropy after hearing the band, with a pull toward the mass along the streets
+    // (straight-line distance strands the hunter behind walls once the target is pinned down).
     const masses = belief.bandMasses(dest);
     let expected = 0;
     for (let band = 0; band < BAND_COUNT; band++) {
@@ -86,8 +88,9 @@ function bestScan(state: HunterView, belief: Belief): Cell {
       expected += m * h;
     }
     let distance = 0;
-    for (const c of support) distance += belief.prob(c) * manhattan(dest, c);
-    const score = expected + 0.05 * distance;
+    for (const c of support) distance += belief.prob(c) * streetDistance(state.map, dest, c);
+    // Under stepFinds, stepping onto a likely square is itself a catch attempt.
+    const score = expected + 0.05 * distance - (state.level.stepFinds ? 4 * belief.prob(dest) : 0);
     if (score < best.score) best = { dest, score };
   }
   return best.dest;

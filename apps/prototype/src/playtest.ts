@@ -15,6 +15,7 @@ export interface TurnLog {
 export interface HuntLog {
   id: string;
   startedAt: string;
+  level: string;
   profile: ProfileId;
   assist: boolean;
   turns: TurnLog[];
@@ -78,9 +79,9 @@ class PlaytestRecorder {
     this.flush();
   }
 
-  startHunt(profile: ProfileId, assist: boolean, voluntary: boolean): HuntLog {
+  startHunt(profile: ProfileId, assist: boolean, voluntary: boolean, level: string): HuntLog {
     if (this.session.hunts.at(-1)?.turns.length === 0) this.session.hunts.pop();
-    const hunt: HuntLog = { id: uid(), startedAt: new Date().toISOString(), profile, assist, turns: [] };
+    const hunt: HuntLog = { id: uid(), startedAt: new Date().toISOString(), level, profile, assist, turns: [] };
     this.session.hunts.push(hunt);
     if (voluntary) this.session.voluntaryReplays++;
     this.flush();

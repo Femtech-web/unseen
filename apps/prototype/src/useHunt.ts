@@ -1,6 +1,7 @@
 import {
   Belief,
   DISTRICT_ONE,
+  LEVELS,
   RULES,
   SPAWN_COUNT,
   has,
@@ -11,6 +12,7 @@ import {
   type Band,
   type Cell,
   type HuntState,
+  type Level,
   type Mask,
   type TurnRecord,
 } from '@blackops/rules';
@@ -20,7 +22,9 @@ import { playtest, type HuntLog } from './playtest';
 
 export type Phase = 'choose' | 'aim' | 'pending' | 'over';
 
-export type Outcome = { kind: 'scan'; turn: number; dest: Cell; band: Band } | { kind: 'net'; turn: number; dest: Cell; hit: boolean };
+export type Outcome =
+  | { kind: 'scan'; turn: number; dest: Cell; band: Band; found: boolean }
+  | { kind: 'net'; turn: number; dest: Cell; hit: boolean };
 
 export interface Pending {
   readonly action: Action;
@@ -30,9 +34,21 @@ export interface Pending {
   readonly stageStartedAt: number;
 }
 
+export type LevelId = keyof typeof LEVELS;
+
+/**
+ * The prototype plays both levels with hot-and-cold's natural rule: stepping onto the hidden square finds it.
+ * Simulated balance barely moves (docs/concept.md); HuntArena gets it once playtests confirm it.
+ */
+export const PLAY_LEVELS: Record<LevelId, Level> = {
+  package: { ...LEVELS.package, stepFinds: true },
+  courier: { ...LEVELS.courier, stepFinds: true },
+};
+
 export interface Settings {
   profile: ProfileId;
   assist: boolean;
+  level: LevelId;
 }
 
 /** Prototype only: the courier lives in this tab's memory. Onchain it is a ciphertext nobody can read. */
@@ -53,10 +69,10 @@ export interface Model {
 /** Uniform for power-of-two bounds (both draw bounds are), from the browser's CSPRNG. */
 const randomBelow = (bound: number): number => crypto.getRandomValues(new Uint32Array(1))[0]! % bound;
 
-function freshModel(): Model {
+function freshModel(level: LevelId): Model {
   const now = performance.now();
   return {
-    hunt: startHunt(DISTRICT_ONE, randomBelow(SPAWN_COUNT)),
+    hunt: startHunt(DISTRICT_ONE, randomBelow(SPAWN_COUNT), PLAY_LEVELS[level]),
     belief: Belief.initial(DISTRICT_ONE),
     records: [],
     outcomes: [],
@@ -73,14 +89,14 @@ function freshModel(): Model {
 const nextOrigin = (m: Model): Cell => m.pending?.dest ?? m.hunt.hunter;
 
 export function useHunt(settings: Settings) {
-  const [model, setModel] = useState<Model>(freshModel);
+  const [model, setModel] = useState<Model>(() => freshModel(settings.level));
   const modelRef = useRef(model);
   // Side effects (logs, promise resolution) run once, outside state updaters; modelRef is the source of truth.
   const commit = useCallback((next: Model) => {
     modelRef.current = next;
     setModel(next);
   }, []);
-  const [firstLog] = useState(() => playtest.startHunt(settings.profile, settings.assist, false));
+  const [firstLog] = useState(() => playtest.startHunt(settings.profile, settings.assist, false, settings.level));
   const log = useRef<HuntLog>(firstLog);
   const resolvers = useRef<((o: Outcome) => void)[]>([]);
   const settingsRef = useRef(settings);
@@ -92,12 +108,16 @@ export function useHunt(settings: Settings) {
     [model.phase, model.hunt.hunter, model.pending?.dest],
   );
 
-  const newHunt = useCallback((voluntary: boolean) => {
-    const s = settingsRef.current;
-    if (log.current.outcome === undefined && log.current.turns.length > 0) playtest.update(() => (log.current.outcome = 'abandoned'));
-    log.current = playtest.startHunt(s.profile, s.assist, voluntary);
-    commit(freshModel());
-  }, [commit]);
+  const newHunt = useCallback(
+    (voluntary: boolean, level?: LevelId) => {
+      const s = settingsRef.current;
+      const chosen = level ?? s.level;
+      if (log.current.outcome === undefined && log.current.turns.length > 0) playtest.update(() => (log.current.outcome = 'abandoned'));
+      log.current = playtest.startHunt(s.profile, s.assist, voluntary, chosen);
+      commit(freshModel(chosen));
+    },
+    [commit],
+  );
 
   const select = useCallback(
     (cell: Cell) => {
@@ -152,12 +172,16 @@ export function useHunt(settings: Settings) {
       const { state, record } = playTurn(m.hunt, p.dest, p.action, randomBelow(RULES.drawBound));
       const outcome: Outcome =
         p.action === 'scan'
-          ? { kind: 'scan', turn: record.turn, dest: p.dest, band: record.result as Band }
+          ? { kind: 'scan', turn: record.turn, dest: p.dest, band: record.result as Band, found: state.status === 'captured' }
           : { kind: 'net', turn: record.turn, dest: p.dest, hit: record.result === 1 };
       const belief = m.belief.clone();
-      if (outcome.kind === 'scan') belief.observeScan(p.dest, outcome.band);
-      else if (!outcome.hit) belief.observeCatchMiss(p.dest);
-      if (state.status === 'active') belief.advance(DISTRICT_ONE, p.dest);
+      if (outcome.kind === 'scan') {
+        belief.observeScan(p.dest, outcome.band);
+        if (!outcome.found && state.level.stepFinds) belief.observeStepMiss(p.dest);
+      } else if (!outcome.hit) {
+        belief.observeCatchMiss(p.dest);
+      }
+      if (state.status === 'active' && state.level.moving) belief.advance(DISTRICT_ONE, p.dest);
 
       const now = performance.now();
       playtest.update(() => {

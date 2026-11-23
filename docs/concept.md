@@ -1,6 +1,19 @@
 # Concept (codename BLACKOPS)
 
-> **Hunt a target nobody can see — not the players, not the developers, not the chain — and prove afterwards that it never cheated.**
+> **Hot and Cold, played in the dark.** Something is hidden on the map and nobody knows where: not you, not us, not the blockchain. Walk around hearing "warmer" or "colder" until you are close enough to throw your net. Afterwards, the chain proves it never cheated.
+
+**Two levels, same 8 turns and 3 nets:**
+- **Level 1, The Package:** it stands still. Pure Hot and Cold, which anyone gets in seconds.
+- **Level 2, The Courier:** it sneaks one square away after every turn and never steps next to you. This is the full game and the one `HuntArena` implements.
+
+**Stepping onto its square finds it** (prototype since 2026-11-23, after the owner heard HOT three times and never netted). In simulation, careful play is unchanged (level 2: 74.7% → 73.4% over 2,000 hunts, [`step-finds-experiment.ts`](../scripts/sim/step-finds-experiment.ts)). It goes into `HuntArena` once human playtests confirm it.
+
+**In the prototype a turn is one tap:**
+- *Walk & listen* (the default) moves you and scans.
+- *Throw net* moves you and nets.
+
+The contract already plays each turn as move-then-act, so this is presentation, not a rules change. The change followed the owner's playtest on 2026-11-22: "I don't understand the game."
+
 
 Codename only. The public title is undecided: not *Black Ops* (Activision's franchise) and not *Phantom* (zkTable's Blackout uses it). Below, the hidden character is **the courier** (a placeholder).
 
@@ -30,11 +43,13 @@ Each turn is one transaction: **Move** up to 2 streets, then **Scan** or **Net**
 
 Evidence: simulation over 3,000 hunts per policy ([`balance-district-1.json`](results/balance-district-1.json)).
 
-| Policy | Capture rate |
-|---|---|
-| Random play | 0.8% |
-| Same play as below, private scans ignored ("deaf") | 35.2% |
-| Deduction from private scans | 73.0% |
+| Policy | Level 2 (moves) | Level 1 (still) |
+|---|---|---|
+| Random play | 0.8% | 0.8% |
+| Same play as below, private scans ignored ("deaf") | 35.2% | 39.3% |
+| Deduction from private scans | 76.7% | 100% |
+
+Level 1 figures come from 2,000 hunts per policy ([`scripts/sim/level-one-experiment.ts`](../scripts/sim/level-one-experiment.ts), seed 11). The deduction bot walks by street distance. Before that fix, straight-line distance stranded it behind walls, and its rate understated good play (73.0%).
 
 The rules v2 change (four bands, 8 turns, 2026-11-22) followed the first AI playtest: with three bands every first scan read COLD. Four bands cut COLD readings from 71% to 43% of scans, and each hunt is two blocks shorter.
 

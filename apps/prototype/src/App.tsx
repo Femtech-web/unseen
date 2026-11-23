@@ -1,16 +1,15 @@
-import { CELLS, DISTRICT_ONE, RULES, type Action } from '@blackops/rules';
+import { CELLS, DISTRICT_ONE, type Action } from '@blackops/rules';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { installAiApi } from './aiApi';
 import { Board } from './components/Board';
+import { Controls, coachFor } from './components/Controls';
 import { EndPanel, trailOf } from './components/EndPanel';
 import { Intro } from './components/Intro';
-import { TurnPanel, describe } from './components/TurnPanel';
-import { PROFILES, type ProfileId } from './latency';
 import { downloadPlaytest } from './playtest';
 import { useHunt, type Settings } from './useHunt';
 
-const SETTINGS_KEY = 'blackops.settings.v1';
-const DEFAULT_SETTINGS: Settings = { profile: 'optimized', assist: true };
+const SETTINGS_KEY = 'blackops.settings.v2';
+const DEFAULT_SETTINGS: Settings = { profile: 'optimized', assist: true, level: 'package' };
 
 function loadSettings(): Settings {
   try {
@@ -24,12 +23,13 @@ function loadSettings(): Settings {
 export function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [showIntro, setShowIntro] = useState(true);
-  const [preview, setPreview] = useState<Action | null>(null);
+  const [mode, setMode] = useState<Action>('scan');
   const [replayStep, setReplayStep] = useState(0);
   const [replaying, setReplaying] = useState(false);
   const [focusSignal, setFocusSignal] = useState(0);
   const hunt = useHunt(settings);
   const { model } = hunt;
+  const level = model.hunt.level;
   const over = model.phase === 'over';
 
   const controller = useRef(hunt);
@@ -44,9 +44,11 @@ export function App() {
     }
   }, [settings]);
 
+  // Every turn starts in "walk & listen": throwing a net is always a deliberate second choice.
+  useEffect(() => setMode('scan'), [model.outcomes.length]);
   useEffect(() => {
-    if (model.phase !== 'aim') setPreview(null);
-  }, [model.phase]);
+    if (model.hunt.netsLeft === 0) setMode('scan');
+  }, [model.hunt.netsLeft]);
 
   useEffect(() => {
     if (!over) return;
@@ -63,7 +65,7 @@ export function App() {
       setReplaying(false);
       return;
     }
-    const t = setTimeout(() => setReplayStep((s) => s + 1), 700);
+    const t = setTimeout(() => setReplayStep((s) => s + 1), 750);
     return () => clearTimeout(t);
   }, [replaying, replayStep, trail.length]);
 
@@ -73,30 +75,36 @@ export function App() {
     for (let c = 0; c < CELLS; c++) f[c] = model.belief.prob(c);
     return f;
   }, [settings.assist, over, model.belief]);
-  const possible = fog ? fog.filter((v) => v > 1e-9).length : 0;
-
-  const last = model.outcomes.at(-1);
-  const announcement = last ? `${describe(last).title}. ${describe(last).detail}` : '';
+  const possible = useMemo(() => (fog ? Array.from(fog.keys()).filter((c) => fog[c]! > 1e-9) : null), [fog]);
 
   const step = Math.min(replayStep, Math.max(0, trail.length - 1));
   const hunterShown = over ? (step === 0 ? DISTRICT_ONE.hunterStart : model.records[step - 1]!.hunter) : (model.pending?.dest ?? model.hunt.hunter);
   const outcomesShown = over ? model.outcomes.filter((o) => o.turn <= step) : model.outcomes;
-  const currentTurn = Math.min(model.hunt.turn + (over ? 0 : 1), RULES.maxTurns);
+  const turnShown = Math.min(model.hunt.turn + (over ? 0 : 1), level.maxTurns);
+  const coach = coachFor(model.phase, model.outcomes, level, model.hunt.netsLeft, model.pending);
+
+  const startNew = (voluntary: boolean, levelId = settings.level) => {
+    if (levelId !== settings.level) setSettings({ ...settings, level: levelId });
+    hunt.newHunt(voluntary, levelId);
+    setFocusSignal((n) => n + 1);
+  };
 
   return (
     <div className="app">
       <header className="hud">
         <div className="brand">
           <span className="logo" aria-hidden="true" />
-          <span className="brand-name">BLACKOPS</span>
-          <span className="district">{DISTRICT_ONE.name}</span>
-        </div>
-        <div className="meters">
-          <span className="meter" aria-label={`Turn ${currentTurn} of ${RULES.maxTurns}`}>
-            Turn <b>{currentTurn}</b>/{RULES.maxTurns}
+          <span className="brand-name">Hot &amp; Cold</span>
+          <span className="district">
+            in the dark · Level {level.moving ? 2 : 1}: {level.name}
           </span>
-          <span className="meter nets" aria-label={`${model.hunt.netsLeft} of ${RULES.nets} nets left`}>
-            {Array.from({ length: RULES.nets }, (_, i) => (
+        </div>
+        <div className="meters" aria-live="polite">
+          <span className="meter">
+            Turn <b>{turnShown}</b> of {level.maxTurns}
+          </span>
+          <span className="meter nets" aria-label={`${model.hunt.netsLeft} of ${level.nets} nets left`}>
+            {Array.from({ length: level.nets }, (_, i) => (
               <span key={i} className={i < model.hunt.netsLeft ? 'net-dot full' : 'net-dot'} aria-hidden="true" />
             ))}
           </span>
@@ -110,88 +118,78 @@ export function App() {
         <div className="stage">
           <Board
             hunter={hunterShown}
-            legal={hunt.legal}
-            selected={model.phase === 'pending' ? model.planned : model.selected}
-            preview={preview}
+            legal={over ? 0n : hunt.legal}
+            planned={model.phase === 'pending' ? model.planned : model.phase === 'aim' ? model.selected : null}
+            mode={mode}
             fog={fog}
             outcomes={outcomesShown}
-            showLastScanRegion={!settings.assist && !over}
             trail={over ? trail.slice(0, step + 1) : null}
             ghost={over ? (trail[step] ?? null) : null}
             interactive={!over && !showIntro}
-            canAct={model.phase === 'choose' || model.phase === 'aim'}
             focusSignal={focusSignal}
-            onSelect={hunt.select}
-            onAct={(a) => void hunt.act(a).catch(() => undefined)}
-            onCancel={hunt.cancel}
+            onActivate={(c) => {
+              if (model.phase === 'pending') hunt.select(c);
+              else void hunt.act(mode, c).catch(() => undefined);
+            }}
+            onMode={(m) => setMode(m === 'catch' && model.hunt.netsLeft === 0 ? 'scan' : m)}
           />
-          {fog && !over && (
-            <p className="possible" aria-live="polite">
-              {possible === 1 ? 'Only one place it can be.' : `It could be in ${possible} places.`}
+          {settings.assist && !over && (
+            <p className="legend">
+              <span>
+                <span className="fog-dot" aria-hidden="true" /> glow = where it can still be
+              </span>
+              <span>
+                <span className="walk-dot" aria-hidden="true" /> outlined = where you can {mode === 'catch' ? 'throw' : 'step'}
+              </span>
             </p>
           )}
         </div>
         {over ? (
           <EndPanel
             status={model.hunt.status}
+            level={level}
             records={model.records}
             outcomes={model.outcomes}
             replayStep={step}
             replaying={replaying}
-            onReplay={() => {
-              setReplayStep(0);
-              setReplaying(true);
+            onReplayToggle={() => {
+              if (replaying) setReplaying(false);
+              else {
+                if (step >= trail.length - 1) setReplayStep(0);
+                setReplaying(true);
+              }
             }}
             onStep={(d) => {
               setReplaying(false);
               setReplayStep((s) => Math.min(Math.max(0, s + d), trail.length - 1));
             }}
-            onAgain={() => {
-              hunt.newHunt(true);
-              setFocusSignal((n) => n + 1);
-            }}
+            onAgain={() => startNew(true)}
+            onNextLevel={!level.moving && model.hunt.status === 'captured' ? () => startNew(true, 'courier') : null}
             onShared={hunt.markShared}
           />
         ) : (
-          <TurnPanel
+          <Controls
             phase={model.phase}
-            turn={model.hunt.turn}
+            mode={mode}
             netsLeft={model.hunt.netsLeft}
-            selected={model.selected}
+            coach={coach}
             pending={model.pending}
-            planned={model.planned}
-            outcomes={model.outcomes}
-            onAct={(a) => void hunt.act(a).catch(() => undefined)}
-            onCancel={hunt.cancel}
-            onPreview={setPreview}
+            possible={possible}
+            nudgeNet={(() => {
+              const last = model.outcomes.at(-1);
+              return model.phase !== 'pending' && last?.kind === 'scan' && last.band === 3 && !last.found;
+            })()}
+            onMode={setMode}
           />
         )}
       </main>
 
       <footer className="footer">
-        <label className="toggle">
-          <input type="checkbox" checked={settings.assist} onChange={(e) => setSettings({ ...settings, assist: e.target.checked })} />
-          <span>Show where it could be</span>
-        </label>
-        <label className="select">
-          <span>Network</span>
-          <select value={settings.profile} onChange={(e) => setSettings({ ...settings, profile: e.target.value as ProfileId })}>
-            {Object.values(PROFILES).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
         <button type="button" className="link" onClick={downloadPlaytest}>
           Export playtest data
         </button>
         <span className="fineprint">Plaintext prototype · not audited, endorsed or operated by Zama</span>
       </footer>
-
-      <div className="sr-only" aria-live="assertive">
-        {announcement}
-      </div>
 
       {showIntro && (
         <Intro
@@ -200,8 +198,7 @@ export function App() {
           midHunt={model.records.length > 0 || model.pending !== null}
           onStart={() => {
             setShowIntro(false);
-            if (model.records.length === 0 && model.pending === null) hunt.newHunt(false);
-            setFocusSignal((n) => n + 1);
+            startNew(false);
           }}
           onClose={() => {
             setShowIntro(false);

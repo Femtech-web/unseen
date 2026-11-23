@@ -25,9 +25,29 @@ export const BAND_COUNT = 4;
 
 export type HuntStatus = 'active' | 'captured' | 'escaped';
 
+/**
+ * A hunt's ruleset. Level 1 is pure hot-and-cold: the package stands still. Level 2 is the full game, and the
+ * one HuntArena implements: the courier moves every turn.
+ */
+export interface Level {
+  readonly id: 'package' | 'courier';
+  readonly name: string;
+  readonly moving: boolean;
+  readonly maxTurns: number;
+  readonly nets: number;
+  /** Walking onto the hidden square finds it (hot-and-cold's natural rule). Not yet in HuntArena. */
+  readonly stepFinds: boolean;
+}
+
+export const LEVELS: { readonly package: Level; readonly courier: Level } = {
+  package: { id: 'package', name: 'The Package', moving: false, maxTurns: RULES.maxTurns, nets: RULES.nets, stepFinds: false },
+  courier: { id: 'courier', name: 'The Courier', moving: true, maxTurns: RULES.maxTurns, nets: RULES.nets, stepFinds: false },
+};
+
 /** Everything a hunter (player, bot or client) can know: the target is never part of it. */
 export interface HunterView {
   readonly map: DistrictMap;
+  readonly level: Level;
   readonly hunter: Cell;
   readonly turn: number;
   readonly netsLeft: number;
@@ -86,15 +106,15 @@ export function spawnCell(map: DistrictMap, spawnIndex: number): Cell {
   return map.spawns[spawnIndex]!;
 }
 
-export function startHunt(map: DistrictMap, spawnIndex: number): HuntState {
-  return { map, hunter: map.hunterStart, target: spawnCell(map, spawnIndex), turn: 0, netsLeft: RULES.nets, status: 'active' };
+export function startHunt(map: DistrictMap, spawnIndex: number, level: Level = LEVELS.courier): HuntState {
+  return { map, level, hunter: map.hunterStart, target: spawnCell(map, spawnIndex), turn: 0, netsLeft: level.nets, status: 'active' };
 }
 
 export class IllegalTurn extends Error {}
 
 export function assertLegalTurn(state: HuntState, dest: Cell, action: Action): void {
   if (state.status !== 'active') throw new IllegalTurn(`hunt is ${state.status}`);
-  if (state.turn >= RULES.maxTurns) throw new IllegalTurn('no turns left');
+  if (state.turn >= state.level.maxTurns) throw new IllegalTurn('no turns left');
   if (action === 'catch' && state.netsLeft === 0) throw new IllegalTurn('no nets left');
   if (!has(legalDestinations(state.map, state.hunter), dest)) throw new IllegalTurn(`cell ${dest} is out of reach`);
 }
@@ -108,15 +128,17 @@ export function playTurn(
 ): { state: HuntState; record: TurnRecord } {
   assertLegalTurn(state, dest, action);
   const targetBefore = state.target;
-  const hit = action === 'catch' && caught(targetBefore, dest);
+  const found = action === 'scan' && state.level.stepFinds && targetBefore === dest;
+  const hit = found || (action === 'catch' && caught(targetBefore, dest));
   const result = action === 'scan' ? scanBand(targetBefore, dest) : hit ? 1 : 0;
   const moved = moveTarget(state.map, targetBefore, dest, draw);
-  const targetAfter = hit ? targetBefore : moved;
+  const targetAfter = hit || !state.level.moving ? targetBefore : moved;
   const turn = state.turn + 1;
-  const status: HuntStatus = hit ? 'captured' : turn >= RULES.maxTurns ? 'escaped' : 'active';
+  const status: HuntStatus = hit ? 'captured' : turn >= state.level.maxTurns ? 'escaped' : 'active';
   return {
     state: {
       map: state.map,
+      level: state.level,
       hunter: dest,
       target: targetAfter,
       turn,
@@ -131,14 +153,15 @@ export function playTurn(
 export function advanceView(view: HunterView, dest: Cell, action: Action): HunterView {
   return {
     map: view.map,
+    level: view.level,
     hunter: dest,
     turn: view.turn + 1,
     netsLeft: view.netsLeft - (action === 'catch' ? 1 : 0),
   };
 }
 
-export function initialView(map: DistrictMap): HunterView {
-  return { map, hunter: map.hunterStart, turn: 0, netsLeft: RULES.nets };
+export function initialView(map: DistrictMap, level: Level = LEVELS.courier): HunterView {
+  return { map, level, hunter: map.hunterStart, turn: 0, netsLeft: level.nets };
 }
 
 export interface TurnInput {
@@ -152,9 +175,10 @@ export function replayHunt(
   spawnIndex: number,
   inputs: readonly TurnInput[],
   draws: readonly number[],
+  level: Level = LEVELS.courier,
 ): { final: HuntState; records: TurnRecord[] } {
   if (draws.length !== inputs.length) throw new Error('one draw per turn is required');
-  let state = startHunt(map, spawnIndex);
+  let state = startHunt(map, spawnIndex, level);
   const records: TurnRecord[] = [];
   inputs.forEach((input, i) => {
     const next = playTurn(state, input.dest, input.action, draws[i]!);

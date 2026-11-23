@@ -3,6 +3,7 @@
 import { readFileSync } from "fs";
 import { ethers, fhevm, network } from "hardhat";
 import { resolve } from "path";
+import { liveFees } from "./lib/fees";
 
 async function main() {
   await fhevm.initializeCLIApi();
@@ -14,7 +15,7 @@ async function main() {
   const { result } = await arena.turnOf(huntId, Number(turn) - 1);
   const decrypted = await fhevm.publicDecrypt([result]);
   const netted = Number(decrypted.clearValues[result as `0x${string}`]) === 1;
-  const receipt = await (await arena.resolveCatch(huntId, netted, decrypted.decryptionProof)).wait();
+  const receipt = await (await arena.resolveCatch(huntId, netted, decrypted.decryptionProof, { gasLimit: 600_000n, ...(await liveFees()) })).wait();
   console.log(`hunt ${huntId}: net ${netted ? "HIT" : "missed"}, settled in tx ${receipt!.hash}`);
 }
 

@@ -1,4 +1,4 @@
-import { CELLS, SIZE, bit, cellAt, has, popcount, reach, type Cell, type Mask } from './board.js';
+import { CELLS, DIRS, SIZE, bit, cellAt, has, popcount, reach, step, type Cell, type Mask } from './board.js';
 
 /** Spawn draws use FHE.randEuint8(SPAWN_COUNT); the bound must be a power of two. */
 export const SPAWN_COUNT = 8;
@@ -37,6 +37,33 @@ export function parseMap(id: string, name: string, rows: readonly string[]): Dis
   if (spawns.length !== SPAWN_COUNT) throw new Error(`${id}: expected ${SPAWN_COUNT} spawns, got ${spawns.length}`);
   if (reach(hunterStart, CELLS, walk) !== walk) throw new Error(`${id}: streets are not connected`);
   return { id, name, rows, walk, spawns, hunterStart };
+}
+
+const streetDistanceCache = new WeakMap<DistrictMap, Int16Array>();
+
+/** Walking distance between any two streets (buildings block); -1 when either cell is a building. */
+export function streetDistance(map: DistrictMap, from: Cell, to: Cell): number {
+  let table = streetDistanceCache.get(map);
+  if (!table) {
+    table = new Int16Array(CELLS * CELLS).fill(-1);
+    for (let source = 0; source < CELLS; source++) {
+      if (!has(map.walk, source)) continue;
+      const queue = [source];
+      table[source * CELLS + source] = 0;
+      for (let i = 0; i < queue.length; i++) {
+        const c = queue[i]!;
+        for (const d of DIRS) {
+          const n = step(c, d, map.walk);
+          if (n !== null && table[source * CELLS + n] === -1) {
+            table[source * CELLS + n] = table[source * CELLS + c]! + 1;
+            queue.push(n);
+          }
+        }
+      }
+    }
+    streetDistanceCache.set(map, table);
+  }
+  return table[from * CELLS + to]!;
 }
 
 export function walkableCount(map: DistrictMap): number {

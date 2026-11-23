@@ -2,17 +2,18 @@
 
 ## Measured (live Sepolia, 2026-11-22, `make bench-sepolia`)
 
-Two runs on the rules v1 arena (`0x2894…56EB`), nine complete hunts. **Every onchain audit and every independent offchain replay was consistent.**
+Three runs, twelve complete hunts. **Every onchain audit and every independent offchain replay was consistent.**
 
-- **Run 1:** hunts 2–5, 27 transactions. Only the log survived: the script crashed in hunt 6, incident 1 below.
-- **Run 2:** hunts 7–11, all captured. Recorded in [`sepolia-latency-2026-11-22T171628.json`](results/sepolia-latency-2026-11-22T171628.json) with every transaction hash. It cost 0.000075 ETH in total with explicit fees.
+- **Run 1** (rules v1 arena `0x2894…56EB`): hunts 2–5, 27 transactions. Only the log survived: the script crashed in hunt 6, incident 1 below.
+- **Run 2** (same arena): hunts 7–11, all captured. Recorded in [`sepolia-latency-2026-11-22T171628.json`](results/sepolia-latency-2026-11-22T171628.json) with every transaction hash. It cost 0.000075 ETH in total with explicit fees.
+- **Run 3** (rules v2 arena `0x90C4…F24A`: four bands, 8 turns): hunts 2–4, one capture and two escapes, so more nets were thrown. Recorded in [`sepolia-latency-2026-11-22T184451.json`](results/sepolia-latency-2026-11-22T184451.json).
 
-| Wait | Run 1 p50 / p90 | Run 2 p50 / p90 |
-|---|---|---|
-| Scan: send until the band is readable | 12.3 s / 18.8 s | 13.1 s / 19.5 s* |
-| Net: send until settled onchain | 18.7 s / 21.0 s | 17.2 s / 29.2 s |
-| Decryption after mining | 6.8 s / 7.6 s | 6.7 s / 8.2 s |
-| Transcript decryption at the end | 8.7–38.2 s | 8.1–17.7 s |
+| Wait | Run 1 p50 / p90 | Run 2 p50 / p90 | Run 3 (v2) p50 / p90 |
+|---|---|---|---|
+| Scan: send until the band is readable | 12.3 s / 18.8 s | 13.1 s / 19.5 s* | 12.5 s / 19.6 s |
+| Net: send until settled onchain | 18.7 s / 21.0 s | 17.2 s / 29.2 s | 21.4 s / 36.1 s |
+| Decryption after mining | 6.8 s / 7.6 s | 6.7 s / 8.2 s | 7.1 s / 7.6 s |
+| Transcript decryption at the end | 8.7–38.2 s | 8.1–17.7 s | 13.9–15.2 s |
 
 \* Run 2's maximum, 58 minutes, is incident 2: the transaction mined in the normal time and our client never saw the receipt.
 
