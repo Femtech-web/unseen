@@ -5,7 +5,7 @@ import { Board } from './components/Board';
 import { Controls, coachFor } from './components/Controls';
 import { EndPanel, trailOf } from './components/EndPanel';
 import { Intro } from './components/Intro';
-import { downloadPlaytest } from './playtest';
+import { downloadPlaytest, playtest } from './playtest';
 import { useHunt, type Settings } from './useHunt';
 
 const SETTINGS_KEY = 'blackops.settings.v2';
@@ -25,6 +25,7 @@ export function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [mode, setMode] = useState<Action>('scan');
   const [replayStep, setReplayStep] = useState(0);
+  const [copied, setCopied] = useState(false);
   const [replaying, setReplaying] = useState(false);
   const [focusSignal, setFocusSignal] = useState(0);
   const hunt = useHunt(settings);
@@ -185,6 +186,20 @@ export function App() {
       </main>
 
       <footer className="footer">
+        <button
+          type="button"
+          className="link"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(playtest.exportJson());
+              setCopied(true);
+            } catch {
+              downloadPlaytest();
+            }
+          }}
+        >
+          {copied ? 'Copied: paste it in your message' : 'Copy my results'}
+        </button>
         <button type="button" className="link" onClick={downloadPlaytest}>
           Export playtest data
         </button>
