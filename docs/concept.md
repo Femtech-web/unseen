@@ -1,6 +1,8 @@
 # Concept (codename BLACKOPS)
 
-> **Hot and Cold, played in the dark.** Something is hidden on the map and nobody knows where: not you, not us, not the blockchain. Walk around hearing "warmer" or "colder" until you are close enough to throw your net. Afterwards, the chain proves it never cheated.
+> **Something is hiding in the city, and nobody knows where: not you, not us, not the blockchain.** Every step gives you a private clue (hot, warm, cool or cold) until you find it. Afterwards, the chain proves every clue was true.
+
+The clue words come from the childhood game Hot and Cold, so anyone understands a turn in seconds. That is the vocabulary, not the identity. What is new is who holds the answer: nobody. See the [trust model](trust-model.md).
 
 **Two levels, same 8 turns and 3 nets:**
 - **Level 1, The Package:** it stands still. Pure Hot and Cold, which anyone gets in seconds.
@@ -9,7 +11,7 @@
 **Stepping onto its square finds it** (prototype since 2026-11-23, after the owner heard HOT three times and never netted). In simulation, careful play is unchanged (level 2: 74.7% → 73.4% over 2,000 hunts, [`step-finds-experiment.ts`](../scripts/sim/step-finds-experiment.ts)). It goes into `HuntArena` once human playtests confirm it.
 
 **In the prototype a turn is one tap:**
-- *Walk & listen* (the default) moves you and scans.
+- *Step & listen* (the default) moves you and scans.
 - *Throw net* moves you and nets.
 
 The contract already plays each turn as move-then-act, so this is presentation, not a rules change. The change followed the owner's playtest on 2026-11-22: "I don't understand the game."
@@ -62,7 +64,7 @@ Who knows where the courier is?
 | Design | Who knows |
 |---|---|
 | Transparent chain | Everyone. [`GlassArena`](../contracts/evm/contracts/GlassArena.sol) is the same game with plaintext state, and a storage-reading bot catches it in 25/25 hunts (mean 5.0 turns) |
-| Server-run game | The operator |
+| Server-run game | The operator. It can prove fairness afterwards by committing to its seed, but nobody can check that it kept the secret |
 | Commit-reveal | Whoever committed, and they can refuse to reveal |
 | ZK hider (e.g. zkTable Blackout) | The hider's controller: a human, or the server running the AI hider |
 | **FHE (this game)** | **Nobody.** The only ACL entry on the courier's ciphertexts is the arena contract; the threshold KMS decrypts it only after the hunt |
@@ -71,6 +73,8 @@ The game also depends on things only FHE gives here:
 - private answers computed from a secret that no player holds (scans);
 - capture checked against hidden state without anyone's cooperation;
 - random draws that nobody, including the courier's own logic, can predict or bias.
+
+Assumptions and limits (threshold KMS, coprocessors, what stays public) are in [trust-model.md](trust-model.md). [peek-challenge.md](peek-challenge.md) invites anyone to break the claim.
 
 ## Later (only after the core loop is proven fun)
 

@@ -1,0 +1,69 @@
+# Who can see the courier, and what you have to trust
+
+BLACKOPS demonstrates one capability, and only one:
+
+> **A contract can hold a secret that no player, developer or validator can read. It can still move that secret, answer each player privately from it, and afterwards prove that every answer and every move followed the rules.**
+
+The game makes that capability something you can play, inspect and attack. It does not prove Zama's privacy guarantees in general, and it takes no position on the wider debate about FHE infrastructure. Everything below is scoped to this contract on Sepolia.
+
+## The same game, five ways
+
+The question is always the same: **during the hunt, who can see where the courier is?**
+
+| Built as | Who can see it during the hunt | Private clue for each player? | Can anyone check fair play afterwards? | What you must trust |
+|---|---|---|---|---|
+| **Public chain** ([`GlassArena`](../contracts/evm/contracts/GlassArena.sol), live on Sepolia) | Everyone. A bot that reads storage caught it in 25/25 hunts, mean 5.0 turns ([`GlassArena.ts`](../contracts/evm/test/GlassArena.ts)) | No: every value is public | Yes: re-run the transactions | Nothing, but there is no secret left to play for |
+| **Trusted server** | The operator, and anyone who breaches the server. Our own prototype is an example: the square sits in the page's memory | Yes | Only if the server committed to its random seed first. Nobody can check that it kept the secret | The operator |
+| **Commit-reveal** | Whoever committed the position | Only if the committer answers every scan, which makes them the server | Yes, if they reveal. They can refuse | The committer's honesty and liveness |
+| **ZK hider** (e.g. zkTable's Blackout, [comparison](blackout-comparison.md)) | The hider, or the server that plays the hider | Yes, sent by the hider | Yes: each answer carries a proof | The hider not to leak, and to stay online |
+| **FHE** ([`HuntArena`](../contracts/evm/contracts/HuntArena.sol), live on Sepolia) | No single party. The ACL lists only the arena; Zama's threshold KMS decrypts only what the contract marks | Yes: computed by the contract, readable only by you | Yes: KMS-signed transcript, onchain re-execution, independent offchain replay ([verified reveal](verified-reveal.md)) | Zama's threshold KMS and coprocessors (see [assumptions](#trust-assumptions)) |
+
+A server can hide the courier, and a public chain can be verified. In this game only FHE does both without anyone holding the secret: the courier is hidden from everyone, including us, and the whole hunt can still be checked.
+
+## What is hidden, from whom, until when
+
+| Value | Hidden from | Until |
+|---|---|---|
+| Courier position (every turn) | Everyone | The hunt ends and anyone calls `conclude` |
+| Spawn and every random draw | Everyone | Same |
+| Your scan clue (hot / warm / cool / cold) | Everyone except you | Same: the audit opens it |
+
+**Public by design:**
+- the hunter's path and every net, with its result ("not in these 5 squares");
+- the rules, including "the courier never steps next to you";
+- your address, your transaction timing and the turn count;
+- after `conclude`, everything above.
+
+A hunter's moves reveal what the hunter has learned. In a solo hunt that is irrelevant. The [Peek challenge](peek-challenge.md) removes it by playing no turns at all.
+
+## Trust assumptions
+
+1. **Zama's threshold KMS.** Zama's documentation describes 13 MPC nodes run by different organizations, with no node holding the full key and decryption needing a threshold of them ([KMS overview](https://docs.zama.org/protocol/protocol/overview/kms)). If enough nodes collude, they can read anything, including the courier mid-hunt. We do not test this, and the Sepolia testnet's operator set may differ from mainnet's.
+2. **Coprocessors compute correctly.** Zama's design assumes an honest majority of coprocessors ([coprocessor overview](https://docs.zama.org/protocol/protocol/overview/coprocessor)). Coprocessors never hold the decryption key, so this assumption is about correctness, not secrecy.
+   - A wrongly computed move or clue shows up in our audit as a mismatch.
+   - A biased random draw would still obey the rules, so the audit cannot catch it. Draw and spawn frequencies across all audited hunts are therefore published as a statistical check (planned: `docs/results/draws.json`).
+3. **TFHE is secure.** It rests on lattice cryptography. We do not attack it.
+4. **The random seed is public.** It appears in the `FheRand` event. The value comes from TFHE's oblivious PRNG, so reading it needs the network key. We verified this from the coprocessor's source; we have not attacked it.
+5. **Our code.**
+   - `HuntArena` has no owner, no admin function and no upgrade path. It is not audited. Etherscan source verification is still to do before submission.
+   - The frontend shows you your own clues, so it sees what you see and nothing more.
+   - The planned gas relayer ([ADR 002](adr/002-gasless-play.md)) sees your public moves and pays for them; it holds no key that decrypts anything.
+
+## What we do not claim
+
+- That BLACKOPS proves Zama's privacy guarantees, or settles any debate about them.
+- That FHE is unbreakable, or that "nobody" holds even when the KMS threshold colludes.
+- That the testnet is as decentralized as mainnet.
+- That hidden means anonymous: your address and moves are public.
+- That the contracts are audited.
+
+## Words we use, and words we avoid
+
+These rules hold for the README, the game, the video and the X posts.
+
+| Say | Don't say |
+|---|---|
+| "Nobody can see where it is during the hunt, not even us" | "Nobody can ever know" |
+| "Decrypting needs Zama's threshold KMS, and it only opens what the contract allows" | "Trustless" or "fully decentralized" |
+| "Every clue and every move is checked after the hunt" | "Impossible to cheat" |
+| "Try to find it from public data: here are the rules" | "Proves FHE is secure" |

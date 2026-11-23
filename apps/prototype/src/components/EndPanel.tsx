@@ -135,7 +135,7 @@ export function EndPanel(p: Props) {
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
-      <p className="fineprint">Prototype: it was hidden in your browser. In the real game it is encrypted on Ethereum and this replay is proven onchain.</p>
+      <p className="fineprint">Prototype: this page knew where it was the whole time, like an ordinary game server. In the real game nobody does: it is encrypted on Ethereum, and this replay is checked onchain.</p>
       <FeedbackForm />
     </section>
   );

@@ -67,7 +67,7 @@ export function Intro({ settings, onSettings, midHunt, onStart, onClose }: Props
           </li>
         </ol>
         <p className="why">
-          It is hidden with encryption on Ethereum, so no one can peek, and every hunt is proven fair at the end.
+          It is encrypted on Ethereum: no player can see it, and neither can we. When the hunt ends, every clue is checked onchain.
         </p>
         <button ref={start} type="button" className="primary big" onClick={midHunt ? onClose : onStart}>
           {midHunt ? 'Back to the hunt' : 'Start'}

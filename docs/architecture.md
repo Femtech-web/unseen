@@ -37,7 +37,7 @@ A valid decryption proof only says which plaintext a handle holds. Rule-followin
 3. **KMS-signed transcript.** `conclude` opens the spawn, the start position, and every draw, result and position. `audit` checks the threshold signatures over all of them with `FHE.checkSignatures`.
 4. **Re-execution, twice and independently.** The contract replays `HuntRules` over the transcript and records `HuntAudited(consistent, firstMismatch)`. `checkTranscript` replays `packages/rules` offchain; it shares no code with the contract. The two must agree. Separately, a parity test diffs the two rule implementations across all 8,464 cases of target, hunter and draw.
 
-**Residual trust:** an honest threshold majority in Zama's KMS. Coprocessor correctness is checked by layer 4: a miscomputed step shows up as a mismatch.
+**Residual trust:** an honest threshold majority in Zama's KMS. Coprocessor correctness is checked by layer 4: a miscomputed step shows up as a mismatch. A biased draw would still obey the rules, so draw frequencies are the check there. The full list is in [trust-model.md](trust-model.md); the player-facing side is in [verified-reveal.md](verified-reveal.md).
 
 ## Information leakage
 
@@ -51,5 +51,5 @@ A valid decryption proof only says which plaintext a handle holds. Rule-followin
 | Total gas | Calldata varies only with the zero bytes of public KMS signatures | Explained in test |
 | Reverts | No validity check reads hidden data (hidden values cannot branch Solidity) | By construction |
 | Random seed | Public in the `FheRand` event. The value comes from TFHE's oblivious PRNG (`generate_oblivious_pseudo_random_bounded`, coprocessor `tfhe_ops.rs`), so it is unreadable without the threshold key | Source-verified |
-| Relayer, coprocessor timing | Request metadata and latency | **Sepolia measurement pending** |
+| Relayer, coprocessor timing | Request metadata and latency | **Sepolia measurement pending**; open to the public in the [Peek challenge](peek-challenge.md) |
 | Player behaviour | A hunter's moves reveal what they learned | Irrelevant solo; part of play in multiplayer |

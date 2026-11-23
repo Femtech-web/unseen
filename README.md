@@ -4,9 +4,22 @@ Hunt a target nobody can see — not the players, not the developers, not the ch
 
 **Status: feasibility spike.** The full build starts only after the gates in [docs/feasibility.md](docs/feasibility.md) pass.
 
+## What it demonstrates
+
+One capability, done well: **a contract holds a secret nobody can read, still moves it, answers each player privately from it, and afterwards proves every answer and every move followed the rules.**
+
+- **Compare it.** The same game on a public chain is beaten 25/25 by a bot that reads storage. A server would have to be trusted. [Trust model](docs/trust-model.md).
+- **Check it.** After every hunt, the courier's real path is opened, KMS-signed and re-executed onchain and offchain. [Verified reveal](docs/verified-reveal.md).
+- **Attack it.** Sealed hunts on Sepolia, clear rules, a chance baseline and honest scope. [Peek challenge](docs/peek-challenge.md) (planned).
+
+It does not prove Zama's privacy guarantees in general. Its assumptions and non-claims are listed in the [trust model](docs/trust-model.md#what-we-do-not-claim).
+
 | Read | What |
 |---|---|
 | [docs/concept.md](docs/concept.md) | The game: one map, Move / Scan / Net, and why it needs FHE |
+| [docs/trust-model.md](docs/trust-model.md) | Public chain vs server vs ZK vs FHE, what is hidden from whom, what you must trust, what we do not claim |
+| [docs/verified-reveal.md](docs/verified-reveal.md) | The end-of-hunt reveal and the evidence chain behind it |
+| [docs/peek-challenge.md](docs/peek-challenge.md) | Find the courier from public Sepolia data: rules, scoring, scope |
 | [docs/blackout-comparison.md](docs/blackout-comparison.md) | Prior art (zkTable's Blackout): what each design does and where it is stronger |
 | [docs/architecture.md](docs/architecture.md) | Minimum Sepolia architecture, how rule-following is proven, the leakage table |
 | [docs/feasibility.md](docs/feasibility.md) | Gates, pass rules, status, reproduction |
