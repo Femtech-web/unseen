@@ -17,6 +17,9 @@ build:
 	pnpm --filter @blackops/rules build
 	cd contracts/evm && npx hardhat compile
 
+format:
+	npx prettier --write "apps/web/src/**/*.{ts,tsx,css}" "apps/web/api/*.ts" "packages/rules/{src,test}/*.ts" "scripts/sim/*.ts"
+
 test: build test-rules test-contracts
 
 test-rules:

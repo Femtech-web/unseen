@@ -2,14 +2,16 @@
 
 ```
  player (browser wallet; session key later)
-   │  play(huntId, dest, action)                     ← 1 tx per turn; nets add resolveCatch
+   │  startHunt(level) · play(huntId, dest, action, previousMiss) · finish(huntId, hit, proof)   ← 1 tx per turn
    ▼
  HuntArena.sol  (Sepolia, @fhevm/solidity 0.11.1)
    ├─ courier: one-hot euint64 bitboard          ← ACL: the arena only
    ├─ FHE.randEuint8(8) spawn, FHE.randEuint8(4) per turn
    ├─ scan  → euint8 band, FHE.allow(player)      → user decryption (EIP-712) via the Zama relayer
-   ├─ net   → euint8 hit, makePubliclyDecryptable → public decryption → resolveCatch(proof): FHE.checkSignatures
-   └─ conclude → opens the transcript → audit(cleartexts, proof): checkSignatures + HuntRules re-execution
+   ├─ every turn → ebool hit (stood on it, or under the net), makePubliclyDecryptable
+   │               its KMS proof rides in the next play (a miss) or in finish (a hit, or turn 8)
+   ├─ level      → Package never moves; Lookout moves only if it hears you (encrypted ring check + select); Courier always
+   └─ finish  → ends the hunt and opens the transcript → audit(cleartexts, proof): checkSignatures + HuntRules re-execution
  HuntRules.sol / Bitboard.sol   plaintext rules (audit, GlassArena)
  GlassArena.sol                 the same game, plaintext: the transparent baseline
  packages/rules                 TS rules, exact belief, bots: client overlay, simulator, offchain verifier
@@ -34,7 +36,7 @@ A valid decryption proof only says which plaintext a handle holds. Rule-followin
 
 1. **By construction.** No party submits a position. The contract computes every move from the previous ciphertext, the public hunter cell and the encrypted draw, and its source is verified.
 2. **A public, data-independent operation graph.** Handles are derived onchain from public inputs before any ciphertext exists. Tests show the same public moves always cost the same execution gas and HCU, whatever is hidden.
-3. **KMS-signed transcript.** `conclude` opens the spawn, the start position, and every draw, result and position. `audit` checks the threshold signatures over all of them with `FHE.checkSignatures`.
+3. **KMS-signed transcript.** `finish` (or `abandon`) opens the spawn, the start position, and every draw, result, hit and position. `audit` checks the threshold signatures over all of them with `FHE.checkSignatures`.
 4. **Re-execution, twice and independently.** The contract replays `HuntRules` over the transcript and records `HuntAudited(consistent, firstMismatch)`. `checkTranscript` replays `packages/rules` offchain; it shares no code with the contract. The two must agree. Separately, a parity test diffs the two rule implementations across all 8,464 cases of target, hunter and draw.
 
 **Residual trust:** an honest threshold majority in Zama's KMS. Coprocessor correctness is checked by layer 4: a miscomputed step shows up as a mismatch. A biased draw would still obey the rules, so draw frequencies are the check there. The full list is in [trust-model.md](trust-model.md); the player-facing side is in [verified-reveal.md](verified-reveal.md).

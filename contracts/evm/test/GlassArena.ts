@@ -1,4 +1,4 @@
-import { ACTION_CODE, DISTRICT_ONE, RULES, caught, cells, has, legalDestinations, reach, type Cell } from "@blackops/rules";
+import { ACTION_CODE, DISTRICT_ONE, LEVELS, RULES, caught, cells, has, legalDestinations, reach, type Cell } from "@blackops/rules";
 import { expect } from "chai";
 import { ethers } from "hardhat";
 import { deployGlass } from "./helpers/driver";
@@ -20,7 +20,7 @@ describe("GlassArena (transparent baseline)", function () {
     const turnsToCapture: number[] = [];
 
     for (let h = 0; h < 25; h++) {
-      await (await glass.connect(player).startHunt()).wait();
+      await (await glass.connect(player).startHunt(LEVELS.courier.code)).wait();
       const huntId = await glass.huntCount();
       for (;;) {
         const hunt = await glass.hunts(huntId);
@@ -31,10 +31,12 @@ describe("GlassArena (transparent baseline)", function () {
         }
         const target = Number(hunt.target);
         const options = cells(legalDestinations(DISTRICT_ONE, Number(hunt.hunter))).filter((c) => has(DISTRICT_ONE.walk, c));
-        const netting = options.find((c) => caught(target, c));
+        // Step onto it if it is in reach, net it if a net covers it, otherwise close in by street distance.
+        const netting = Number(hunt.netsUsed) < RULES.nets ? options.find((c) => caught(target, c)) : undefined;
         const distance = streetDistances(target);
-        const dest = netting ?? options.reduce((a: Cell, b: Cell) => (distance.get(b)! < distance.get(a)! ? b : a));
-        const action = netting !== undefined && Number(hunt.netsUsed) < RULES.nets ? ACTION_CODE.catch : ACTION_CODE.scan;
+        const closest = options.reduce((a: Cell, b: Cell) => (distance.get(b)! < distance.get(a)! ? b : a));
+        const dest = options.includes(target) ? target : (netting ?? closest);
+        const action = dest === netting && dest !== target ? ACTION_CODE.catch : ACTION_CODE.scan;
         await (await glass.connect(player).play(huntId, dest, action)).wait();
       }
     }

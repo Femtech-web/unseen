@@ -1,10 +1,20 @@
 import { FhevmType } from "@fhevm/hardhat-plugin";
-import { ACTION_CODE, DISTRICT_ONE, RULES, cellAt, deductionHunter, randomHunter, seededRng } from "@blackops/rules";
+import {
+  ACTION_CODE,
+  DISTRICT_ONE,
+  LEVELS,
+  LEVEL_ORDER,
+  RULES,
+  cellAt,
+  deductionHunter,
+  randomHunter,
+  seededRng,
+} from "@blackops/rules";
 import type { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 import { expect } from "chai";
 import { ethers, fhevm } from "hardhat";
 import type { HuntArena } from "../types";
-import { Recorder, deployArena, peekHidden, playHunt } from "./helpers/driver";
+import { Recorder, STATUS, deployArena, peekHidden, playHunt, publicHit } from "./helpers/driver";
 
 const SCAN = ACTION_CODE.scan;
 const CATCH = ACTION_CODE.catch;
@@ -25,38 +35,37 @@ describe("HuntArena", function () {
     arena = await deployArena();
   });
 
-  async function start(): Promise<bigint> {
-    await (await arena.connect(player).startHunt()).wait();
+  async function start(level = LEVELS.courier): Promise<bigint> {
+    await (await arena.connect(player).startHunt(level.code)).wait();
     return arena.huntCount();
   }
 
-  async function resolveLatest(huntId: bigint): Promise<boolean> {
+  /** Plays one turn from HOME (spawns are ≥ 6 streets away, so it misses) and returns the proof of the miss. */
+  async function missFromHome(huntId: bigint, action: number, previousMiss = "0x"): Promise<string> {
+    await (await arena.connect(player).play(huntId, HOME, action, previousMiss)).wait();
     const { turn } = await arena.huntOf(huntId);
-    const { result } = await arena.turnOf(huntId, Number(turn) - 1);
-    const decrypted = await fhevm.publicDecrypt([result]);
-    const netted = BigInt(decrypted.clearValues[result as `0x${string}`] as bigint) === 1n;
-    await (await arena.resolveCatch(huntId, netted, decrypted.decryptionProof)).wait();
-    return netted;
+    const outcome = await publicHit((await arena.turnOf(huntId, Number(turn) - 1)).hit);
+    expect(outcome.hit).to.equal(false);
+    return outcome.proof;
   }
 
-  describe("play: the encrypted hunt matches the plaintext rules turn by turn", function () {
-    it("deduction hunters, audited onchain", async function () {
-      const rng = seededRng(2026);
-      const outcomes = [];
-      for (let i = 0; i < 6; i++) outcomes.push(await playHunt(arena, player, deductionHunter(0.5), rng, new Recorder()));
-      expect(outcomes.some((o) => o.final.status === "captured")).to.equal(true);
-    });
-
-    it("random hunters (exercise misses, escapes and every action mix), audited onchain", async function () {
-      const rng = seededRng(7);
-      for (let i = 0; i < 6; i++) await playHunt(arena, player, randomHunter, rng, new Recorder());
-    });
+  describe("play: the encrypted hunt matches the plaintext rules turn by turn, on every level", function () {
+    for (const level of LEVEL_ORDER) {
+      it(`${level.name}: deduction and random hunters, audited onchain`, async function () {
+        const rng = seededRng(2026 + level.code);
+        const outcomes = [];
+        for (let i = 0; i < 3; i++) outcomes.push(await playHunt(arena, player, deductionHunter(0.5), rng, new Recorder(), level));
+        for (let i = 0; i < 2; i++) outcomes.push(await playHunt(arena, player, randomHunter, rng, new Recorder(), level));
+        expect(outcomes.some((o) => o.final.status === "captured")).to.equal(true);
+        expect(Number((await arena.huntOf(outcomes[0]!.huntId)).level)).to.equal(level.code);
+      });
+    }
   });
 
   describe("confidentiality: who can read what", function () {
     it("no account is on the ACL of the live target, the draws or the spawn; only the arena", async function () {
       const huntId = await start();
-      await (await arena.connect(player).play(huntId, HOME, SCAN)).wait();
+      await (await arena.connect(player).play(huntId, HOME, SCAN, "0x")).wait();
       const acl = await ethers.getContractAt(
         ["function isAllowed(bytes32,address) view returns (bool)", "function isAllowedForDecryption(bytes32) view returns (bool)"],
         (await fhevm.getCoprocessorConfig(await arena.getAddress())).ACLAddress,
@@ -70,11 +79,13 @@ describe("HuntArena", function () {
       }
       expect(await acl.isAllowed(log.result, player.address)).to.equal(true);
       expect(await acl.isAllowed(log.result, stranger.address)).to.equal(false);
+      expect(await acl.isAllowedForDecryption(log.result)).to.equal(false);
+      expect(await acl.isAllowedForDecryption(log.hit), "a turn's hit is public by design").to.equal(true);
     });
 
     it("the player cannot decrypt the target, and a stranger cannot decrypt the player's scan", async function () {
       const huntId = await start();
-      await (await arena.connect(player).play(huntId, HOME, SCAN)).wait();
+      await (await arena.connect(player).play(huntId, HOME, SCAN, "0x")).wait();
       const address = await arena.getAddress();
       await expect(fhevm.userDecryptEuint(FhevmType.euint64, await arena.targetHandle(huntId), address, player)).to.be.rejected;
       const { result } = await arena.turnOf(huntId, 0);
@@ -82,54 +93,61 @@ describe("HuntArena", function () {
       expect(Number(await fhevm.userDecryptEuint(FhevmType.euint8, result, address, player))).to.be.within(0, 3);
     });
 
-    it("the public relayer refuses to decrypt the target while the hunt is live", async function () {
+    it("the public relayer refuses to decrypt the target or a scan clue while the hunt is live", async function () {
       const huntId = await start();
+      await (await arena.connect(player).play(huntId, HOME, SCAN, "0x")).wait();
       await expect(fhevm.publicDecrypt([await arena.targetHandle(huntId)])).to.be.rejected;
+      await expect(fhevm.publicDecrypt([(await arena.turnOf(huntId, 0)).result])).to.be.rejected;
     });
   });
 
   describe("rules enforced onchain", function () {
-    it("only the player moves their hunter, within reach, with a known action", async function () {
+    it("only known levels; only the player moves their hunter, within reach, with a known action", async function () {
+      await expect(arena.connect(player).startHunt(3)).to.be.revertedWithCustomError(arena, "UnknownLevel");
       const huntId = await start();
-      await expect(arena.connect(stranger).play(huntId, HOME, SCAN)).to.be.revertedWithCustomError(arena, "NotPlayer");
-      await expect(arena.connect(player).play(huntId, cellAt(7, 3), SCAN)).to.be.revertedWithCustomError(arena, "OutOfReach");
-      await expect(arena.connect(player).play(huntId, cellAt(3, 3), SCAN)).to.be.revertedWithCustomError(arena, "OutOfReach");
-      await expect(arena.connect(player).play(huntId, HOME, 2)).to.be.revertedWithCustomError(arena, "UnknownAction");
+      await expect(arena.connect(stranger).play(huntId, HOME, SCAN, "0x")).to.be.revertedWithCustomError(arena, "NotPlayer");
+      await expect(arena.connect(player).play(huntId, cellAt(7, 3), SCAN, "0x")).to.be.revertedWithCustomError(arena, "OutOfReach");
+      await expect(arena.connect(player).play(huntId, cellAt(3, 3), SCAN, "0x")).to.be.revertedWithCustomError(arena, "OutOfReach");
+      await expect(arena.connect(player).play(huntId, HOME, 2, "0x")).to.be.revertedWithCustomError(arena, "UnknownAction");
     });
 
-    it("a net must be settled before the next turn, and there are only three nets", async function () {
+    it("every turn after the first carries the KMS proof that the previous turn missed; three nets only", async function () {
       const huntId = await start();
-      // Spawns are ≥ 6 streets from HOME and the target moves one street per turn: these nets must miss.
-      for (let n = 0; n < RULES.nets; n++) {
-        await (await arena.connect(player).play(huntId, HOME, CATCH)).wait();
-        await expect(arena.connect(player).play(huntId, HOME, SCAN)).to.be.revertedWithCustomError(arena, "WrongStatus");
-        expect(await resolveLatest(huntId)).to.equal(false);
-      }
-      await expect(arena.connect(player).play(huntId, HOME, CATCH)).to.be.revertedWithCustomError(arena, "NoNetsLeft");
+      let proof = await missFromHome(huntId, CATCH);
+      await expect(arena.connect(player).play(huntId, HOME, SCAN, "0x"), "no proof").to.be.reverted;
+      for (let n = 1; n < RULES.nets; n++) proof = await missFromHome(huntId, CATCH, proof);
+      await expect(arena.connect(player).play(huntId, HOME, CATCH, proof)).to.be.revertedWithCustomError(arena, "NoNetsLeft");
     });
 
-    it("a net cannot be settled with a forged outcome or replayed", async function () {
+    it("finish needs the true outcome, and a miss ends the hunt only on the final turn", async function () {
       const huntId = await start();
-      await (await arena.connect(player).play(huntId, HOME, CATCH)).wait();
-      const { result } = await arena.turnOf(huntId, 0);
-      const decrypted = await fhevm.publicDecrypt([result]);
-      await expect(arena.resolveCatch(huntId, true, decrypted.decryptionProof)).to.be.reverted;
-      await (await arena.resolveCatch(huntId, false, decrypted.decryptionProof)).wait();
-      await expect(arena.resolveCatch(huntId, false, decrypted.decryptionProof)).to.be.revertedWithCustomError(arena, "WrongStatus");
+      const proof = await missFromHome(huntId, SCAN);
+      await expect(arena.finish(huntId, false, proof)).to.be.revertedWithCustomError(arena, "NotFinalTurn");
+      await expect(arena.finish(huntId, true, proof), "a forged hit").to.be.reverted;
     });
 
-    it("the transcript opens only after the hunt, and a tampered transcript fails the KMS check", async function () {
+    it("a far, still package: eight misses escape, a ninth turn is refused, and anyone can finish", async function () {
+      const huntId = await start(LEVELS.package);
+      let proof = "0x";
+      for (let t = 0; t < RULES.maxTurns; t++) proof = await missFromHome(huntId, SCAN, t === 0 ? "0x" : proof);
+      await expect(arena.connect(player).play(huntId, HOME, SCAN, proof)).to.be.revertedWithCustomError(arena, "NoTurnsLeft");
+      await (await arena.connect(stranger).finish(huntId, false, proof)).wait();
+      expect(Number((await arena.huntOf(huntId)).status)).to.equal(STATUS.escaped);
+      await expect(arena.finish(huntId, false, proof)).to.be.revertedWithCustomError(arena, "WrongStatus");
+    });
+
+    it("the transcript opens only when the hunt ends, and a tampered transcript fails the KMS check", async function () {
       const huntId = await start();
-      await expect(arena.conclude(huntId)).to.be.revertedWithCustomError(arena, "WrongStatus");
-      await (await arena.connect(player).play(huntId, HOME, SCAN)).wait();
+      await expect(arena.audit(huntId, "0x", "0x")).to.be.revertedWithCustomError(arena, "WrongStatus");
+      await missFromHome(huntId, SCAN);
+      await expect(fhevm.publicDecrypt([(await arena.turnOf(huntId, 0)).targetAfter])).to.be.rejected;
       await (await arena.connect(player).abandon(huntId)).wait();
-      await expect(arena.audit(huntId, "0x", "0x")).to.be.revertedWithCustomError(arena, "NotConcluded");
-      await (await arena.conclude(huntId)).wait();
 
       const transcript = await fhevm.publicDecrypt([...(await arena.transcriptHandles(huntId))]);
       const words = transcript.abiEncodedClearValues.slice(2).match(/.{64}/g)!;
-      const forgedTarget = (BigInt("0x" + words[4]!) ^ 1n).toString(16).padStart(64, "0");
-      const forged = "0x" + [...words.slice(0, 4), forgedTarget, ...words.slice(5)].join("");
+      // Word 5 is turn 1's targetAfter: spawnIndex, start, then draw, result, hit, targetAfter.
+      const forgedTarget = (BigInt("0x" + words[5]!) ^ 1n).toString(16).padStart(64, "0");
+      const forged = "0x" + [...words.slice(0, 5), forgedTarget, ...words.slice(6)].join("");
       await expect(arena.audit(huntId, forged, transcript.decryptionProof)).to.be.reverted;
 
       await (await arena.audit(huntId, transcript.abiEncodedClearValues, transcript.decryptionProof)).wait();
@@ -140,19 +158,19 @@ describe("HuntArena", function () {
       );
     });
 
-    it("the frozen target stays put after a successful net", async function () {
+    it("the target stays put on the turn it is found or netted", async function () {
       const rng = seededRng(11);
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 6; i++) {
         const played = await playHunt(arena, player, deductionHunter(0.35), rng, new Recorder());
         if (played.final.status !== "captured") continue;
         const last = played.records.at(-1)!;
-        expect(last.action).to.equal("catch");
+        expect(last.hit).to.equal(true);
         expect(last.targetAfter).to.equal(last.targetBefore);
         const { targetAfter } = await arena.turnOf(played.huntId, played.records.length - 1);
         expect(BigInt(await peekHidden(FhevmType.euint64, targetAfter))).to.equal(1n << BigInt(last.targetBefore));
         return;
       }
-      expect.fail("no capture in 4 hunts");
+      expect.fail("no capture in 6 hunts");
     });
   });
 });

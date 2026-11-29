@@ -9,6 +9,7 @@ import {HuntRules} from "./board/HuntRules.sol";
 contract GlassArena {
     struct Hunt {
         address player;
+        uint8 level;
         uint8 hunter;
         uint8 target;
         uint8 turn;
@@ -27,6 +28,7 @@ contract GlassArena {
     event TurnPlayed(uint256 indexed huntId, uint8 turn, uint8 hunter, uint8 action, uint8 result);
     event HuntEnded(uint256 indexed huntId, bool captured, uint8 turns);
 
+    error UnknownLevel(uint8 level);
     error NotPlayer();
     error Over();
     error OutOfReach(uint8 from, uint8 dest);
@@ -40,10 +42,11 @@ contract GlassArena {
         spawns = spawns_;
     }
 
-    function startHunt() external returns (uint256 huntId) {
+    function startHunt(uint8 level) external returns (uint256 huntId) {
+        if (level >= HuntRules.LEVEL_COUNT) revert UnknownLevel(level);
         huntId = ++huntCount;
         uint8 spawnIndex = uint8(_draw(huntId, 0) % HuntRules.SPAWN_COUNT);
-        hunts[huntId] = Hunt(msg.sender, hunterStart, uint8(spawns >> (8 * spawnIndex)), 0, 0, false, false);
+        hunts[huntId] = Hunt(msg.sender, level, hunterStart, uint8(spawns >> (8 * spawnIndex)), 0, 0, false, false);
     }
 
     function play(uint256 huntId, uint8 dest, uint8 action) external {
@@ -59,17 +62,19 @@ contract GlassArena {
         }
 
         uint8 draw = uint8(_draw(huntId, hunt.turn + 1) % HuntRules.DRAW_BOUND);
-        bool netted = action == HuntRules.ACTION_CATCH && HuntRules.caught(hunt.target, dest);
-        uint8 result = action == HuntRules.ACTION_SCAN ? HuntRules.scanBand(hunt.target, dest) : (netted ? 1 : 0);
-        if (!netted) hunt.target = HuntRules.moveTarget(walk, hunt.target, dest, draw);
+        bool hit = HuntRules.hits(action, hunt.target, dest);
+        uint8 result = action == HuntRules.ACTION_SCAN ? HuntRules.scanBand(hunt.target, dest) : (hit ? 1 : 0);
+        if (!hit && HuntRules.runs(hunt.level, hunt.target, dest)) {
+            hunt.target = HuntRules.moveTarget(walk, hunt.target, dest, draw);
+        }
 
         hunt.hunter = dest;
         hunt.turn += 1;
         emit TurnPlayed(huntId, hunt.turn, dest, action, result);
-        if (netted || hunt.turn == HuntRules.MAX_TURNS) {
+        if (hit || hunt.turn == HuntRules.MAX_TURNS) {
             hunt.over = true;
-            hunt.captured = netted;
-            emit HuntEnded(huntId, netted, hunt.turn);
+            hunt.captured = hit;
+            emit HuntEnded(huntId, hit, hunt.turn);
         }
     }
 

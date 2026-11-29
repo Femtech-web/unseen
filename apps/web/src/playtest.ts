@@ -1,5 +1,5 @@
 import type { Action, HuntStatus } from '@blackops/rules';
-import type { ProfileId } from './latency';
+import type { EngineKind } from './engine/types';
 
 /** Everything a playtest needs to judge F6, kept in the tester's own browser until they export it. */
 export interface TurnLog {
@@ -16,7 +16,9 @@ export interface HuntLog {
   id: string;
   startedAt: string;
   level: string;
-  profile: ProfileId;
+  /** practice (in this browser, including the guided hunt) or live (HuntArena on Sepolia). */
+  engine: EngineKind;
+  guided: boolean;
   assist: boolean;
   turns: TurnLog[];
   outcome?: HuntStatus | 'abandoned';
@@ -30,6 +32,7 @@ export interface Feedback {
   fun: number;
   clarity: number;
   pace: number;
+  crypto?: 'never' | 'a little' | 'a lot';
   note: string;
 }
 
@@ -41,9 +44,10 @@ export interface Session {
   feedback: Feedback[];
   /** Hunts started from the end screen without being asked: the replay signal. */
   voluntaryReplays: number;
+  tutorial?: { finished: boolean; skipped: boolean; ms?: number };
 }
 
-const KEY = 'blackops.playtest.v1';
+const KEY = 'unseen.playtest.v2';
 const uid = () => crypto.randomUUID().slice(0, 8);
 
 function load(): Session[] {
@@ -79,9 +83,9 @@ class PlaytestRecorder {
     this.flush();
   }
 
-  startHunt(profile: ProfileId, assist: boolean, voluntary: boolean, level: string): HuntLog {
+  startHunt(engine: EngineKind, guided: boolean, assist: boolean, voluntary: boolean, level: string): HuntLog {
     if (this.session.hunts.at(-1)?.turns.length === 0) this.session.hunts.pop();
-    const hunt: HuntLog = { id: uid(), startedAt: new Date().toISOString(), level, profile, assist, turns: [] };
+    const hunt: HuntLog = { id: uid(), startedAt: new Date().toISOString(), level, engine, guided, assist, turns: [] };
     this.session.hunts.push(hunt);
     if (voluntary) this.session.voluntaryReplays++;
     this.flush();
@@ -90,6 +94,11 @@ class PlaytestRecorder {
 
   update(mutate: () => void): void {
     mutate();
+    this.flush();
+  }
+
+  tutorial(finished: boolean, skipped: boolean, ms?: number): void {
+    this.session.tutorial = ms === undefined ? { finished, skipped } : { finished, skipped, ms };
     this.flush();
   }
 
@@ -122,7 +131,7 @@ export function downloadPlaytest(): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `blackops-playtest-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
+  a.download = `unseen-playtest-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

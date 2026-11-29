@@ -1,0 +1,5 @@
+{
+  "singleQuote": true,
+  "printWidth": 150,
+  "overrides": [{ "files": "contracts/evm/**/*.ts", "options": { "singleQuote": false } }]
+}

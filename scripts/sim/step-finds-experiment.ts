@@ -9,7 +9,11 @@ for (const base of [LEVELS.package, LEVELS.courier]) {
       const run = (p: Parameters<typeof evaluatePolicy>[1]) => evaluatePolicy(DISTRICT_ONE, p, 2000, 21, level);
       const smart = run(deductionHunter(0.5));
       console.log(
-        `${base.name.padEnd(12)} stepFinds=${String(stepFinds).padEnd(5)} ${maxTurns} turns: deduction ${pct(smart.captureRate)} (avg ${smart.meanTurnsToCapture.toFixed(1)}), deaf ${pct(run(deductionHunter(0.5, false)).captureRate)}, random ${pct(run(randomHunter).captureRate)}`,
+        `${base.name.padEnd(12)} stepFinds=${String(stepFinds).padEnd(5)} ${maxTurns} turns: deduction ${pct(
+          smart.captureRate
+        )} (avg ${smart.meanTurnsToCapture.toFixed(1)}), deaf ${pct(run(deductionHunter(0.5, false)).captureRate)}, random ${pct(
+          run(randomHunter).captureRate
+        )}`
       );
     }
   }

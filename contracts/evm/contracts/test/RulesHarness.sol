@@ -26,4 +26,14 @@ contract RulesHarness {
     function moveTargetAllDraws(uint64 walk, uint8 target, uint8 hunter) external pure returns (uint8[4] memory out) {
         for (uint8 draw = 0; draw < 4; draw++) out[draw] = HuntRules.moveTarget(walk, target, hunter, draw);
     }
+
+    /// @dev Batched like moveTargetAllDraws: whether each level runs, and whether a scan or a net hits.
+    function outcomes(
+        uint8 target,
+        uint8 hunter
+    ) external pure returns (bool[3] memory runsByLevel, bool scanHits, bool netHits) {
+        for (uint8 level = 0; level < HuntRules.LEVEL_COUNT; level++) runsByLevel[level] = HuntRules.runs(level, target, hunter);
+        scanHits = HuntRules.hits(HuntRules.ACTION_SCAN, target, hunter);
+        netHits = HuntRules.hits(HuntRules.ACTION_CATCH, target, hunter);
+    }
 }

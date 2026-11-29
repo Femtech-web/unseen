@@ -24,7 +24,7 @@ A server can hide the courier, and a public chain can be verified. In this game 
 
 | Value | Hidden from | Until |
 |---|---|---|
-| Courier position (every turn) | Everyone | The hunt ends and anyone calls `conclude` |
+| Courier position (every turn) | Everyone | The hunt ends: `finish` opens the record |
 | Spawn and every random draw | Everyone | Same |
 | Your scan clue (hot / warm / cool / cold) | Everyone except you | Same: the audit opens it |
 
@@ -32,7 +32,8 @@ A server can hide the courier, and a public chain can be verified. In this game 
 - the hunter's path and every net, with its result ("not in these 5 squares");
 - the rules, including "the courier never steps next to you";
 - your address, your transaction timing and the turn count;
-- after `conclude`, everything above.
+- each turn's outcome: whether it was found or netted, and nothing more;
+- after `finish`, everything above.
 
 A hunter's moves reveal what the hunter has learned. In a solo hunt that is irrelevant. The [Peek challenge](peek-challenge.md) removes it by playing no turns at all.
 

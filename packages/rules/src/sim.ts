@@ -27,7 +27,7 @@ export function simulateHunt(map: DistrictMap, policy: HunterPolicy, rng: Rng, l
     } else if (next.record.result === 0) {
       belief.observeCatchMiss(dest);
     }
-    if (next.state.status === 'active' && level.moving) belief.advance(map, dest);
+    if (next.state.status === 'active') belief.advance(map, dest, level);
     state = next.state;
   }
   return { captured: state.status === 'captured', turns: state.turn, spawnIndex, records };
@@ -43,13 +43,7 @@ export interface PolicyReport {
   readonly catchAttemptsPerHunt: number;
 }
 
-export function evaluatePolicy(
-  map: DistrictMap,
-  policy: HunterPolicy,
-  hunts: number,
-  seed: number,
-  level: Level = LEVELS.courier,
-): PolicyReport {
+export function evaluatePolicy(map: DistrictMap, policy: HunterPolicy, hunts: number, seed: number, level: Level = LEVELS.courier): PolicyReport {
   const rng = seededRng(seed);
   const capturesByTurn = new Array<number>(level.maxTurns).fill(0);
   let captured = 0;

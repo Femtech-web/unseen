@@ -3,8 +3,11 @@
 When a hunt ends, the player sees where the courier really was and that every clue was true. Anyone who wants more can follow the evidence from the first random draw to the final verdict. Nobody needs the evidence to enjoy the game.
 
 **Status:**
-- **Done and live:** the contract side (`conclude`, `audit`, `HuntAudited`) and the offchain replay ([`transcript.ts`](../contracts/evm/scripts/lib/transcript.ts)). 12 hunts on Sepolia were audited consistent, onchain and offchain ([speed.md](speed.md)).
-- **Planned:** the reveal screen and the standalone verifier below.
+- **Done and live (rules v3, 2026-11-29):**
+  - the contract side (`finish` opens the record; `audit` emits `HuntAudited`);
+  - the browser's own replay ([`checkTranscript`](../packages/rules/src/transcript.ts)) and the reveal screen in `apps/web`.
+  - At the end of every live hunt, the game closes the hunt, opens the record, checks every clue, and submits the onchain audit itself, about 30 s after the last turn. 17 hunts on Sepolia were audited consistent (12 on rules v1/v2, 5 on v3), onchain and offchain ([speed.md](speed.md)).
+- **Planned:** the standalone command-line verifier below.
 
 ## What the player sees
 
@@ -19,8 +22,8 @@ When a hunt ends, the player sees where the courier really was and that every cl
 |---|---|---|
 | 1. Start | `startHunt` tx. Spawn handle in `transcriptHandles(id)[0]`. Seed in the executor's `FheRand` event | The spawn came from encrypted randomness, not from anyone's choice |
 | 2. Each turn | `play` tx and `TurnPlayed`. `turnOf(id, t)` gives the draw, result and position handles. `ACL.isAllowed` shows who may decrypt each one | Every value is derived onchain from public moves. Only the player may decrypt their own clue. No account may decrypt the courier |
-| 3. Each net | `resolveCatch` tx, with the KMS proof checked by `FHE.checkSignatures` | The net result is what the ciphertext held |
-| 4. Conclude | `HuntConcluded(id, handles)` | The whole transcript becomes publicly decryptable, and only now |
+| 3. Each turn's outcome | The next `play`, or `finish`, carries the KMS proof of the turn's public hit, checked by `FHE.checkSignatures` | Whether it was found or netted is exactly what the ciphertext held |
+| 4. Finish | `finish` tx, then `HuntEnded(id, status, turns, handles)` | The whole transcript becomes publicly decryptable, and only now |
 | 5. Decrypt | Threshold-signed cleartexts from the KMS, via the relayer | Each revealed value is what its handle held |
 | 6. Audit | `audit` tx, then `HuntAudited(id, consistent, firstMismatch)` | The contract checked the signatures and re-ran `HuntRules`: spawn cell, every clue, every net, every move |
 | 7. Replay | `make verify HUNT=<id>` (planned) | The same check from public Sepolia data alone. It uses `packages/rules`, which shares no code with the contract |
@@ -36,7 +39,7 @@ When a hunt ends, the player sees where the courier really was and that every cl
 ## The standalone verifier (planned)
 
 `make verify HUNT=<id>` (Sepolia, read-only, no key):
-1. reads `huntOf`, every `turnOf` and the `HuntConcluded` handles;
+1. reads `huntOf`, every `turnOf` and the `HuntEnded` handles;
 2. asks the relayer for the public decryption, independently of whoever submitted the audit;
 3. runs `checkTranscript`, prints the courier's path, and compares the result with the onchain `HuntAudited` verdict;
 4. checks the ACL: while a hunt is live, no account other than the arena is allowed on the courier.

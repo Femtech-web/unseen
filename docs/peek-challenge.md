@@ -51,12 +51,12 @@ Guessing gets about **2 of 16** right.
 
 ## The reveal
 
-At the published reveal block, the challenge account abandons each hunt. Then anyone can call `conclude` and `audit`:
+At the published reveal block, the challenge account abandons each hunt, which opens its record. Then anyone can call `audit`:
 - the KMS-signed spawns become public;
 - the contract checks each spawn against its encrypted start position;
 - every entry is scored in `docs/results/peek-challenge-<date>.json`.
 
-A hunt cannot be concluded while it is live, by anyone.
+Nobody can open a live hunt's record.
 
 ## What a result means
 

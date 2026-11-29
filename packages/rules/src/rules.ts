@@ -9,6 +9,8 @@ export const RULES = {
   coolRadius: 5,
   netRadius: 1,
   dangerRadius: 1,
+  /** A wary target runs only when the hunter ends a turn this close: exactly the WARM and HOT clues. */
+  hearRadius: 3,
   /** Each net is publicly decrypted and verified onchain, so nets are scarce and scans carry the hunt. */
   nets: 3,
   /** Each turn's encrypted draw is FHE.randEuint8(DRAW_BOUND): the target's preferred direction. */
@@ -25,23 +27,45 @@ export const BAND_COUNT = 4;
 
 export type HuntStatus = 'active' | 'captured' | 'escaped';
 
-/**
- * A hunt's ruleset. Level 1 is pure hot-and-cold: the package stands still. Level 2 is the full game, and the
- * one HuntArena implements: the courier moves every turn.
- */
+/** When the target moves after a turn: never, only when it hears the hunter (WARM or HOT), or every turn. */
+export type Movement = 'never' | 'whenNear' | 'always';
+
+/** A hunt's ruleset. `code` is the level id HuntArena stores; all three levels are implemented onchain. */
 export interface Level {
-  readonly id: 'package' | 'courier';
+  readonly code: 0 | 1 | 2;
+  readonly id: LevelId;
   readonly name: string;
-  readonly moving: boolean;
+  readonly movement: Movement;
   readonly maxTurns: number;
   readonly nets: number;
-  /** Walking onto the hidden square finds it (hot-and-cold's natural rule). Not yet in HuntArena. */
+  /** Walking onto the hidden square finds it. Always on in HuntArena; switchable here for experiments. */
   readonly stepFinds: boolean;
 }
 
-export const LEVELS: { readonly package: Level; readonly courier: Level } = {
-  package: { id: 'package', name: 'The Package', moving: false, maxTurns: RULES.maxTurns, nets: RULES.nets, stepFinds: false },
-  courier: { id: 'courier', name: 'The Courier', moving: true, maxTurns: RULES.maxTurns, nets: RULES.nets, stepFinds: false },
+export type LevelId = 'package' | 'lookout' | 'courier';
+
+const level = (code: Level['code'], id: LevelId, name: string, movement: Movement): Level => ({
+  code,
+  id,
+  name,
+  movement,
+  maxTurns: RULES.maxTurns,
+  nets: RULES.nets,
+  stepFinds: true,
+});
+
+export const LEVELS: { readonly [K in LevelId]: Level } = {
+  package: level(0, 'package', 'The Package', 'never'),
+  lookout: level(1, 'lookout', 'The Lookout', 'whenNear'),
+  courier: level(2, 'courier', 'The Courier', 'always'),
+};
+
+export const LEVEL_ORDER: readonly Level[] = [LEVELS.package, LEVELS.lookout, LEVELS.courier];
+
+export const levelByCode = (code: number): Level => {
+  const found = LEVEL_ORDER[code];
+  if (!found) throw new RangeError(`unknown level ${code}`);
+  return found;
 };
 
 /** Everything a hunter (player, bot or client) can know: the target is never part of it. */
@@ -64,6 +88,8 @@ export interface TurnRecord {
   readonly action: Action;
   /** Scan band, or 1/0 for a catch hit/miss: the value the contract stores as the turn's euint8 result. */
   readonly result: number;
+  /** Found (stepped onto it) or netted: the turn's public outcome. */
+  readonly hit: boolean;
   readonly draw: number;
   readonly targetBefore: Cell;
   readonly targetAfter: Cell;
@@ -83,6 +109,12 @@ export function scanBand(target: Cell, hunter: Cell): Band {
 
 export function caught(target: Cell, hunter: Cell): boolean {
   return has(netMask(hunter), target);
+}
+
+/** Whether the target moves after the hunter acted from `hunter` (and missed). */
+export function runs(level: Level, target: Cell, hunter: Cell): boolean {
+  if (level.movement === 'never') return false;
+  return level.movement === 'always' || has(ring(hunter, RULES.hearRadius), target);
 }
 
 /**
@@ -120,19 +152,12 @@ export function assertLegalTurn(state: HuntState, dest: Cell, action: Action): v
 }
 
 /** The hunter moves, acts against the target's current cell, then the target moves (unless netted). */
-export function playTurn(
-  state: HuntState,
-  dest: Cell,
-  action: Action,
-  draw: number,
-): { state: HuntState; record: TurnRecord } {
+export function playTurn(state: HuntState, dest: Cell, action: Action, draw: number): { state: HuntState; record: TurnRecord } {
   assertLegalTurn(state, dest, action);
   const targetBefore = state.target;
-  const found = action === 'scan' && state.level.stepFinds && targetBefore === dest;
-  const hit = found || (action === 'catch' && caught(targetBefore, dest));
+  const hit = action === 'scan' ? state.level.stepFinds && targetBefore === dest : caught(targetBefore, dest);
   const result = action === 'scan' ? scanBand(targetBefore, dest) : hit ? 1 : 0;
-  const moved = moveTarget(state.map, targetBefore, dest, draw);
-  const targetAfter = hit || !state.level.moving ? targetBefore : moved;
+  const targetAfter = hit || !runs(state.level, targetBefore, dest) ? targetBefore : moveTarget(state.map, targetBefore, dest, draw);
   const turn = state.turn + 1;
   const status: HuntStatus = hit ? 'captured' : turn >= state.level.maxTurns ? 'escaped' : 'active';
   return {
@@ -145,7 +170,7 @@ export function playTurn(
       netsLeft: state.netsLeft - (action === 'catch' ? 1 : 0),
       status,
     },
-    record: { turn, hunter: dest, action, result, draw, targetBefore, targetAfter },
+    record: { turn, hunter: dest, action, result, hit, draw, targetBefore, targetAfter },
   };
 }
 
@@ -175,7 +200,7 @@ export function replayHunt(
   spawnIndex: number,
   inputs: readonly TurnInput[],
   draws: readonly number[],
-  level: Level = LEVELS.courier,
+  level: Level = LEVELS.courier
 ): { final: HuntState; records: TurnRecord[] } {
   if (draws.length !== inputs.length) throw new Error('one draw per turn is required');
   let state = startHunt(map, spawnIndex, level);

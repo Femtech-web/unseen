@@ -1,10 +1,31 @@
 # Playtesting (gate F6)
 
-The prototype (`apps/prototype`) plays the exact rules from `packages/rules`. The courier lives in browser memory, and turns wait with Sepolia-shaped delays. It is the cheapest honest way to learn whether the game is fun before the onchain client exists.
+The game (`apps/web`) has three ways to play:
+- the guided first hunt, scripted and instant;
+- practice, with the same rules in the browser;
+- live hunts on Sepolia, with real waits and a guest key funded by the gas drip.
+
+Rounds before 2026-11-29 used the plaintext prototype, which simulated Sepolia's waits.
 
 ```
-pnpm --filter @blackops/prototype dev    # http://localhost:5178
+pnpm --filter @blackops/web dev    # http://localhost:5178
 ```
+
+## Round 2 (5 new testers, at least 3 outside crypto, on phones)
+
+Send only the link and the message from round 1. Give no explanation.
+
+What we learn without asking:
+- the guided hunt is in the play data (`tutorial.finished`, `skipped`, `ms`);
+- whether the first live hunt was won;
+- the time to the first move;
+- whether they played again unprompted;
+- the crypto question, which is now in the in-game form.
+
+Pass, on top of the F6 rule:
+- 4/5 finish the guided hunt unaided;
+- 4/5 can say what the game is in one sentence;
+- the first live hunt is won 30–70% of the time.
 
 ## Human sessions (you, then anyone you can get)
 
@@ -54,3 +75,4 @@ They cannot tell us whether a human finds the game fun. They reliably find rule 
 | 2026-11-22 | Same | Frozen browser on the footer select, ~15 s turns on Instant, settings not kept after reload | Likely tool artifacts (headless select popup, background timer throttling); settings persistence to re-check |
 | 2026-11-23 | **Owner playtest** (2 hunts on Hot & Cold, level 1, realistic delays; earlier sessions on the old UI) | Old UI: 56–94 s before the first move, nets thrown blindly at the start, confusion. New UI: 2–12 s per decision (the tap was understood), both hunts escaped. Hunt 2 heard **HOT three turns running and never threw a net** (2 nets unused). Grid codes ("C3", "F5") meant nothing on screen; the difference between the two actions was unclear | **Fixed:** stepping onto the square finds it (hot-and-cold's natural rule; simulated balance unchanged); the net button pulses on HOT; choices renamed "Step & listen" (get a clue, land on it to find it) and "Throw net" (5 squares, no clue); grid codes removed from the screen; the glow is a plain "can still be here" set |
 | 2026-11-23 | **Owner playtest 2** (new UI, 1 complete hunt, level 1, realistic delays) | **Caught on turn 8** with a net placed correctly from a WARM clue. Turns 1–4 all read COLD. Turn 5: a net on the square that had just read COLD, where it could not be. Waiting was 61% of the hunt (100 s of 165 s). Form: fun 3, clarity 4, pace 3; "clearer now, I think, since I have played it for quite some time" | The owner has learned the game, so is no longer a fresh tester; the next signal must come from new players. Candidates, not built: grey the net preview when no glowing square is under it; pace is the main fun risk |
+| 2026-11-23 | **Outside testers A–C** (first round; all on phones; no explanation given) | **A (Android):** 3 level-1 hunts over two sessions, won 2, lost the first. First hunt: 8 COLD clues walking up the left edge, never following the glow; one net thrown where it could not be. Form: fun 4/4, clarity 1/2, pace 2/1. Said "felt like solving a puzzle", understood it on the 2nd try, would "definitely" play again, and asked for a short demo. **B (iPhone):** 6 hunts in 13 minutes; level 1 won 1 of 2 (lost the first), level 2 won 1 of 3. Said "puzzle", the start was confusing, the waits uncomfortable; would not play tomorrow because "the gap between level 1 and 2 is too much". **C:** "tried 3 times, still doesn't understand". Across everyone, 3 of 6 nets were thrown where it could not be | **F6:** retention passes (3/3 played again unprompted); comprehension fails (at most 1/3 understood turn 1, 0/2 won a first hunt). Next: an interactive first hunt, a net guard, and a middle level where the courier only runs when it hears you (89% for careful play, between 100% and 73%; [`reactive-courier-experiment.ts`](../scripts/sim/reactive-courier-experiment.ts)) |

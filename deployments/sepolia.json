@@ -1,7 +1,7 @@
 {
   "chainId": 11155111,
   "deployer": "0x853c690357837F1F079B8a89484E264e1653C364",
-  "deployedAt": "2026-11-22T18:38:14.935Z",
+  "deployedAt": "2026-11-29T17:27:17.546Z",
   "district": {
     "walk": "17283631740543145463",
     "hunterStart": 56,
@@ -9,14 +9,14 @@
   },
   "contracts": {
     "HuntArena": {
-      "address": "0x90C44e00f8C43A581bd121c8002459ce1570F24A",
-      "tx": "0xc64b85a2d87828661de6d706d9eec6542203a6d5d60e59fd2b1b80aa4e26822c",
-      "block": 12190518
+      "address": "0xdf6B3f81C81c6172d836050Ce8C39efb4681eD11",
+      "tx": "0x482b17dbf62f46627bac217434062944184609f6bce5dfecefd98a0ddb3452e9",
+      "block": 12238184
     },
     "GlassArena": {
-      "address": "0x89a42439d0064171D3C5b8498bAc9fa10eEA8CFe",
-      "tx": "0xa55aaba9d11e35e3d1c48076f0bc48b4a61a10b69690a9cec5b1c2b0d742206c",
-      "block": 12190519
+      "address": "0x7b291a44B4E803DF01a3F0dC7E65e17ad61Ec4bf",
+      "tx": "0x9c78f89781c10828e5f20921292fbd7dff9ca3a50f19b4c807aa3540396fed4e",
+      "block": 12238185
     }
   }
 }

@@ -29,8 +29,7 @@ export const rowOf = (c: Cell): number => c >> 3;
 export const colOf = (c: Cell): number => c & 7;
 export const cellAt = (row: number, col: number): Cell => row * SIZE + col;
 
-export const manhattan = (a: Cell, b: Cell): number =>
-  Math.abs(rowOf(a) - rowOf(b)) + Math.abs(colOf(a) - colOf(b));
+export const manhattan = (a: Cell, b: Cell): number => Math.abs(rowOf(a) - rowOf(b)) + Math.abs(colOf(a) - colOf(b));
 
 export function popcount(m: Mask): number {
   let n = 0;
@@ -56,7 +55,7 @@ export function shift(m: Mask, d: Dir): Mask {
     case Dir.South:
       return (m << 8n) & FULL;
     case Dir.East:
-      return ((m << 1n) & FULL) & ~COL0 & FULL;
+      return (m << 1n) & FULL & ~COL0 & FULL;
     case Dir.West:
       return (m >> 1n) & ~COL7 & FULL;
   }

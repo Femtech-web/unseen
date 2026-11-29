@@ -8,11 +8,20 @@ importers:
 
   .: {}
 
-  apps/prototype:
+  apps/web:
     dependencies:
       '@blackops/rules':
         specifier: workspace:*
         version: link:../../packages/rules
+      '@fontsource-variable/inter':
+        specifier: 5.2.8
+        version: 5.2.8
+      '@zama-fhe/relayer-sdk':
+        specifier: 0.4.1
+        version: 0.4.1
+      ethers:
+        specifier: 6.16.0
+        version: 6.16.0
       react:
         specifier: 19.2.9
         version: 19.2.9
@@ -553,6 +562,9 @@ packages:
   '@fhevm/solidity@0.11.1':
     resolution: {integrity: sha512-KBHCF0an1sOqoABJ30p5foldSHy14F3jaQmYX+BKogpUJ1OFhNMzYfRkmPkJkwetyDcYg/euXcYQncYgHRT9aQ==}
     engines: {node: '>=20.0.0'}
+
+  '@fontsource-variable/inter@5.2.8':
+    resolution: {integrity: sha512-kOfP2D+ykbcX/P3IFnokOhVRNoTozo5/JxhAIVYLpea/UBmCQ/YWPBfWIDuBImXX/15KH+eKh4xpEUyS2sQQGQ==}
 
   '@isaacs/cliui@8.0.2':
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
@@ -3029,6 +3041,8 @@ snapshots:
     optionalDependencies:
       solidity-comments-darwin-arm64: 0.1.1
       solidity-comments-linux-x64-gnu: 0.1.1
+
+  '@fontsource-variable/inter@5.2.8': {}
 
   '@isaacs/cliui@8.0.2':
     dependencies:

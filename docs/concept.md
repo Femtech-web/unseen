@@ -4,17 +4,25 @@
 
 The clue words come from the childhood game Hot and Cold, so anyone understands a turn in seconds. That is the vocabulary, not the identity. What is new is who holds the answer: nobody. See the [trust model](trust-model.md).
 
-**Two levels, same 8 turns and 3 nets:**
-- **Level 1, The Package:** it stands still. Pure Hot and Cold, which anyone gets in seconds.
-- **Level 2, The Courier:** it sneaks one square away after every turn and never steps next to you. This is the full game and the one `HuntArena` implements.
+**Three levels, the same 8 turns and 3 nets, all implemented by `HuntArena` (rules v3, 2026-11-29):**
 
-**Stepping onto its square finds it** (prototype since 2026-11-23, after the owner heard HOT three times and never netted). In simulation, careful play is unchanged (level 2: 74.7% → 73.4% over 2,000 hunts, [`step-finds-experiment.ts`](../scripts/sim/step-finds-experiment.ts)). It goes into `HuntArena` once human playtests confirm it.
+| Level | How it moves | Careful play | Clues ignored | Random |
+|---|---|---|---|---|
+| 1, The Package | Stands still. Pure Hot and Cold | 100% | 38% | 1% |
+| 2, The Lookout | Runs only when it hears you: after a WARM or HOT clue it slips one street away | 89% | 34% | 1% |
+| 3, The Courier | Moves one street every turn, never next to you | 73% | 37% | 2% |
 
-**In the prototype a turn is one tap:**
-- *Step & listen* (the default) moves you and scans.
-- *Throw net* moves you and nets.
+2,000 simulated hunts per cell ([`reactive-courier-experiment.ts`](../scripts/sim/reactive-courier-experiment.ts)).
+- **Why the Lookout exists:** the first outside testers found the jump from "still" to "moves every turn" too steep.
+- **Why its rule is "WARM or HOT":** hearing is exactly a WARM or HOT clue, so the player always knows it just moved. Its decision runs on the encrypted distance, so nobody watching can tell.
 
-The contract already plays each turn as move-then-act, so this is presentation, not a rules change. The change followed the owner's playtest on 2026-11-22: "I don't understand the game."
+**Stepping onto its square finds it.** This came from the owner's playtest on 2026-11-23: they heard HOT three times and never threw a net. Careful play barely changes in simulation (Courier: 74.7% → 73.4%, [`step-finds-experiment.ts`](../scripts/sim/step-finds-experiment.ts)).
+
+**A turn is one tap:**
+- **Step** moves you and gives you a private clue.
+- **Net** moves you and throws the net.
+
+Each turn's public outcome is whether it was found or netted. Its proof rides along with the next turn, so it never costs a transaction of its own.
 
 
 Codename only. The public title is undecided: not *Black Ops* (Activision's franchise) and not *Phantom* (zkTable's Blackout uses it). Below, the hidden character is **the courier** (a placeholder).

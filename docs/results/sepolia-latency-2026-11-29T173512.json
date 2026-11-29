@@ -1,0 +1,351 @@
+{
+  "network": "sepolia",
+  "arena": "0xdf6B3f81C81c6172d836050Ce8C39efb4681eD11",
+  "measuredAt": "2026-11-29T17:42:03.426Z",
+  "complete": true,
+  "summary": {
+    "scanWaitMs": {
+      "n": 13,
+      "p50": 16790,
+      "p90": 27718,
+      "max": 34291
+    },
+    "netWaitMs": {
+      "n": 1,
+      "p50": 17994,
+      "p90": 17994,
+      "max": 17994
+    },
+    "minedMs": {
+      "n": 14,
+      "p50": 10737,
+      "p90": 14679,
+      "max": 28237
+    },
+    "clueDecryptMs": {
+      "n": 13,
+      "p50": 6963,
+      "p90": 10669,
+      "max": 13696
+    },
+    "hitDecryptMs": {
+      "n": 14,
+      "p50": 7257,
+      "p90": 8810,
+      "max": 9306
+    },
+    "finishMs": {
+      "n": 3,
+      "p50": 4417,
+      "p90": 14886,
+      "max": 14886
+    },
+    "transcriptDecryptMs": {
+      "n": 3,
+      "p50": 21199,
+      "p90": 33658,
+      "max": 33658
+    }
+  },
+  "hunts": [
+    {
+      "huntId": "3",
+      "level": "package",
+      "outcome": "Captured",
+      "startTx": "0xb1aad64d87c35e6b4748647e7ad1398a3015bc31a076a862a760b5a569a73f7f",
+      "startMs": 3683,
+      "turns": [
+        {
+          "turn": 1,
+          "action": "scan",
+          "dest": 40,
+          "clue": 0,
+          "hit": false,
+          "tx": "0x40820d4cee7a903442fecd2177b0730d924f36e8922f23d818f49284f45c49c8",
+          "block": 12238227,
+          "gasUsed": 1756892,
+          "submittedMs": 578,
+          "minedMs": 12547,
+          "clueDecryptMs": 4243,
+          "hitDecryptMs": 3912,
+          "decryptAttempts": 2,
+          "playerWaitMs": 16790
+        },
+        {
+          "turn": 2,
+          "action": "scan",
+          "dest": 33,
+          "clue": 0,
+          "hit": false,
+          "tx": "0x557ad3c6c4f3734f74bca8597f3c87f63c027146b8baae0678e8af932cfd73f3",
+          "block": 12238228,
+          "gasUsed": 1996864,
+          "submittedMs": 587,
+          "minedMs": 8508,
+          "clueDecryptMs": 8846,
+          "hitDecryptMs": 7812,
+          "decryptAttempts": 3,
+          "playerWaitMs": 17354
+        },
+        {
+          "turn": 3,
+          "action": "scan",
+          "dest": 35,
+          "clue": 1,
+          "hit": false,
+          "tx": "0x97b8b4ef7d5b95137728c1d55b28b56075a37fd12bbe442f2ae73c8498209210",
+          "block": 12238230,
+          "gasUsed": 1997758,
+          "submittedMs": 1284,
+          "minedMs": 14679,
+          "clueDecryptMs": 5668,
+          "hitDecryptMs": 5145,
+          "decryptAttempts": 2,
+          "playerWaitMs": 20347
+        },
+        {
+          "turn": 4,
+          "action": "scan",
+          "dest": 36,
+          "clue": 1,
+          "hit": false,
+          "tx": "0x3cf4d96f008057818b9d8c692f4c0d8dbe4bdddab0ab708442d135e2b54d7c2b",
+          "block": 12238231,
+          "gasUsed": 1998034,
+          "submittedMs": 1374,
+          "minedMs": 6080,
+          "clueDecryptMs": 10669,
+          "hitDecryptMs": 5556,
+          "decryptAttempts": 4,
+          "playerWaitMs": 16749
+        },
+        {
+          "turn": 5,
+          "action": "scan",
+          "dest": 20,
+          "clue": 2,
+          "hit": false,
+          "tx": "0xaa453a6d1f135c4de8a72cee5e3b9bcfdbf6d514238cf94f9b54a4aae5b4ec6c",
+          "block": 12238233,
+          "gasUsed": 1997376,
+          "submittedMs": 1419,
+          "minedMs": 14022,
+          "clueDecryptMs": 13696,
+          "hitDecryptMs": 8810,
+          "decryptAttempts": 4,
+          "playerWaitMs": 27718
+        },
+        {
+          "turn": 6,
+          "action": "catch",
+          "dest": 4,
+          "hit": true,
+          "tx": "0xfb04eba282ad4f523e67b5a4c5c14dc37b693e6dfffc5f7821c3630d2d3bea37",
+          "block": 12238235,
+          "gasUsed": 1683839,
+          "submittedMs": 1931,
+          "minedMs": 10737,
+          "hitDecryptMs": 7257,
+          "decryptAttempts": 1,
+          "playerWaitMs": 17994
+        }
+      ],
+      "finishTx": "0x349bec05a64927aa2ad1ace0e107118ab197106522feea0602e574c1e87e6834",
+      "finishMs": 14886,
+      "transcriptDecryptMs": 21199,
+      "auditTx": "0x30fdc220a2ef86f2bc1975a915bd04b0bcad3afd3c2c439593ebfa5f01fbb09a",
+      "auditMs": 14911,
+      "onchainAudit": "consistent",
+      "offchainReplay": {
+        "consistent": true,
+        "path": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "huntId": "4",
+      "level": "lookout",
+      "outcome": "Captured",
+      "startTx": "0x6c29467d010eb1b4f44519d7dbe07ffc4e4bff008d9f0bf60f88c45709d824d9",
+      "startMs": 9676,
+      "turns": [
+        {
+          "turn": 1,
+          "action": "scan",
+          "dest": 40,
+          "clue": 1,
+          "hit": false,
+          "tx": "0x5f5ff1956a46c5f307632ab22e7b666d70d430219a9d82d908923c2f2cf1b835",
+          "block": 12238242,
+          "gasUsed": 2422167,
+          "submittedMs": 885,
+          "minedMs": 10784,
+          "clueDecryptMs": 9707,
+          "hitDecryptMs": 9306,
+          "decryptAttempts": 2,
+          "playerWaitMs": 20491
+        },
+        {
+          "turn": 2,
+          "action": "scan",
+          "dest": 33,
+          "clue": 2,
+          "hit": false,
+          "tx": "0xf528b45d1eae9062fe7345bc836298f2707b241710215b1e72f6b2bc4b188ee4",
+          "block": 12238244,
+          "gasUsed": 2662313,
+          "submittedMs": 2409,
+          "minedMs": 28237,
+          "clueDecryptMs": 6054,
+          "hitDecryptMs": 5665,
+          "decryptAttempts": 2,
+          "playerWaitMs": 34291
+        },
+        {
+          "turn": 3,
+          "action": "scan",
+          "dest": 35,
+          "clue": 3,
+          "hit": true,
+          "tx": "0x00a9f61138c3d9546b9331a7f539313bc9c1d8b9c1a114c10f39c33908c7d1be",
+          "block": 12238245,
+          "gasUsed": 2663675,
+          "submittedMs": 1116,
+          "minedMs": 3805,
+          "clueDecryptMs": 6051,
+          "hitDecryptMs": 7231,
+          "decryptAttempts": 4,
+          "playerWaitMs": 11036
+        }
+      ],
+      "finishTx": "0x84eeaf64100b558f3f6a0ca8722c7a021cf4787a53d67abc9b7d647c43fe6d0a",
+      "finishMs": 3962,
+      "transcriptDecryptMs": 5930,
+      "auditTx": "0x55f993de46ec910bb49eba1538b3b806e36e1c6f3a60accdff89e27d7b99bdb4",
+      "auditMs": 5203,
+      "onchainAudit": "consistent",
+      "offchainReplay": {
+        "consistent": true,
+        "path": [
+          36,
+          36,
+          35,
+          35
+        ]
+      }
+    },
+    {
+      "huntId": "5",
+      "level": "courier",
+      "outcome": "Captured",
+      "startTx": "0xd589e99e0b98f5daca1bf76ff1f6158212192d85f1f3b3f605ee58ea94e38497",
+      "startMs": 24085,
+      "turns": [
+        {
+          "turn": 1,
+          "action": "scan",
+          "dest": 40,
+          "clue": 0,
+          "hit": false,
+          "tx": "0x72686c57f961e086f2cc89e7dcb14d6d8001f19db4be1346ac7ed1914c2825e2",
+          "block": 12238250,
+          "gasUsed": 2348814,
+          "submittedMs": 1261,
+          "minedMs": 13123,
+          "clueDecryptMs": 7106,
+          "hitDecryptMs": 5846,
+          "decryptAttempts": 4,
+          "playerWaitMs": 20229
+        },
+        {
+          "turn": 2,
+          "action": "scan",
+          "dest": 33,
+          "clue": 0,
+          "hit": false,
+          "tx": "0xb93096341aa6dc43c900ec68f1b87337bb9928cde19f8cf2a7dbc00ce4ece897",
+          "block": 12238251,
+          "gasUsed": 2588791,
+          "submittedMs": 517,
+          "minedMs": 3252,
+          "clueDecryptMs": 7830,
+          "hitDecryptMs": 8241,
+          "decryptAttempts": 3,
+          "playerWaitMs": 11493
+        },
+        {
+          "turn": 3,
+          "action": "scan",
+          "dest": 35,
+          "clue": 0,
+          "hit": false,
+          "tx": "0x798cc1ab4bc62d95223462f2e80cebc626e3a50fdfd671b791aff7c9e6af2190",
+          "block": 12238252,
+          "gasUsed": 2589893,
+          "submittedMs": 1212,
+          "minedMs": 5011,
+          "clueDecryptMs": 6115,
+          "hitDecryptMs": 7467,
+          "decryptAttempts": 6,
+          "playerWaitMs": 12478
+        },
+        {
+          "turn": 4,
+          "action": "scan",
+          "dest": 37,
+          "clue": 2,
+          "hit": false,
+          "tx": "0xb7c718777ecaa702c6927d91ebb7ae2a394fdfebb8f6002c008c57e4293b09d6",
+          "block": 12238253,
+          "gasUsed": 2590455,
+          "submittedMs": 514,
+          "minedMs": 4663,
+          "clueDecryptMs": 6713,
+          "hitDecryptMs": 7354,
+          "decryptAttempts": 3,
+          "playerWaitMs": 12017
+        },
+        {
+          "turn": 5,
+          "action": "scan",
+          "dest": 30,
+          "clue": 3,
+          "hit": true,
+          "tx": "0x92242c6b6bf5c84a0aca763ea8e07b20da924327efae482cc892f62be733d716",
+          "block": 12238254,
+          "gasUsed": 2590211,
+          "submittedMs": 1167,
+          "minedMs": 3882,
+          "clueDecryptMs": 6963,
+          "hitDecryptMs": 6413,
+          "decryptAttempts": 3,
+          "playerWaitMs": 10845
+        }
+      ],
+      "finishTx": "0xaf72008727f036f7ff3656ebe258a76c8b1ef120512a2660c6e4822e46829865",
+      "finishMs": 4417,
+      "transcriptDecryptMs": 33658,
+      "auditTx": "0xfe23c9058736d8d9e4299658fcb2c19d39722b2b006ae7fa53412f3cfa7d4336",
+      "auditMs": 4587,
+      "onchainAudit": "consistent",
+      "offchainReplay": {
+        "consistent": true,
+        "path": [
+          30,
+          31,
+          23,
+          31,
+          30,
+          30
+        ]
+      }
+    }
+  ]
+}

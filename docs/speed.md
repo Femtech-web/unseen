@@ -1,5 +1,21 @@
 # Speed: what a player waits for on Sepolia, and how we remove it
 
+## Rules v3 (live Sepolia, 2026-11-29)
+
+v3 changes:
+- Each turn's public outcome travels with the next turn, so nets no longer cost a transaction of their own.
+- `finish` opens the record, so there is no separate `conclude`.
+
+Four bench hunts ([`sepolia-latency-2026-11-29T172901.json`](results/sepolia-latency-2026-11-29T172901.json), [`…T173512.json`](results/sepolia-latency-2026-11-29T173512.json)) and one full hunt played in the browser by a guest key funded by the drip. All five were audited consistent, onchain and offchain.
+
+| Wait | p50 | p90 | Notes |
+|---|---|---|---|
+| Step: send until the clue is readable | 16.8 s | 27.7 s | Mined p50 10.7 s, then user decryption p50 7.0 s |
+| Net: send until the outcome is known | 18.0 s | | One sample. There is no settlement transaction any more |
+| End of hunt: finish, open the record, audit | 4–15 s, 6–34 s, 5–15 s | | One record took 100 s once (a relayer stall). The browser hunt took 32 s in total |
+
+In the browser the waits looked the same: sealed in 12–16 s, the clue 5 s later. One turn stalled for over 80 s, and the cause is not yet known; the client retries each relayer call after 20 s.
+
 ## Measured (live Sepolia, 2026-11-22, `make bench-sepolia`)
 
 Three runs, twelve complete hunts. **Every onchain audit and every independent offchain replay was consistent.**
@@ -33,10 +49,10 @@ Breakdown of run 1:
 
 | # | Change | Saves | How |
 |---|---|---|---|
-| 1 | No wallet prompts | Human seconds on every turn: the largest real wait | Sponsored gas with a session key ([ADR 002](adr/002-gasless-play.md)) |
+| 1 | No wallet prompts | Human seconds on every turn: the largest real wait | **Done (v3):** a guest key plus a gas drip ([ADR 002](adr/002-gasless-play.md)) |
 | 2 | Start and move in one transaction | ~12 s per hunt | `startHunt(dest, action)` plays turn 1. No dead slot |
-| 3 | Settle nets without their own transaction | 4–9 s per net | The client checks the KMS signatures and shows the verified result immediately. The proof rides in the next `play`, or in the final transaction |
-| 4 | Conclude automatically | ~10 s per hunt | The transaction that ends the hunt opens the transcript itself |
+| 3 | Settle nets without their own transaction | 4–9 s per net | **Done (v3):** the proof rides in the next `play`, or in `finish` |
+| 4 | Conclude automatically | ~10 s per hunt | **Done (v3):** `finish` opens the transcript itself |
 | 5 | Faster transcript reveal | Up to ~30 s at the end | Decrypt per turn in parallel requests instead of one batch; animate the replay turn by turn as values arrive |
 | 6 | Decryption fired from the receipt | ~1–2 s per turn | Poll every 250 ms (not 1 s); one keypair and one EIP-712 authorization per session |
 | 7 | Next-block inclusion | Variance | Explicit fees from the base fee; the transaction is sent the instant the player confirms |

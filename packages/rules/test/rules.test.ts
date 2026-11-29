@@ -6,6 +6,8 @@ import {
   COL7,
   DISTRICT_ONE,
   Dir,
+  LEVELS,
+  LEVEL_ORDER,
   RULES,
   SPAWN_COUNT,
   bit,
@@ -23,6 +25,7 @@ import {
   reach,
   replayHunt,
   ring,
+  runs,
   scanBand,
   seededRng,
   shift,
@@ -99,7 +102,7 @@ describe('hunts', () => {
       DISTRICT_ONE,
       outcome.spawnIndex,
       outcome.records.map((r) => ({ dest: r.hunter, action: r.action })),
-      outcome.records.map((r) => r.draw),
+      outcome.records.map((r) => r.draw)
     );
     expect(replay.records).toEqual(outcome.records);
   });
@@ -109,21 +112,60 @@ describe('hunts', () => {
     expect(() => playTurn(state, cellAt(0, 7), 'scan', 0)).toThrow(/out of reach/);
   });
 
-  it('keeps the true cell inside the belief for every observation (soundness)', () => {
+  it('keeps the true cell inside the belief for every observation, on every level (soundness)', () => {
     const rng = seededRng(99);
-    for (let h = 0; h < 400; h++) {
-      let state = startHunt(DISTRICT_ONE, Math.floor(rng() * SPAWN_COUNT));
-      const belief = Belief.initial(DISTRICT_ONE);
-      while (state.status === 'active') {
-        expect(belief.prob(state.target)).toBeGreaterThan(0);
-        const { dest, action } = randomHunter.decide(state, belief, rng);
-        const next = playTurn(state, dest, action, Math.floor(rng() * RULES.drawBound));
-        if (action === 'scan') belief.observeScan(dest, next.record.result as Band);
-        else if (next.record.result === 0) belief.observeCatchMiss(dest);
-        if (next.state.status === 'active') belief.advance(DISTRICT_ONE, dest);
-        state = next.state;
+    for (const level of LEVEL_ORDER) {
+      for (let h = 0; h < 300; h++) {
+        let state = startHunt(DISTRICT_ONE, Math.floor(rng() * SPAWN_COUNT), level);
+        const belief = Belief.initial(DISTRICT_ONE);
+        while (state.status === 'active') {
+          expect(belief.prob(state.target)).toBeGreaterThan(0);
+          const { dest, action } = randomHunter.decide(state, belief, rng);
+          const next = playTurn(state, dest, action, Math.floor(rng() * RULES.drawBound));
+          if (action === 'scan') {
+            belief.observeScan(dest, next.record.result as Band);
+            if (!next.record.hit) belief.observeStepMiss(dest);
+          } else if (!next.record.hit) belief.observeCatchMiss(dest);
+          if (next.state.status === 'active') belief.advance(DISTRICT_ONE, dest, level);
+          state = next.state;
+        }
       }
     }
     expect(CELLS).toBe(64);
+  });
+});
+
+describe('levels', () => {
+  it('the package never moves, the courier always tries, the lookout only when it hears you', () => {
+    const hunter = DISTRICT_ONE.hunterStart;
+    for (const target of cells(DISTRICT_ONE.walk)) {
+      expect(runs(LEVELS.package, target, hunter)).toBe(false);
+      expect(runs(LEVELS.courier, target, hunter)).toBe(true);
+      expect(runs(LEVELS.lookout, target, hunter)).toBe(manhattan(target, hunter) <= RULES.hearRadius);
+    }
+    // Hearing is exactly a WARM or HOT clue, so the player always knows whether it ran.
+    for (const target of cells(DISTRICT_ONE.walk)) {
+      for (const h of cells(DISTRICT_ONE.walk)) expect(runs(LEVELS.lookout, target, h)).toBe(scanBand(target, h) >= 2);
+    }
+  });
+
+  it('stepping onto the square finds it: a HOT scan that is also a hit, and it stays put', () => {
+    const state = { ...startHunt(DISTRICT_ONE, 0, LEVELS.courier), target: cellAt(6, 0) };
+    const next = playTurn(state, cellAt(6, 0), 'scan', 0);
+    expect(next.record).toMatchObject({ hit: true, result: 3, targetAfter: cellAt(6, 0) });
+    expect(next.state.status).toBe('captured');
+  });
+
+  it('keeps skill far above luck on every level', () => {
+    for (const level of LEVEL_ORDER) {
+      const rng = seededRng(3);
+      let smart = 0;
+      let random = 0;
+      for (let i = 0; i < 300; i++) {
+        if (simulateHunt(DISTRICT_ONE, deductionHunter(0.5), rng, level).captured) smart++;
+        if (simulateHunt(DISTRICT_ONE, randomHunter, rng, level).captured) random++;
+      }
+      expect(smart, level.name).toBeGreaterThan(5 * Math.max(random, 3));
+    }
   });
 });

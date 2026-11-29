@@ -1,4 +1,4 @@
-import { CELLS, DISTRICT_ONE, RULES, cells, moveTarget, reach, ring, scanBand } from "@blackops/rules";
+import { CELLS, DISTRICT_ONE, LEVEL_ORDER, RULES, caught, cells, moveTarget, reach, ring, runs, scanBand } from "@blackops/rules";
 import { expect } from "chai";
 import { ethers } from "hardhat";
 import type { RulesHarness } from "../types";
@@ -34,5 +34,16 @@ describe("RulesParity: HuntRules.sol ≡ packages/rules", function () {
       }
     }
     expect(checked).to.equal(streets.length * streets.length * RULES.drawBound);
+  });
+
+  it("hits (standing on it, or under the net) and when each level runs agree for every street pair", async function () {
+    for (const target of streets) {
+      for (const hunter of streets) {
+        const [runsByLevel, scanHits, netHits] = await rules.outcomes(target, hunter);
+        expect(scanHits, `scan ${target}/${hunter}`).to.equal(target === hunter);
+        expect(netHits, `net ${target}/${hunter}`).to.equal(caught(target, hunter));
+        for (const level of LEVEL_ORDER) expect(runsByLevel[level.code], `${level.name} ${target}/${hunter}`).to.equal(runs(level, target, hunter));
+      }
+    }
   });
 });

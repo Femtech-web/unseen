@@ -1,0 +1,173 @@
+{
+  "network": "sepolia",
+  "arena": "0xdf6B3f81C81c6172d836050Ce8C39efb4681eD11",
+  "measuredAt": "2026-11-29T17:32:37.876Z",
+  "complete": false,
+  "summary": {
+    "scanWaitMs": {
+      "n": 5,
+      "p50": 11430,
+      "p90": 17788,
+      "max": 17788
+    },
+    "netWaitMs": {
+      "n": 1,
+      "p50": 12488,
+      "p90": 12488,
+      "max": 12488
+    },
+    "minedMs": {
+      "n": 6,
+      "p50": 6898,
+      "p90": 11026,
+      "max": 11026
+    },
+    "clueDecryptMs": {
+      "n": 5,
+      "p50": 5802,
+      "p90": 7678,
+      "max": 7678
+    },
+    "hitDecryptMs": {
+      "n": 6,
+      "p50": 5814,
+      "p90": 6778,
+      "max": 6778
+    },
+    "finishMs": {
+      "n": 1,
+      "p50": 6088,
+      "p90": 6088,
+      "max": 6088
+    },
+    "transcriptDecryptMs": {
+      "n": 1,
+      "p50": 99995,
+      "p90": 99995,
+      "max": 99995
+    }
+  },
+  "hunts": [
+    {
+      "huntId": "1",
+      "level": "package",
+      "outcome": "Captured",
+      "startTx": "0xf6ed8fd5ab1dd3d24745ecc2adedb0eae7d2e6dbcc217de08ab1adaa2e5e70d0",
+      "startMs": 14070,
+      "turns": [
+        {
+          "turn": 1,
+          "action": "scan",
+          "dest": 40,
+          "clue": 0,
+          "hit": false,
+          "tx": "0x15e7369aac728c1762fe01750bc00c0a5537891d64ada15af3a531ec66e970ac",
+          "block": 12238197,
+          "gasUsed": 1756892,
+          "submittedMs": 896,
+          "minedMs": 11026,
+          "clueDecryptMs": 6762,
+          "hitDecryptMs": 5814,
+          "decryptAttempts": 2,
+          "playerWaitMs": 17788
+        },
+        {
+          "turn": 2,
+          "action": "scan",
+          "dest": 33,
+          "clue": 0,
+          "hit": false,
+          "tx": "0x17984448a916bbee85d91dcf5d5c5cfae0014d63f44086cc3c665fa953a75ab1",
+          "block": 12238198,
+          "gasUsed": 1996876,
+          "submittedMs": 1767,
+          "minedMs": 6145,
+          "clueDecryptMs": 7678,
+          "hitDecryptMs": 6778,
+          "decryptAttempts": 2,
+          "playerWaitMs": 13823
+        },
+        {
+          "turn": 3,
+          "action": "scan",
+          "dest": 35,
+          "clue": 1,
+          "hit": false,
+          "tx": "0x0365aa952d04d9c606bca95cc097fd474ef927b1fe73bec88228112695c246b6",
+          "block": 12238199,
+          "gasUsed": 1997770,
+          "submittedMs": 1418,
+          "minedMs": 2856,
+          "clueDecryptMs": 5802,
+          "hitDecryptMs": 6434,
+          "decryptAttempts": 3,
+          "playerWaitMs": 9290
+        },
+        {
+          "turn": 4,
+          "action": "scan",
+          "dest": 36,
+          "clue": 1,
+          "hit": false,
+          "tx": "0x323a20aea1c64b2c4eecb85947c5c43f859192887f9b25996e597ff7fdead2cd",
+          "block": 12238200,
+          "gasUsed": 1998034,
+          "submittedMs": 1477,
+          "minedMs": 5630,
+          "clueDecryptMs": 4908,
+          "hitDecryptMs": 5489,
+          "decryptAttempts": 3,
+          "playerWaitMs": 11119
+        },
+        {
+          "turn": 5,
+          "action": "scan",
+          "dest": 20,
+          "clue": 2,
+          "hit": false,
+          "tx": "0x1c5547ab193dbf3fe9affd1ca431e0031349741420804b963b32440cc1e09962",
+          "block": 12238201,
+          "gasUsed": 1997376,
+          "submittedMs": 554,
+          "minedMs": 7093,
+          "clueDecryptMs": 3660,
+          "hitDecryptMs": 4337,
+          "decryptAttempts": 3,
+          "playerWaitMs": 11430
+        },
+        {
+          "turn": 6,
+          "action": "catch",
+          "dest": 4,
+          "hit": true,
+          "tx": "0x243fa2304218656abe322a87ed6925d653e4857fc6188e39761a6625fac23a83",
+          "block": 12238202,
+          "gasUsed": 1683851,
+          "submittedMs": 874,
+          "minedMs": 6898,
+          "hitDecryptMs": 5590,
+          "decryptAttempts": 1,
+          "playerWaitMs": 12488
+        }
+      ],
+      "finishTx": "0xde35a906587c9e42b8638e35b00b15de8033615aaa287b2276bccd81c09efff1",
+      "finishMs": 6088,
+      "transcriptDecryptMs": 99995,
+      "auditTx": "0xeb3b4e2725344956fd9e4efb187660157822ed58b8b527bbb99d1250a82ddfda",
+      "auditMs": 9122,
+      "onchainAudit": "consistent",
+      "offchainReplay": {
+        "consistent": true,
+        "path": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    }
+  ]
+}

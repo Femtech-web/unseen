@@ -1,6 +1,6 @@
 import { CELLS, has, type Cell, type Mask } from './board.js';
 import type { DistrictMap } from './map.js';
-import { BAND_COUNT, RULES, moveTarget, netMask, scanBand, type Band } from './rules.js';
+import { BAND_COUNT, RULES, moveTarget, netMask, runs, scanBand, type Band, type Level } from './rules.js';
 
 /**
  * Exact posterior over the target's cell for one hunter: the policy is public, the draws are uniform,
@@ -65,13 +65,15 @@ export class Belief {
     this.normalize();
   }
 
-  /** The target's move after the hunter acted from `hunter`. */
-  advance(map: DistrictMap, hunter: Cell): void {
+  /** The target's move after the hunter acted from `hunter` and missed. */
+  advance(map: DistrictMap, hunter: Cell, level: Level): void {
+    if (level.movement === 'never') return;
     const next = new Float64Array(CELLS);
     for (let c = 0; c < CELLS; c++) {
       const v = this.p[c]!;
       if (v === 0) continue;
-      for (let draw = 0; draw < RULES.drawBound; draw++) next[moveTarget(map, c, hunter, draw)]! += v / RULES.drawBound;
+      if (!runs(level, c, hunter)) next[c]! += v;
+      else for (let draw = 0; draw < RULES.drawBound; draw++) next[moveTarget(map, c, hunter, draw)]! += v / RULES.drawBound;
     }
     this.p.set(next);
   }

@@ -24,7 +24,9 @@ console.log(`${DISTRICT_ONE.name}: ${hunts} hunts per policy, ${RULES.maxTurns} 
 console.log('policy               capture   turns-to-capture   nets/hunt   captures by turn');
 for (const r of reports) {
   console.log(
-    `${r.policy.padEnd(20)} ${(100 * r.captureRate).toFixed(1).padStart(6)}%   ${r.meanTurnsToCapture.toFixed(2).padStart(16)}   ${r.catchAttemptsPerHunt.toFixed(2).padStart(9)}   ${r.capturesByTurn.join(' ')}`,
+    `${r.policy.padEnd(20)} ${(100 * r.captureRate).toFixed(1).padStart(6)}%   ${r.meanTurnsToCapture
+      .toFixed(2)
+      .padStart(16)}   ${r.catchAttemptsPerHunt.toFixed(2).padStart(9)}   ${r.capturesByTurn.join(' ')}`
   );
 }
 

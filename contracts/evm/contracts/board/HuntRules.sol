@@ -14,12 +14,20 @@ library HuntRules {
     uint8 internal constant COOL_RADIUS = 5;
     uint8 internal constant NET_RADIUS = 1;
     uint8 internal constant DANGER_RADIUS = 1;
+    /// @dev A wary target runs only when the hunter ends a turn this close: exactly the WARM and HOT clues.
+    uint8 internal constant HEAR_RADIUS = 3;
     uint8 internal constant NETS = 3;
     uint8 internal constant DRAW_BOUND = 4;
     uint8 internal constant SPAWN_COUNT = 8;
 
     uint8 internal constant ACTION_SCAN = 0;
     uint8 internal constant ACTION_CATCH = 1;
+
+    /// @dev The Package never moves, the Lookout runs when it hears the hunter, the Courier runs every turn.
+    uint8 internal constant LEVEL_PACKAGE = 0;
+    uint8 internal constant LEVEL_LOOKOUT = 1;
+    uint8 internal constant LEVEL_COURIER = 2;
+    uint8 internal constant LEVEL_COUNT = 3;
 
     struct District {
         uint64 walk;
@@ -45,6 +53,17 @@ library HuntRules {
 
     function caught(uint8 target, uint8 hunter) internal pure returns (bool) {
         return Bitboard.has(Bitboard.ring(hunter, NET_RADIUS), target);
+    }
+
+    /// @notice A scan finds the target by standing on it; a net catches it anywhere under the net.
+    function hits(uint8 action, uint8 target, uint8 hunter) internal pure returns (bool) {
+        return action == ACTION_SCAN ? target == hunter : caught(target, hunter);
+    }
+
+    /// @notice Whether the target moves after the hunter acted from `hunter` and missed.
+    function runs(uint8 level, uint8 target, uint8 hunter) internal pure returns (bool) {
+        if (level == LEVEL_PACKAGE) return false;
+        return level == LEVEL_COURIER || Bitboard.has(Bitboard.ring(hunter, HEAR_RADIUS), target);
     }
 
     /// @notice Try the drawn direction, then the others clockwise; take the first open street that is not

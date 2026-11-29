@@ -3,12 +3,14 @@ import {
   ACTION_CODE,
   Belief,
   DISTRICT_ONE,
+  LEVELS,
   bit,
   playTurn,
   startHunt,
   type Band,
   type HuntState,
   type HunterPolicy,
+  type Level,
   type Rng,
   type TurnRecord,
 } from "@blackops/rules";
@@ -19,7 +21,10 @@ import { ethers, fhevm } from "hardhat";
 import type { GlassArena, HuntArena } from "../../types";
 import { districtArgs } from "./district";
 
-export type TxKind = "startHunt" | "play:scan" | "play:catch" | "resolveCatch" | "conclude" | "audit";
+export type TxKind = "startHunt" | "play:scan" | "play:catch" | "finish" | "audit";
+
+/** HuntArena.Status */
+export const STATUS = { active: 1, captured: 2, escaped: 3, abandoned: 4 } as const;
 
 export interface TxSample {
   kind: TxKind;
@@ -71,6 +76,13 @@ export class Recorder {
 export const peekHidden = async (type: FhevmType, handle: string): Promise<number> =>
   Number(await fhevm.debugger.decryptEuint(type as never, handle));
 
+/** A turn's public outcome (found or netted) with the KMS proof that settles it onchain. */
+export async function publicHit(handle: string): Promise<{ hit: boolean; proof: string }> {
+  const decrypted = await fhevm.publicDecrypt([handle]);
+  const value = decrypted.clearValues[handle as `0x${string}`];
+  return { hit: value === true || value === 1n, proof: decrypted.decryptionProof };
+}
+
 export interface PlayedHunt {
   huntId: bigint;
   final: HuntState;
@@ -78,9 +90,9 @@ export interface PlayedHunt {
 }
 
 /**
- * Plays one hunt end to end the way a client would (user decryption for scans, public decryption plus
- * resolveCatch for nets), mirrors it with packages/rules, and checks every hidden value against the
- * mirror on every turn. Finishes with conclude + audit and expects a consistent onchain verdict.
+ * Plays one hunt end to end the way a client would: user decryption for scan clues, public decryption of each
+ * turn's hit, whose proof rides along with the next turn (or with finish). Mirrors it with packages/rules and
+ * checks every hidden value against the mirror on every turn, then audits and expects a consistent verdict.
  */
 export async function playHunt(
   arena: HuntArena,
@@ -88,48 +100,55 @@ export async function playHunt(
   policy: HunterPolicy,
   rng: Rng,
   recorder: Recorder,
+  level: Level = LEVELS.courier,
 ): Promise<PlayedHunt> {
   const arenaAddress = await arena.getAddress();
-  await recorder.send("startHunt", arena.connect(player).startHunt());
+  await recorder.send("startHunt", arena.connect(player).startHunt(level.code));
   const huntId = await arena.huntCount();
 
   const [spawnHandle, startHandle] = await arena.transcriptHandles(huntId);
-  let state = startHunt(DISTRICT_ONE, await peekHidden(FhevmType.euint8, spawnHandle!));
+  let state = startHunt(DISTRICT_ONE, await peekHidden(FhevmType.euint8, spawnHandle!), level);
   expect(BigInt(await peekHidden(FhevmType.euint64, startHandle!))).to.equal(bit(state.target));
   const belief = Belief.initial(DISTRICT_ONE);
   const records: TurnRecord[] = [];
+  let previousMiss = "0x";
 
   while (state.status === "active") {
     const { dest, action } = policy.decide(state, belief, rng);
-    await recorder.send(`play:${action}`, arena.connect(player).play(huntId, dest, ACTION_CODE[action]));
+    await recorder.send(`play:${action}`, arena.connect(player).play(huntId, dest, ACTION_CODE[action], previousMiss));
     const log = await arena.turnOf(huntId, state.turn);
     const next = playTurn(state, dest, action, await peekHidden(FhevmType.euint8, log.draw));
+    const turn = next.record.turn;
     records.push(next.record);
 
+    const outcome = await publicHit(log.hit);
+    expect(outcome.hit, `hit, turn ${turn}`).to.equal(next.record.hit);
     if (action === "scan") {
       const band = Number(await fhevm.userDecryptEuint(FhevmType.euint8, log.result, arenaAddress, player));
-      expect(band, `scan band, turn ${next.record.turn}`).to.equal(next.record.result);
+      expect(band, `scan band, turn ${turn}`).to.equal(next.record.result);
       if (policy.listens) belief.observeScan(dest, band as Band);
+      if (!outcome.hit) belief.observeStepMiss(dest);
     } else {
-      const decrypted = await fhevm.publicDecrypt([log.result]);
-      const netted = BigInt(decrypted.clearValues[log.result as `0x${string}`] as bigint) === 1n;
-      expect(netted ? 1 : 0, `net result, turn ${next.record.turn}`).to.equal(next.record.result);
-      await recorder.send("resolveCatch", arena.resolveCatch(huntId, netted, decrypted.decryptionProof));
-      if (!netted) belief.observeCatchMiss(dest);
+      expect(await peekHidden(FhevmType.euint8, log.result), `net result, turn ${turn}`).to.equal(next.record.result);
+      if (!outcome.hit) belief.observeCatchMiss(dest);
     }
-
-    expect(BigInt(await peekHidden(FhevmType.euint64, log.targetAfter)), `target, turn ${next.record.turn}`).to.equal(
+    expect(BigInt(await peekHidden(FhevmType.euint64, log.targetAfter)), `target, turn ${turn}`).to.equal(
       bit(next.record.targetAfter),
     );
-    if (next.state.status === "active") belief.advance(DISTRICT_ONE, dest);
+
     state = next.state;
+    if (state.status === "active") {
+      belief.advance(DISTRICT_ONE, dest, level);
+      previousMiss = outcome.proof;
+    } else {
+      await recorder.send("finish", arena.finish(huntId, outcome.hit, outcome.proof));
+    }
   }
 
   const onchain = await arena.huntOf(huntId);
-  expect(Number(onchain.status)).to.equal(state.status === "captured" ? 3 : 4);
+  expect(Number(onchain.status)).to.equal(state.status === "captured" ? STATUS.captured : STATUS.escaped);
   expect(Number(onchain.turn)).to.equal(state.turn);
 
-  await recorder.send("conclude", arena.conclude(huntId));
   const transcript = await fhevm.publicDecrypt([...(await arena.transcriptHandles(huntId))]);
   const auditReceipt = await recorder.send(
     "audit",
