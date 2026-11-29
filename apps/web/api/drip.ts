@@ -10,7 +10,9 @@ const HUNT_GAS = 37_600_000n;
 const HUNTS_PER_TOP_UP = 10n;
 /** One top-up never exceeds 1/20 of what the drip holds, whatever fees do. */
 const RESERVE_SHARE = 20n;
-const PER_CALLER_PER_HOUR = 5;
+/** Several people often share one Wi-Fi, and every new browser is a new guest: keep this loose. */
+const PER_CALLER_PER_HOUR = 30;
+const SEND_ATTEMPTS = 3;
 const MIN_TIP = 1_000_000n;
 
 // Best effort: lives as long as one warm instance. RESERVE_SHARE is the hard bound on abuse.
@@ -40,8 +42,16 @@ export async function topUp(rawAddress: unknown, caller: string, key: string | u
   sends.push(Date.now());
   recent.set(caller, sends);
 
-  const tx = await drip.sendTransaction({ to, value: amount, maxFeePerGas, maxPriorityFeePerGas: MIN_TIP, chainId: CHAIN_ID });
-  return { status: 200, body: { funded: true, hash: tx.hash, amount: amount.toString() } };
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const tx = await drip.sendTransaction({ to, value: amount, maxFeePerGas, maxPriorityFeePerGas: MIN_TIP, chainId: CHAIN_ID });
+      return { status: 200, body: { funded: true, hash: tx.hash, amount: amount.toString() } };
+    } catch (error) {
+      // Two top-ups at once can pick the same nonce, and public nodes lag: send again with a fresh one.
+      if (attempt >= SEND_ATTEMPTS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 700 * attempt));
+    }
+  }
 }
 
 interface Request {

@@ -1,7 +1,7 @@
 import { Belief, DISTRICT_ONE, LEVEL_ORDER, playTurn, startHunt, type Band, type Cell, type Level, type LevelId } from '@blackops/rules';
 import { useEffect, useMemo, useState } from 'react';
 import type { TurnOutcome } from '../engine/types';
-import { REPO_URL, addressUrl, GAME, SEPOLIA } from '../config';
+import { GAME, REPO_URL, SEPOLIA, addressUrl } from '../config';
 import { TUTORIAL_LEVEL, TUTORIAL_SCRIPT, TUTORIAL_STEPS } from '../tutorial/script';
 import { LEVEL_COPY } from '../words';
 import { Board } from './Board';
@@ -168,14 +168,10 @@ export function Home(p: Props) {
         <a href={addressUrl(SEPOLIA.arena)} target="_blank" rel="noreferrer">
           contract
         </a>
-        {REPO_URL && (
-          <>
-            {' · '}
-            <a href={REPO_URL} target="_blank" rel="noreferrer">
-              how it stays fair
-            </a>
-          </>
-        )}
+        {' · '}
+        <a href={REPO_URL} target="_blank" rel="noreferrer">
+          how it stays fair
+        </a>
         <br />
         Not audited, endorsed or operated by Zama.
       </p>

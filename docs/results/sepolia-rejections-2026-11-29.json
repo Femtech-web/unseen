@@ -1,0 +1,121 @@
+{
+  "network": "sepolia",
+  "arena": "0xdf6B3f81C81c6172d836050Ce8C39efb4681eD11",
+  "huntId": "11",
+  "stranger": "0xd601c1B09C0ac1BF46ed74cc7d2F8aA905235300",
+  "attempts": [
+    {
+      "attack": "Play someone else's hunt",
+      "expected": "NotPlayer",
+      "refusal": "NotPlayer()",
+      "tx": "0x7887d52bfc6560c9896ca4558d7f565ec17c56436c6c70e460007d0beabb8225",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Move further than 2 streets",
+      "expected": "OutOfReach",
+      "refusal": "OutOfReach(56, 7)",
+      "tx": "0x1b12011d5901f7e32479f61e8503e5fec0706a37e391e10efdcc7e77fed61216",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Use an action that does not exist",
+      "expected": "UnknownAction",
+      "refusal": "UnknownAction(2)",
+      "tx": "0xaa5d5288e71b99d5f73bcb41bdbfa298c10f38150d88bd246397795c1ed58ef7",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Start a level that does not exist",
+      "expected": "UnknownLevel",
+      "refusal": "UnknownLevel(3)",
+      "tx": "0xd12a020f195dacc46ba00443ca8b7a16df19a6202fa0ee129f586ad1f9e42640",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Skip the proof that the last turn missed",
+      "expected": "KMS signature check fails",
+      "refusal": "execution reverted",
+      "tx": "0xd49390879b1eb0f6bd53958c38ff28cdada8fe0625805558e5030bc1e1cf27f0",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Claim a capture with a miss's proof",
+      "expected": "KMS signature check fails",
+      "refusal": "execution reverted",
+      "tx": "0x0cb64133dece3c935450149ac21fb22b65f4321efe3fbaa7541c9c0a5af1c5ed",
+      "mined": "reverted"
+    },
+    {
+      "attack": "End the hunt early as an escape",
+      "expected": "NotFinalTurn",
+      "refusal": "NotFinalTurn()",
+      "tx": "0x484193a922f1553c430ca7d73f404c78c5c1e1ba5b2aec209ea0b98c62992aa4",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Audit a hunt that is still running",
+      "expected": "WrongStatus",
+      "refusal": "WrongStatus(1)",
+      "tx": "0x6c560d73c32919ca14291de819cb9aed838b88bf1053714e9037b559874180a1",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Abandon someone else's hunt",
+      "expected": "NotPlayer",
+      "refusal": "NotPlayer()",
+      "tx": "0xc9b42648f7c9772985a507870c377db908aec26289654734c7b06767f5085501",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Replay turn 1's proof for turn 3",
+      "expected": "KMS signature check fails",
+      "refusal": "execution reverted",
+      "tx": "0x5a8072ccbf40b9a04dabc7bf9a064de0ecf89798a257fdbb743a8957e6d4eaf3",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Throw a fourth net",
+      "expected": "NoNetsLeft",
+      "refusal": "NoNetsLeft()",
+      "tx": "0x16c966ee2f1d43bf3d77869c9b72150664a6f5b6b9bcca6e419ee1b28df1a4f4",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Publicly decrypt the live target",
+      "expected": "refused by Zama's relayer/KMS",
+      "refusal": "Handle 0xe33ece7284e152ffa80f603b773282749708fb6354ff0000000000aa36a70500 is not allowed for public decryption"
+    },
+    {
+      "attack": "The player decrypts their own hunt's target",
+      "expected": "refused by Zama's relayer/KMS",
+      "refusal": "User address 0x853c690357837F1F079B8a89484E264e1653C364 is not authorized to user decrypt handle 0xe33ece7284e152ffa80f603b773282749708fb6354ff0000000000aa36a70"
+    },
+    {
+      "attack": "A stranger decrypts the player's clue",
+      "expected": "refused by Zama's relayer/KMS",
+      "refusal": "User address 0xd601c1B09C0ac1BF46ed74cc7d2F8aA905235300 is not authorized to user decrypt handle 0xa97c1c3b6e437ece41854f2787cfc7606d56c7dd29ff0000000000aa36a70"
+    },
+    {
+      "attack": "Play after the hunt ended",
+      "expected": "WrongStatus",
+      "refusal": "WrongStatus(4)",
+      "tx": "0x2298f7c42eddd53538492fd9facc272dc7b7e27a2e6ab981b99afce1213f472c",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Audit with a tampered record (turn 1's position changed)",
+      "expected": "KMS signature check fails",
+      "refusal": "execution reverted",
+      "tx": "0xd0c52692e51fac72d5ed5066f77ae0dcfa46edfb875ea5d53175138a54a706e2",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Audit the same hunt twice",
+      "expected": "AlreadyAudited",
+      "refusal": "AlreadyAudited()",
+      "tx": "0xd2fc04d3c3f20f1c4182ebdd78c87a51c4f979fffe51a8b0921986025b5653f9",
+      "mined": "reverted"
+    }
+  ]
+}

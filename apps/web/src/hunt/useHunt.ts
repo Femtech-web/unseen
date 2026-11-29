@@ -141,7 +141,7 @@ export function useHunt(initial: Level) {
         if (generation.current !== gen) return;
         const problem =
           error instanceof NeedsGas
-            ? { message: 'Your guest pass needs a little test ETH, and the free top-up is busy right now.', fundAddress: error.address }
+            ? { message: `Your free guest pass could not get its test ETH: ${error.reason} Try again in a moment, or practice meanwhile.`, fundAddress: error.address }
             : { message: messageOf(error) };
         update((m) => ({ ...m, phase: 'failed', progress: null, problem }));
       }

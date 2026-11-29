@@ -18,5 +18,5 @@ export const SEPOLIA = {
 export const txUrl = (hash: string): string => `${SEPOLIA.explorer}/tx/${hash}`;
 export const addressUrl = (address: string): string => `${SEPOLIA.explorer}/address/${address}`;
 
-/** Public source repository, once published; links to it stay hidden until then. */
-export const REPO_URL: string | null = null;
+export const REPO_URL = 'https://github.com/Femtech-web/unseen';
+export const docUrl = (path: string): string => `${REPO_URL}/blob/main/${path}`;

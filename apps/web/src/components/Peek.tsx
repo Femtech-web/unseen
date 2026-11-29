@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { REPO_URL, SEPOLIA, addressUrl } from '../config';
+import { SEPOLIA, addressUrl, docUrl } from '../config';
 import { arena } from '../engine/live/arena';
 import { race } from '../engine/live/chain';
 import { openPublic, strangerRead } from '../engine/live/fhe';
@@ -96,13 +96,15 @@ export function Peek({ session, onClose }: { session: HuntSession | null; onClos
             </p>
           </>
         )}
-        {REPO_URL && (
-          <p>
-            <a href={REPO_URL} target="_blank" rel="noreferrer">
-              What this does and does not prove, and how to challenge it
-            </a>
-          </p>
-        )}
+        <p>
+          <a href={docUrl('docs/trust-model.md')} target="_blank" rel="noreferrer">
+            What this does and does not prove
+          </a>
+          {' · '}
+          <a href={docUrl('docs/examiner.md')} target="_blank" rel="noreferrer">
+            Check any hunt yourself
+          </a>
+        </p>
         <button type="button" className="button" onClick={onClose}>
           Back to the hunt
         </button>

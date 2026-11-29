@@ -8,7 +8,7 @@
 SHELL := /bin/bash
 HUNTS ?= 5
 
-.PHONY: install build test test-rules test-contracts sim key deploy-sepolia bench-sepolia
+.PHONY: install build format test test-rules test-contracts sim key deploy-sepolia bench-sepolia examine attack-sepolia
 
 install:
 	pnpm install
@@ -39,3 +39,9 @@ deploy-sepolia: build
 
 bench-sepolia: build
 	cd contracts/evm && HUNTS=$(HUNTS) npx hardhat run scripts/bench-sepolia.ts --network sepolia
+
+examine:
+	node examiner/examine.mjs --all --json docs/results/examiner-$$(date +%F).json
+
+attack-sepolia: build
+	cd contracts/evm && npx hardhat run scripts/attack-sepolia.ts --network sepolia

@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-11-29T19:01:33.269Z",
+  "measuredAt": "2026-11-29T23:39:36.668Z",
   "environment": "hardhat + @fhevm/hardhat-plugin 0.4.2 mock (host-contracts 0.10.0), @fhevm/solidity 0.11.1",
   "caveat": "HCU prices come from the mock's HCULimit; Sepolia runs HCULimit v0.5.0 and confirms on deployment.",
   "sepoliaLimits": {
@@ -16,7 +16,7 @@
       "depthShareOfSepoliaLimit": 0.0926
     },
     "play:scan": {
-      "samples": 42,
+      "samples": 38,
       "gasMax": 1122334,
       "hcuMax": 2717096,
       "hcuDepthMax": 647000,
@@ -24,7 +24,7 @@
       "depthShareOfSepoliaLimit": 0.1294
     },
     "play:catch": {
-      "samples": 14,
+      "samples": 12,
       "gasMax": 941515,
       "hcuMax": 2187032,
       "hcuDepthMax": 647000,
@@ -41,7 +41,7 @@
     },
     "audit": {
       "samples": 9,
-      "gasMax": 943642,
+      "gasMax": 951665,
       "hcuMax": 0,
       "hcuDepthMax": 0,
       "hcuShareOfSepoliaTxLimit": 0,

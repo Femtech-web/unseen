@@ -27,26 +27,40 @@ export function guestWallet(): Wallet {
 }
 
 export class NeedsGas extends Error {
-  constructor(readonly address: string) {
-    super('This guest needs a little Sepolia ETH to play.');
+  constructor(
+    readonly address: string,
+    readonly reason: string,
+  ) {
+    super(reason);
   }
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+async function askDrip(address: string): Promise<string | null> {
+  try {
+    const response = await fetch('/api/drip', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address }) });
+    if (response.ok) return null;
+    const body = (await response.json().catch(() => ({}))) as { error?: string };
+    return body.error ?? `The gas drip answered ${response.status}.`;
+  } catch {
+    return 'Could not reach the gas drip.';
+  }
+}
+
 /** Tops the guest up from the game's gas drip when it cannot pay for a whole hunt. */
 export async function ensureGas(sender: Sender, huntGas: bigint): Promise<void> {
   if (await sender.canAfford(huntGas)) return;
-  const response = await fetch('/api/drip', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ address: sender.address }),
-  }).catch(() => null);
-  if (!response?.ok) throw new NeedsGas(sender.address);
-  const deadline = Date.now() + 90_000;
+  let refusal = await askDrip(sender.address);
+  if (refusal) {
+    await sleep(3_000);
+    refusal = await askDrip(sender.address);
+  }
+  if (refusal) throw new NeedsGas(sender.address, refusal);
+  const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
     if (await sender.canAfford(huntGas)) return;
     await sleep(2_000);
   }
-  throw new NeedsGas(sender.address);
+  throw new NeedsGas(sender.address, 'The top-up was sent but Sepolia has not confirmed it yet.');
 }

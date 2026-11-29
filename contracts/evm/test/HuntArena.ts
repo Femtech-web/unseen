@@ -119,6 +119,23 @@ describe("HuntArena", function () {
       await expect(arena.connect(player).play(huntId, HOME, CATCH, proof)).to.be.revertedWithCustomError(arena, "NoNetsLeft");
     });
 
+    it("a proof settles only its own turn: an earlier turn's proof cannot be replayed", async function () {
+      const huntId = await start(LEVELS.package);
+      const first = await missFromHome(huntId, SCAN);
+      await missFromHome(huntId, SCAN, first);
+      await expect(arena.connect(player).play(huntId, HOME, SCAN, first), "turn 1's proof for turn 2").to.be.reverted;
+      await expect(arena.finish(huntId, false, first), "turn 1's proof to end the hunt").to.be.reverted;
+    });
+
+    it("nothing moves once a hunt is over: no turns, no second abandon, and only the player abandons", async function () {
+      const huntId = await start();
+      await missFromHome(huntId, SCAN);
+      await expect(arena.connect(stranger).abandon(huntId)).to.be.revertedWithCustomError(arena, "NotPlayer");
+      await (await arena.connect(player).abandon(huntId)).wait();
+      await expect(arena.connect(player).play(huntId, HOME, SCAN, "0x")).to.be.revertedWithCustomError(arena, "WrongStatus");
+      await expect(arena.connect(player).abandon(huntId)).to.be.revertedWithCustomError(arena, "WrongStatus");
+    });
+
     it("finish needs the true outcome, and a miss ends the hunt only on the final turn", async function () {
       const huntId = await start();
       const proof = await missFromHome(huntId, SCAN);

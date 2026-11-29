@@ -7,7 +7,7 @@ When a hunt ends, the player sees where the courier really was and that every cl
   - the contract side (`finish` opens the record; `audit` emits `HuntAudited`);
   - the browser's own replay ([`checkTranscript`](../packages/rules/src/transcript.ts)) and the reveal screen in `apps/web`.
   - At the end of every live hunt, the game closes the hunt, opens the record, checks every clue, and submits the onchain audit itself, about 30 s after the last turn. 17 hunts on Sepolia were audited consistent (12 on rules v1/v2, 5 on v3), onchain and offchain ([speed.md](speed.md)).
-- **Planned:** the standalone command-line verifier below.
+- **Also done:** the independent examiner below.
 
 ## What the player sees
 
@@ -26,7 +26,7 @@ When a hunt ends, the player sees where the courier really was and that every cl
 | 4. Finish | `finish` tx, then `HuntEnded(id, status, turns, handles)` | The whole transcript becomes publicly decryptable, and only now |
 | 5. Decrypt | Threshold-signed cleartexts from the KMS, via the relayer | Each revealed value is what its handle held |
 | 6. Audit | `audit` tx, then `HuntAudited(id, consistent, firstMismatch)` | The contract checked the signatures and re-ran `HuntRules`: spawn cell, every clue, every net, every move |
-| 7. Replay | `make verify HUNT=<id>` (planned) | The same check from public Sepolia data alone. It uses `packages/rules`, which shares no code with the contract |
+| 7. Independent replay | `node examiner/examine.mjs --hunt <id>` | The same check from public Sepolia data alone, written from [the spec](spec.md). It shares no code with the contract or the app |
 
 **What this proves**, given an honest KMS threshold:
 - the revealed values are exactly what the ciphertexts held;
@@ -36,12 +36,11 @@ When a hunt ends, the player sees where the courier really was and that every cl
 - That nobody decrypted early. That rests on the KMS assumption ([trust model](trust-model.md#trust-assumptions)), and no after-the-fact evidence can show it.
 - That the random draws were unbiased. The rules hold for any draw. Frequencies across audited hunts are the check.
 
-## The standalone verifier (planned)
+## The independent examiner
 
-`make verify HUNT=<id>` (Sepolia, read-only, no key):
-1. reads `huntOf`, every `turnOf` and the `HuntEnded` handles;
-2. asks the relayer for the public decryption, independently of whoever submitted the audit;
-3. runs `checkTranscript`, prints the courier's path, and compares the result with the onchain `HuntAudited` verdict;
-4. checks the ACL: while a hunt is live, no account other than the arena is allowed on the courier.
+[`examiner/examine.mjs`](../examiner/examine.mjs) re-checks any hunt from public Sepolia data alone. It needs no keys and no dependencies, and is written from [the rules specification](spec.md), not from our code.
+- **Live hunts:** it checks the ACL (nobody, not even the player, may decrypt the target).
+- **Finished hunts:** it replays the KMS-signed record turn by turn.
+- **Its own honesty:** `--self-test` forges signed values one at a time to show it catches them.
 
-It exits non-zero on any disagreement, so a judge can run it on any hunt in our results files, or on their own.
+See [examiner.md](examiner.md) for what it checks, what is cryptography and what is replay, and its results.
