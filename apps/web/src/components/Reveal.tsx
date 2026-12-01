@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { SEPOLIA, addressUrl, txUrl } from '../config';
 import type { Model } from '../hunt/useHunt';
+import { cn } from '../ui/cn';
+import { button, clueLine, iconButton, link, panel, row, verdict as verdictClass } from '../ui/styles';
 import { LEVEL_COPY, chaseLine, closestCall } from '../words';
 import { Feedback } from './Feedback';
 
@@ -21,10 +23,20 @@ interface Props {
 
 type Tone = 'ok' | 'bad' | 'busy' | 'idle';
 
+/** A check's second line: why, or what went wrong. */
+const NOTE = 'block text-[13px] text-ink-3';
+
+const ICON: Record<Tone, string> = {
+  ok: 'bg-ok text-white',
+  bad: 'bg-hot text-white',
+  busy: "bg-paper text-ink-3 after:size-2.5 after:animate-spin-fast after:rounded-full after:border-2 after:border-ink-3 after:border-t-transparent after:content-['']",
+  idle: 'bg-paper text-ink-3',
+};
+
 function Check({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return (
-    <li className={`check ${tone}`}>
-      <span className="check-icon" aria-hidden="true">
+    <li className="flex items-start gap-2.5 text-[15px] leading-[1.4]">
+      <span className={cn('grid size-5.5 flex-none place-items-center rounded-full text-[12px] font-extrabold', ICON[tone])} aria-hidden="true">
         {tone === 'ok' ? '✓' : tone === 'bad' ? '!' : ''}
       </span>
       <span>{children}</span>
@@ -50,42 +62,44 @@ export function Reveal(p: Props) {
     ending?.stage === 'closing' ? 'Closing the hunt on Ethereum' : ending?.stage === 'opening' ? 'Opening the sealed record' : 'Replaying it';
 
   return (
-    <section className="panel" aria-labelledby="verdict">
-      <h2 id="verdict" className={`verdict ${model.status}`} ref={heading} tabIndex={-1}>
+    <section className={panel} aria-labelledby="verdict">
+      <h2 id="verdict" className={cn(verdictClass, model.status === 'captured' && 'text-ok')} ref={heading} tabIndex={-1}>
         {verdict}
       </h2>
-      {p.newBest && <p className="best">Your best on {model.level.name} so far.</p>}
+      {p.newBest && (
+        <p className="m-0 self-start rounded-full bg-yellow-soft px-3 py-1 text-[14px] font-[650] text-yellow-ink">Your best on {model.level.name} so far.</p>
+      )}
       {reveal && model.status !== 'captured' && closest && (
-        <p className="clue-line">
+        <p className={clueLine}>
           Closest call: turn {closest.turn}, {closest.away} square{closest.away === 1 ? '' : 's'} away. Step through the replay to see it.
         </p>
       )}
 
       {reveal && (
-        <div className="replay-bar">
-          <button type="button" className="icon-button" aria-label="Previous turn" onClick={() => p.onStep(-1)}>
+        <div className="flex items-center gap-2.5 text-[14px] text-ink-2">
+          <button type="button" className={iconButton} aria-label="Previous turn" onClick={() => p.onStep(-1)}>
             ‹
           </button>
-          <button type="button" className="icon-button" aria-label={p.replaying ? 'Pause' : 'Play the replay'} onClick={p.onReplayToggle}>
+          <button type="button" className={iconButton} aria-label={p.replaying ? 'Pause' : 'Play the replay'} onClick={p.onReplayToggle}>
             {p.replaying ? '❚❚' : '▶'}
           </button>
-          <button type="button" className="icon-button" aria-label="Next turn" onClick={() => p.onStep(1)}>
+          <button type="button" className={iconButton} aria-label="Next turn" onClick={() => p.onStep(1)}>
             ›
           </button>
-          <span className="chase-line" aria-live="polite">
+          <span className="flex-1 leading-[1.4] text-ink" aria-live="polite">
             {chaseLine(reveal.records, model.level, p.step)}
           </span>
         </div>
       )}
 
-      <ul className="checks">
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {live && (
           <Check tone={opening ? (ending?.error ? 'bad' : 'busy') : 'ok'}>
             {opening ? `${openLabel}…` : 'The sealed record is open: where it really was, every turn.'}
             {ending?.error && (
               <>
-                <small>{ending.error}</small>
-                <button type="button" className="link" onClick={p.onRetry}>
+                <small className={NOTE}>{ending.error}</small>
+                <button type="button" className={link()} onClick={p.onRetry}>
                   Try again
                 </button>
               </>
@@ -95,7 +109,7 @@ export function Reveal(p: Props) {
         {reveal && live && (
           <Check tone={reveal.cluesTrue && reveal.replayConsistent ? 'ok' : 'bad'}>
             {reveal.cluesTrue && reveal.replayConsistent ? 'Every clue you heard was true.' : 'Something in the record does not match the rules.'}
-            <small>Checked in this browser against the opened record.</small>
+            <small className={NOTE}>Checked in this browser against the opened record.</small>
           </Check>
         )}
         {reveal && live && ending?.verdict && (
@@ -130,7 +144,7 @@ export function Reveal(p: Props) {
             {ending.verdict.state === 'failed' && (
               <>
                 Could not run the onchain check yet. Anyone can run it later.
-                <small>{ending.verdict.error}</small>
+                <small className={NOTE}>{ending.verdict.error}</small>
               </>
             )}
           </Check>
@@ -141,23 +155,23 @@ export function Reveal(p: Props) {
       </ul>
 
       {p.onNext && (
-        <button type="button" className="button yellow" onClick={p.onNext}>
+        <button type="button" className={button('yellow')} onClick={p.onNext}>
           Next level
         </button>
       )}
-      <div className="row">
-        <button type="button" className={p.onNext ? 'button quiet' : 'button'} onClick={p.onAgain}>
+      <div className={row}>
+        <button type="button" className={button(p.onNext ? 'quiet' : 'ink')} onClick={p.onAgain}>
           Play again
         </button>
-        <button type="button" className="button quiet" onClick={p.onHome}>
+        <button type="button" className={button('quiet')} onClick={p.onHome}>
           Menu
         </button>
       </div>
 
       {live && model.session && (
-        <details className="evidence">
-          <summary>See the evidence</summary>
-          <ol>
+        <details className="border-t border-line pt-3 text-[14px]">
+          <summary className="cursor-pointer font-semibold">See the evidence</summary>
+          <ol className="mt-2.5 mb-0 flex list-decimal flex-col gap-1.5 pl-4.5 text-ink-2">
             <li>
               Hunt #{String(model.session.huntId)} on{' '}
               <a href={addressUrl(SEPOLIA.arena)} target="_blank" rel="noreferrer">

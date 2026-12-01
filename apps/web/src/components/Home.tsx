@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { TurnOutcome } from '../engine/types';
 import { GAME, REPO_URL, SEPOLIA, addressUrl } from '../config';
 import { TUTORIAL_LEVEL, TUTORIAL_SCRIPT, TUTORIAL_STEPS } from '../tutorial/script';
+import { cn } from '../ui/cn';
+import { button, fine, lede, link, notice, row, stack, title } from '../ui/styles';
 import { LEVEL_COPY } from '../words';
 import { Board } from './Board';
 
@@ -54,7 +56,7 @@ function Demo() {
   }, [i, frames.length]);
   const frame = frames[i]!;
   return (
-    <div className="demo" aria-hidden="true">
+    <div className="flex flex-col gap-2.5" aria-hidden="true">
       <Board
         hunter={frame.hunter}
         legal={0n}
@@ -72,7 +74,7 @@ function Demo() {
         onActivate={() => undefined}
         onMode={() => undefined}
       />
-      <p className="demo-caption" dangerouslySetInnerHTML={{ __html: frame.caption }} />
+      <p className="m-0 min-h-11 text-center text-[15px] leading-[1.4] text-ink-2 [&_b]:text-ink" dangerouslySetInnerHTML={{ __html: frame.caption }} />
     </div>
   );
 }
@@ -93,20 +95,20 @@ interface Props {
 
 export function Home(p: Props) {
   return (
-    <main className="home">
-      <h1>Something is hiding in the city.</h1>
-      <p className="lede">
+    <main className={stack}>
+      <h1 className={title}>Something is hiding in the city.</h1>
+      <p className={lede}>
         Follow your clues, hot or cold, and find it in 8 steps. It is sealed on Ethereum, so nobody can see where it is. Not even us.
       </p>
       {!p.guided && <Demo />}
 
       {p.unfinished && (
-        <div className="notice">
+        <div className={notice}>
           <b>Your hunt on Ethereum is still open.</b>
           <span>
             {p.unfinished.level}, after turn {p.unfinished.turn}. It waited for you.
           </span>
-          <button type="button" className="button" onClick={p.onResume}>
+          <button type="button" className={button()} onClick={p.onResume}>
             Continue the hunt
           </button>
         </div>
@@ -114,54 +116,62 @@ export function Home(p: Props) {
 
       {!p.guided ? (
         <>
-          <button type="button" className="button yellow" onClick={p.onGuide}>
+          <button type="button" className={button('yellow')} onClick={p.onGuide}>
             Play
           </button>
-          <button type="button" className="link" onClick={p.onSkipGuide}>
+          <button type="button" className={link()} onClick={p.onSkipGuide}>
             I know how to play
           </button>
         </>
       ) : (
         <>
-          <div className="levels" role="radiogroup" aria-label="Level">
+          <div className="flex flex-col gap-2" role="radiogroup" aria-label="Level">
             {LEVEL_ORDER.map((level, i) => {
               const done = p.beaten.includes(level.id);
+              const on = p.level.id === level.id;
               return (
                 <button
                   key={level.id}
                   type="button"
                   role="radio"
-                  aria-checked={p.level.id === level.id}
-                  className={`level${p.level.id === level.id ? ' on' : ''}${done ? ' done' : ''}`}
+                  aria-checked={on}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded-[14px] border bg-bg p-3.5 text-left',
+                    on ? 'border-ink shadow-[0_0_0_1px_var(--color-ink)]' : 'border-line'
+                  )}
                   onClick={() => p.onLevel(level)}
                 >
-                  <span className="level-num">{done ? '✓' : i + 1}</span>
-                  <span className="level-text">
-                    <b>{level.name}</b>
-                    <span>
+                  <span className={cn('grid size-7.5 flex-none place-items-center rounded-full text-[14px] font-bold', done ? 'bg-yellow' : 'bg-paper')}>
+                    {done ? '✓' : i + 1}
+                  </span>
+                  <span className="flex flex-col gap-0.5">
+                    <b className="text-[15px]">{level.name}</b>
+                    <span className="text-[13px] text-ink-2">
                       {LEVEL_COPY[level.id].short}. {LEVEL_COPY[level.id].moves}
                     </span>
-                    {p.best[level.id] !== undefined && <span className="level-best">Best: found in {p.best[level.id]} turns</span>}
+                    {p.best[level.id] !== undefined && (
+                      <span className="text-[12px] font-semibold text-yellow-ink">Best: found in {p.best[level.id]} turns</span>
+                    )}
                   </span>
                 </button>
               );
             })}
           </div>
-          <button type="button" className="button" onClick={() => p.onPlay(false)}>
+          <button type="button" className={button()} onClick={() => p.onPlay(false)}>
             Hunt on Ethereum
           </button>
-          <div className="row">
-            <button type="button" className="button quiet" onClick={() => p.onPlay(true)}>
+          <div className={row}>
+            <button type="button" className={button('quiet')} onClick={() => p.onPlay(true)}>
               Practice
             </button>
-            <button type="button" className="button quiet" onClick={p.onGuide}>
+            <button type="button" className={button('quiet')} onClick={p.onGuide}>
               How to play
             </button>
           </div>
         </>
       )}
 
-      <p className="fine">
+      <p className={fine}>
         Live hunts run on the Sepolia test network. You get a free guest pass: no wallet, no sign-up.
         <br />
         {GAME.name} ·{' '}

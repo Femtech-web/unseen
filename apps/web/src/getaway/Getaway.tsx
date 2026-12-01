@@ -1,6 +1,29 @@
 import { RULES, colOf, has, legalDestinations, manhattan, netMask, rowOf, type Action, type Cell, type Mask } from '@blackops/rules';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Board } from '../components/Board';
+import { cn } from '../ui/cn';
+import {
+  app,
+  badge,
+  button,
+  clue as clueClass,
+  clueLine,
+  clueWord,
+  field,
+  fine,
+  hint,
+  input,
+  lede,
+  link as linkClass,
+  panel,
+  row,
+  segment,
+  segmentNote,
+  segmented,
+  stack,
+  title,
+  type Tone,
+} from '../ui/styles';
 import { bandOf } from '../words';
 import {
   HIDEOUTS,
@@ -45,6 +68,25 @@ const saveName = (name: string) => {
 const session = { openedAt: Date.now(), events: [] as { at: number; what: string; detail?: unknown }[] };
 const log = (what: string, detail?: unknown) => session.events.push({ at: Math.round((Date.now() - session.openedAt) / 100) / 10, what, detail });
 
+const SMALL = 'text-[24px]';
+const STRIP = 'flex items-center justify-between text-[13px] text-ink-2';
+const LIST = 'm-0 flex flex-col gap-2 pl-5 text-[15px] leading-[1.45]';
+const TOOL = 'disabled:cursor-default disabled:opacity-40';
+const QUESTION = 'text-[14px] text-ink-2';
+/** A square button beside a full-width one, for stepping a replay. */
+const NARROW =
+  'flex-[0_0_52px] rounded-[14px] border-0 bg-paper py-[15px] text-[16px] font-[650] text-ink disabled:cursor-default disabled:opacity-50';
+
+function NetPips({ left }: { left: number }) {
+  return (
+    <span className="inline-flex items-center gap-1.25" aria-label={`${left} nets left`}>
+      {Array.from({ length: RULES.nets }, (_, k) => (
+        <span key={k} className={cn('size-2.25 rounded-full border-[1.5px] border-ink', k < left && 'bg-ink')} />
+      ))}
+    </span>
+  );
+}
+
 function initialScreen(): Screen {
   const challenge = challengeFromLocation();
   if (!challenge) return { kind: 'intro' };
@@ -66,13 +108,16 @@ export function Getaway() {
   }, [screen]);
 
   return (
-    <main className="app">
-      <header className="top">
-        <div className="brand">
-          <span className="mark" aria-hidden="true" />
+    <main className={app}>
+      <header className="flex min-h-11 items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-[17px] font-bold tracking-[-0.01em]">
+          <span
+            className="grid size-6.5 place-items-center rounded-lg bg-yellow after:size-2 after:rounded-full after:bg-ink after:content-['']"
+            aria-hidden="true"
+          />
           <span>Getaway</span>
         </div>
-        <span className="badge">Prototype</span>
+        <span className={badge(false)}>Prototype</span>
       </header>
       {screen.kind === 'intro' && <Intro onPlan={() => setScreen({ kind: 'plan' })} />}
       {screen.kind === 'plan' && <Plan forName={screen.forName} onDone={(challenge) => setScreen({ kind: 'share', challenge })} />}
@@ -92,20 +137,20 @@ export function Getaway() {
 
 function Intro({ onPlan }: { onPlan: () => void }) {
   return (
-    <section className="home">
-      <h1>Hide from a friend.</h1>
-      <p className="lede">
+    <section className={stack}>
+      <h1 className={title}>Hide from a friend.</h1>
+      <p className={lede}>
         Plan an escape through the city, eight moves ahead. Send the link. Your friend gets eight turns to catch you, with only "hot" and "cold" to go on.
       </p>
-      <ol className="ga-steps">
+      <ol className={cn(LIST, 'list-decimal')}>
         <li>Pick a hideout, then where you'll be on each turn.</li>
         <li>Send the link to a friend.</li>
         <li>Watch the chase when they send it back.</li>
       </ol>
-      <button type="button" className="button yellow" onClick={onPlan}>
+      <button type="button" className={button('yellow')} onClick={onPlan}>
         Plan a getaway
       </button>
-      <p className="fine">
+      <p className={fine}>
         A prototype of a two-player mode for <a href="/">Unseen</a>. Here your route rides inside the link. In the real game it would be sealed on
         Ethereum, so nobody, not even us, could read it until the chase ends.
       </p>
@@ -118,12 +163,19 @@ function RouteMarks({ route }: { route: readonly Cell[] }) {
   const at = new Map<Cell, number[]>();
   route.forEach((c, k) => at.set(c, [...(at.get(c) ?? []), k + 1]));
   return (
-    <div className="ga-marks" aria-hidden="true">
-      <span className="ga-start" style={{ gridRow: rowOf(map.hunterStart) + 1, gridColumn: colOf(map.hunterStart) + 1 }}>
+    <div className="pointer-events-none absolute inset-0 grid grid-cols-8 grid-rows-8 gap-1 p-1.5" aria-hidden="true">
+      <span
+        className="self-center justify-self-center text-[10px] font-semibold text-ink-3"
+        style={{ gridRow: rowOf(map.hunterStart) + 1, gridColumn: colOf(map.hunterStart) + 1 }}
+      >
         friend
       </span>
       {[...at].map(([c, turns]) => (
-        <span key={c} style={{ gridRow: rowOf(c) + 1, gridColumn: colOf(c) + 1 }}>
+        <span
+          key={c}
+          className="z-4 mt-0.75 ml-1 self-start justify-self-start text-[11px] font-[750] text-ink tabular-nums"
+          style={{ gridRow: rowOf(c) + 1, gridColumn: colOf(c) + 1 }}
+        >
           {turns.join('·')}
         </span>
       ))}
@@ -153,14 +205,14 @@ function Plan({ forName, onDone }: { forName?: string | undefined; onDone: (c: C
         : `Turn ${route.length + 1}: where will you be? Tap a dotted square, or your own square to wait there.`;
 
   return (
-    <section className="panel">
-      <div className="clue">
-        <div className="clue-word ga-small">{forName ? `A getaway for ${forName}` : 'Plan your getaway'}</div>
-        <div className="clue-line" aria-live="polite">
+    <section className={panel}>
+      <div className={clueClass}>
+        <div className={clueWord(undefined, SMALL)}>{forName ? `A getaway for ${forName}` : 'Plan your getaway'}</div>
+        <div className={clueLine} aria-live="polite">
           {prompt}
         </div>
       </div>
-      <div className="ga-board">
+      <div className="relative">
         <Board
           hunter={head ?? -1}
           legal={done ? 0n : legal}
@@ -180,29 +232,29 @@ function Plan({ forName, onDone }: { forName?: string | undefined; onDone: (c: C
         />
         <RouteMarks route={route} />
       </div>
-      <div className="strip">
-        <span className="turns">
-          <b>{route.length}</b> of {STEPS} planned
+      <div className={STRIP}>
+        <span>
+          <b className="text-ink tabular-nums">{route.length}</b> of {STEPS} planned
         </span>
-        <span className="row ga-tools">
-          <button type="button" className="link" disabled={!route.length} onClick={() => setRoute(route.slice(0, -1))}>
+        <span className="flex flex-none gap-3.5 whitespace-nowrap">
+          <button type="button" className={cn(linkClass(), TOOL)} disabled={!route.length} onClick={() => setRoute(route.slice(0, -1))}>
             Undo
           </button>
-          <button type="button" className="link" disabled={!route.length} onClick={() => setRoute([])}>
+          <button type="button" className={cn(linkClass(), TOOL)} disabled={!route.length} onClick={() => setRoute([])}>
             Start over
           </button>
         </span>
       </div>
-      {!done && <p className="hint">Your friend starts in the bottom-left corner and moves up to 2 streets a turn. You move 1.</p>}
+      {!done && <p className={hint(false)}>Your friend starts in the bottom-left corner and moves up to 2 streets a turn. You move 1.</p>}
       {done && (
         <>
-          <label className="ga-field">
+          <label className={field}>
             <span>Your name, so your friend knows who they're chasing</span>
-            <input value={name} maxLength={24} placeholder="Your name" onChange={(e) => setName(e.target.value)} />
+            <input className={input} value={name} maxLength={24} placeholder="Your name" onChange={(e) => setName(e.target.value)} />
           </label>
           <button
             type="button"
-            className="button yellow"
+            className={button('yellow')}
             onClick={() => {
               const hider = name.trim() || 'A friend';
               saveName(name.trim());
@@ -231,13 +283,19 @@ function ShareLink({ link, message, onShared }: { link: string; message: string;
   };
   const canShare = typeof navigator.share === 'function';
   return (
-    <div className="ga-share">
-      <input readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Link" />
-      <div className="row">
+    <div className="flex flex-col gap-2">
+      <input
+        className="w-full rounded-control border border-line bg-bg px-3.5 py-3 text-[13px] text-ink-2"
+        readOnly
+        value={link}
+        onFocus={(e) => e.target.select()}
+        aria-label="Link"
+      />
+      <div className={row}>
         {canShare && (
           <button
             type="button"
-            className="button yellow"
+            className={button('yellow')}
             onClick={() =>
               navigator
                 .share({ text: message, url: link })
@@ -248,7 +306,7 @@ function ShareLink({ link, message, onShared }: { link: string; message: string;
             Share…
           </button>
         )}
-        <button type="button" className={`button ${canShare ? 'quiet' : 'yellow'}`} onClick={copy}>
+        <button type="button" className={button(canShare ? 'quiet' : 'yellow')} onClick={copy}>
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
@@ -259,16 +317,16 @@ function ShareLink({ link, message, onShared }: { link: string; message: string;
 function Share({ challenge, onAnother }: { challenge: Challenge; onAnother: () => void }) {
   const link = linkFor({ hider: challenge.hider, route: challenge.route });
   return (
-    <section className="panel">
-      <div className="clue">
-        <div className="clue-word ga-small">Send it to {challenge.hunter ?? 'a friend'}</div>
-        <div className="clue-line">They get 8 turns to catch you. When they finish, they can send you a link to watch the chase.</div>
+    <section className={panel}>
+      <div className={clueClass}>
+        <div className={clueWord(undefined, SMALL)}>Send it to {challenge.hunter ?? 'a friend'}</div>
+        <div className={clueLine}>They get 8 turns to catch you. When they finish, they can send you a link to watch the chase.</div>
       </div>
       <ShareLink link={link} message="I'm hiding somewhere in the city. You have 8 turns to catch me:" onShared={() => log('share:hider')} />
-      <button type="button" className="button quiet" onClick={onAnother}>
+      <button type="button" className={button('quiet')} onClick={onAnother}>
         Plan another
       </button>
-      <p className="fine">Prototype: your route rides inside the link. In the real game it would be sealed on Ethereum, so nobody could read it.</p>
+      <p className={fine}>Prototype: your route rides inside the link. In the real game it would be sealed on Ethereum, so nobody could read it.</p>
     </section>
   );
 }
@@ -294,10 +352,10 @@ function Hunt({ challenge, onOver }: { challenge: Challenge; onOver: (results: T
 
   if (!begun)
     return (
-      <section className="home">
-        <h1>{challenge.hider} is hiding.</h1>
-        <p className="lede">They planned 8 moves ahead and can't change them now. Catch them within 8 turns.</p>
-        <ul className="ga-rules">
+      <section className={stack}>
+        <h1 className={title}>{challenge.hider} is hiding.</h1>
+        <p className={lede}>They planned 8 moves ahead and can't change them now. Catch them within 8 turns.</p>
+        <ul className={cn(LIST, 'list-disc')}>
           <li>
             They start at one of the 8 hideouts, the <b>yellow</b> squares. Each turn they wait or move one street.
           </li>
@@ -309,7 +367,7 @@ function Hunt({ challenge, onOver }: { challenge: Challenge; onOver: (results: T
         </ul>
         <button
           type="button"
-          className="button yellow"
+          className={button('yellow')}
           onClick={() => {
             begunAt.current = Date.now();
             log('hunt:begin');
@@ -342,29 +400,29 @@ function Hunt({ challenge, onOver }: { challenge: Challenge; onOver: (results: T
     }, 600);
   };
 
-  const clue = !latest
-    ? { word: 'Where to?', cls: '', line: 'The yellow squares are where they could be. Move toward them and listen.' }
+  const clue: { word: string; tone?: Tone; line: string } = !latest
+    ? { word: 'Where to?', line: 'The yellow squares are where they could be. Move toward them and listen.' }
     : latest.hit
-      ? { word: 'Caught!', cls: 'found', line: `Turn ${latest.turn}.` }
+      ? { word: 'Caught!', tone: 'found', line: `Turn ${latest.turn}.` }
       : latest.action === 'scan'
-        ? { word: bandOf(latest.band!).word, cls: bandOf(latest.band!).cls, line: `They were ${bandOf(latest.band!).range}. Then they made their next move.` }
-        : { word: 'Missed', cls: '', line: 'Not under the net. Then they made their next move.' };
+        ? {
+            word: bandOf(latest.band!).word,
+            tone: bandOf(latest.band!).cls as Tone,
+            line: `They were ${bandOf(latest.band!).range}. Then they made their next move.`,
+          }
+        : { word: 'Missed', line: 'Not under the net. Then they made their next move.' };
 
   return (
-    <section className="panel">
-      <div className="strip">
-        <span className="turns">
-          Turn <b>{Math.min(results.length + 1, STEPS)}</b> of {STEPS}
+    <section className={panel}>
+      <div className={STRIP}>
+        <span>
+          Turn <b className="text-ink tabular-nums">{Math.min(results.length + 1, STEPS)}</b> of {STEPS}
         </span>
-        <span className="nets" aria-label={`${netsLeft} nets left`}>
-          {Array.from({ length: RULES.nets }, (_, k) => (
-            <span key={k} className={`net-pip${k < netsLeft ? ' full' : ''}`} />
-          ))}
-        </span>
+        <NetPips left={netsLeft} />
       </div>
-      <div className="clue" aria-live="polite">
-        <div className={`clue-word ${clue.cls}`}>{clue.word}</div>
-        <div className="clue-line">{clue.line}</div>
+      <div className={clueClass} aria-live="polite">
+        <div className={clueWord(clue.tone)}>{clue.word}</div>
+        <div className={clueLine}>{clue.line}</div>
       </div>
       <Board
         hunter={hunter}
@@ -384,18 +442,18 @@ function Hunt({ challenge, onOver }: { challenge: Challenge; onOver: (results: T
         onActivate={act}
         onMode={setMode}
       />
-      <div className="actions">
-        <div className="segmented" role="group" aria-label="Action">
-          <button type="button" className={`segment${mode === 'scan' ? ' on' : ''}`} onClick={() => setMode('scan')}>
+      <div className="flex flex-col gap-2.5">
+        <div className={segmented} role="group" aria-label="Action">
+          <button type="button" className={segment(mode === 'scan')} onClick={() => setMode('scan')}>
             Step &amp; listen
-            <small>hot or cold</small>
+            <small className={segmentNote}>hot or cold</small>
           </button>
-          <button type="button" className={`segment${mode === 'catch' ? ' on' : ''}`} disabled={netsLeft === 0} onClick={() => setMode('catch')}>
+          <button type="button" className={segment(mode === 'catch')} disabled={netsLeft === 0} onClick={() => setMode('catch')}>
             Throw net
-            <small>{netsLeft} left</small>
+            <small className={segmentNote}>{netsLeft} left</small>
           </button>
         </div>
-        <p className={`hint${warned !== null ? ' warn' : ''}`}>
+        <p className={hint(warned !== null)}>
           {warned !== null
             ? 'They cannot be under that net. Tap it again to throw anyway.'
             : mode === 'catch'
@@ -472,11 +530,11 @@ function After({
   };
 
   return (
-    <section className="panel">
-      <div className="clue">
-        <div className={`clue-word ga-small${(role === 'hunter') === caught ? ' found' : ''}`}>{headline}</div>
+    <section className={panel}>
+      <div className={clueClass}>
+        <div className={clueWord((role === 'hunter') === caught ? 'found' : undefined, SMALL)}>{headline}</div>
         {!caught && closest && (
-          <div className="clue-line">
+          <div className={clueLine}>
             Closest call: turn {closest.turn}, {manhattan(closest.target, closest.dest)} square{manhattan(closest.target, closest.dest) === 1 ? '' : 's'}{' '}
             apart.
           </div>
@@ -500,26 +558,26 @@ function After({
         onActivate={() => undefined}
         onMode={() => undefined}
       />
-      <p className="chase-line" aria-live="polite">
+      <p className="m-0 leading-[1.4] text-ink" aria-live="polite">
         {chaseLine(role, challenge, results, step)}
       </p>
-      <div className="replay-bar">
-        <button type="button" className="button quiet" onClick={play}>
+      <div className="flex items-center gap-2.5">
+        <button type="button" className={button('quiet')} onClick={play}>
           {playing ? 'Pause' : 'Play the chase'}
         </button>
-        <button type="button" className="button quiet ga-narrow" disabled={step === 0} onClick={() => setStep(step - 1)} aria-label="Previous turn">
+        <button type="button" className={NARROW} disabled={step === 0} onClick={() => setStep(step - 1)} aria-label="Previous turn">
           ‹
         </button>
-        <button type="button" className="button quiet ga-narrow" disabled={step >= results.length} onClick={() => setStep(step + 1)} aria-label="Next turn">
+        <button type="button" className={NARROW} disabled={step >= results.length} onClick={() => setStep(step + 1)} aria-label="Next turn">
           ›
         </button>
       </div>
 
       {role === 'hunter' ? (
         <>
-          <label className="ga-field">
+          <label className={field}>
             <span>Your name</span>
-            <input value={name} maxLength={24} placeholder="Your name" onChange={(e) => setName(e.target.value)} />
+            <input className={input} value={name} maxLength={24} placeholder="Your name" onChange={(e) => setName(e.target.value)} />
           </label>
           <ShareLink
             link={linkFor({ ...challenge, hunter: name.trim() || 'Your friend', moves: results.map(({ dest, action }) => ({ dest, action })) })}
@@ -531,7 +589,7 @@ function After({
           />
           <button
             type="button"
-            className="button"
+            className={button()}
             onClick={() => {
               saveName(name.trim());
               onPlan(challenge.hider);
@@ -541,7 +599,7 @@ function After({
           </button>
         </>
       ) : (
-        <button type="button" className="button" onClick={() => onPlan(challenge.hunter)}>
+        <button type="button" className={button()} onClick={() => onPlan(challenge.hunter)}>
           Rematch: plan another getaway
         </button>
       )}
@@ -570,27 +628,39 @@ function Questions({ role, challenge, results }: { role: 'hunter' | 'hider'; cha
       events: session.events,
     });
   const choice = (value: string, set: (v: string) => void, options: string[], label: string) => (
-    <div className="ga-choices" role="group" aria-label={label}>
+    <div className="flex gap-1.5 rounded-[14px] bg-paper p-1" role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o} type="button" aria-pressed={value === o} className={`segment${value === o ? ' on' : ''}`} onClick={() => set(o)}>
+        <button
+          key={o}
+          type="button"
+          aria-pressed={value === o}
+          className={cn('flex-1 rounded-[11px] border-0 px-1 py-2.5 text-[14px] font-[650]', value === o ? 'bg-bg shadow-card' : 'bg-transparent')}
+          onClick={() => set(o)}
+        >
           {o}
         </button>
       ))}
     </div>
   );
   return (
-    <div className="feedback">
+    <div className="flex flex-col gap-3 border-t border-line pt-3.5">
       <strong>Three quick questions for the playtest</strong>
-      <span className="ga-q">How fun was that? (1 to 5)</span>
+      <span className={QUESTION}>How fun was that? (1 to 5)</span>
       {choice(fun, setFun, ['1', '2', '3', '4', '5'], 'Fun, 1 to 5')}
-      <span className="ga-q">Which was more fun?</span>
+      <span className={QUESTION}>Which was more fun?</span>
       {choice(better, setBetter, ['Hiding', 'Hunting', 'Same', 'Tried one'], 'Which was more fun')}
-      <span className="ga-q">Would you send one to someone else?</span>
+      <span className={QUESTION}>Would you send one to someone else?</span>
       {choice(again, setAgain, ['Yes', 'Maybe', 'No'], 'Would you send one')}
-      <textarea rows={2} placeholder="Best or worst moment (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+      <textarea
+        className={cn(input, 'mt-1.5')}
+        rows={2}
+        placeholder="Best or worst moment (optional)"
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+      />
       <button
         type="button"
-        className="button quiet"
+        className={button('quiet')}
         onClick={() =>
           navigator.clipboard
             .writeText(report())

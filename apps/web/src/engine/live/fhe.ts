@@ -15,7 +15,8 @@ let instance: Promise<Instance> | null = null;
 export function relayer(): Promise<Instance> {
   instance ??= (async () => {
     const sdk = await import('@zama-fhe/relayer-sdk/web');
-    await sdk.initSDK();
+    // Cross-origin isolated pages (next.config.ts) prove encrypted inputs on every core; others fall back to one.
+    await sdk.initSDK(self.crossOriginIsolated ? { thread: navigator.hardwareConcurrency } : undefined);
     return sdk.createInstance({ ...sdk.SepoliaConfig, network: SEPOLIA.rpcUrls[0] });
   })().catch((error: unknown) => {
     instance = null;

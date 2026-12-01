@@ -24,7 +24,7 @@ The gap review of 2026-11-29 found a shipped competitor running the same pattern
 ## Implementation
 
 - Guest key: `apps/web/src/engine/live/wallet.ts`. It is stored in `localStorage`, and in memory only when storage is blocked.
-- Drip: `apps/web/api/drip.ts`. Vercel serves it in production; the Vite dev server serves the same code locally.
+- Drip: `apps/web/src/server/drip.ts`, served at `/api/drip` by a Next.js route handler (`apps/web/src/app/api/drip/route.ts`), locally and on Vercel.
   - Its key is `DRIP_KEY`, a testnet-only wallet: `.secrets/drip.key` locally, a Vercel environment variable in production.
   - It is refilled from the deployer with `contracts/evm/scripts/fund.ts`.
 - **Fallback:** if the drip cannot help, the app shows the guest address to fund. Anyone with Sepolia ETH can also call `HuntArena` directly.

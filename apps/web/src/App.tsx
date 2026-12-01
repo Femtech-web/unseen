@@ -12,6 +12,8 @@ import { PracticeEngine } from './engine/practice';
 import { useHunt } from './hunt/useHunt';
 import { downloadPlaytest, playtest } from './playtest';
 import { TUTORIAL_LEVEL, TUTORIAL_SCRIPT, TUTORIAL_STEPS } from './tutorial/script';
+import { cn } from './ui/cn';
+import { app, badge, button, clueLine, iconButton, link, mono, notice, panel, row, verdict } from './ui/styles';
 
 type Kind = 'guide' | 'practice' | 'live';
 
@@ -194,19 +196,25 @@ export function App() {
   const thing = model.level.name;
 
   return (
-    <div className="app">
-      <header className="top">
-        <button type="button" className="brand" onClick={goHome} aria-label={`${GAME.name}, menu`}>
-          <span className="mark" aria-hidden="true" />
+    <div className={app}>
+      <header className="flex min-h-11 items-center justify-between gap-3">
+        <button
+          type="button"
+          className="flex items-center gap-2.5 border-0 bg-transparent p-0 text-[17px] font-bold tracking-[-0.01em]"
+          onClick={goHome}
+          aria-label={`${GAME.name}, menu`}
+        >
+          <span
+            className="grid size-6.5 place-items-center rounded-lg bg-yellow after:size-2 after:rounded-full after:bg-ink after:content-['']"
+            aria-hidden="true"
+          />
           {GAME.name}
         </button>
         {screen === 'hunt' && (
-          <div className="top-right">
-            <span className={`badge${kind === 'live' ? ' live' : ''}`}>
-              {kind === 'live' ? 'Live on Sepolia' : kind === 'guide' ? 'Guided hunt' : 'Practice'}
-            </span>
+          <div className="flex items-center gap-2">
+            <span className={badge(kind === 'live')}>{kind === 'live' ? 'Live on Sepolia' : kind === 'guide' ? 'Guided hunt' : 'Practice'}</span>
             {!guided && (
-              <button type="button" className="icon-button" aria-label="Try to peek" onClick={() => setPeek(true)}>
+              <button type="button" className={iconButton} aria-label="Try to peek" onClick={() => setPeek(true)}>
                 <EyeIcon />
               </button>
             )}
@@ -228,15 +236,15 @@ export function App() {
           onPlay={(practice) => begin(practice ? 'practice' : 'live', level)}
         />
       ) : (
-        <main className="panel">
-          <div className="strip">
+        <main className={panel}>
+          <div className="flex items-center justify-between text-[13px] text-ink-2">
             <span>{guided ? 'Learn by playing' : thing}</span>
-            <span className="turns">
-              Turn <b>{Math.min(model.view.turn + (over ? 0 : 1), model.level.maxTurns)}</b>/{model.level.maxTurns}
+            <span>
+              Turn <b className="text-ink tabular-nums">{Math.min(model.view.turn + (over ? 0 : 1), model.level.maxTurns)}</b>/{model.level.maxTurns}
               {!guided && (
-                <span className="nets" aria-label={`${model.view.netsLeft} nets left`} style={{ marginLeft: 12 }}>
+                <span className="ml-3 inline-flex items-center gap-1.25" aria-label={`${model.view.netsLeft} nets left`}>
                   {Array.from({ length: model.level.nets }, (_, i) => (
-                    <span key={i} className={`net-pip${i < model.view.netsLeft ? ' full' : ''}`} />
+                    <span key={i} className={cn('size-2.25 rounded-full border-[1.5px] border-ink', i < model.view.netsLeft && 'bg-ink')} />
                   ))}
                 </span>
               )}
@@ -265,15 +273,15 @@ export function App() {
           />
 
           {model.phase === 'stalled' && (
-            <div className="notice" role="alert">
+            <div className={notice} role="alert">
               <b>Sepolia is slow to answer.</b>
               <span>Your move is safe: trying again picks up this same turn, it never plays it twice.</span>
-              {model.problem && <span className="mono">{model.problem.message}</span>}
-              <div className="row">
-                <button type="button" className="button" onClick={() => void hunt.retry()}>
+              {model.problem && <span className={mono}>{model.problem.message}</span>}
+              <div className={row}>
+                <button type="button" className={button()} onClick={() => void hunt.retry()}>
                   Try again
                 </button>
-                <button type="button" className="button quiet" onClick={goHome}>
+                <button type="button" className={button('quiet')} onClick={goHome}>
                   Menu
                 </button>
               </div>
@@ -281,20 +289,20 @@ export function App() {
           )}
 
           {model.phase === 'failed' && model.problem && (
-            <div className="notice" role="alert">
+            <div className={notice} role="alert">
               <b>That did not go through.</b>
               <span>{model.problem.message}</span>
               {model.problem.fundAddress && (
                 <span>
-                  You can also send a little Sepolia ETH to your guest pass: <span className="mono">{model.problem.fundAddress}</span>
+                  You can also send a little Sepolia ETH to your guest pass: <span className={mono}>{model.problem.fundAddress}</span>
                 </span>
               )}
-              <div className="row">
-                <button type="button" className="button" onClick={() => begin(kind, model.level)}>
+              <div className={row}>
+                <button type="button" className={button()} onClick={() => begin(kind, model.level)}>
                   Start again
                 </button>
                 {kind === 'live' && (
-                  <button type="button" className="button quiet" onClick={() => begin('practice', model.level)}>
+                  <button type="button" className={button('quiet')} onClick={() => begin('practice', model.level)}>
                     Practice instead
                   </button>
                 )}
@@ -303,18 +311,18 @@ export function App() {
           )}
 
           {over && guided && model.status === 'captured' ? (
-            <section className="panel">
-              <h2 className="verdict">Found it! That's the game.</h2>
-              <p className="clue-line">
+            <section className={panel}>
+              <h2 className={verdict}>Found it! That's the game.</h2>
+              <p className={clueLine}>
                 Follow the yellow, listen for hot or cold, and step onto it. When you can't tell which square, throw a net: it covers 5.
               </p>
-              <p className="clue-line">
+              <p className={clueLine}>
                 Now a real one, hidden on Ethereum. Nobody can see it, not even us, and afterwards the chain proves every clue was true.
               </p>
-              <button type="button" className="button yellow" onClick={() => begin('live', LEVELS.package)}>
+              <button type="button" className={button('yellow')} onClick={() => begin('live', LEVELS.package)}>
                 Hunt on Ethereum
               </button>
-              <button type="button" className="button quiet" onClick={() => begin('practice', LEVELS.package)}>
+              <button type="button" className={button('quiet')} onClick={() => begin('practice', LEVELS.package)}>
                 Practice first
               </button>
             </section>
@@ -369,10 +377,10 @@ export function App() {
         </main>
       )}
 
-      <footer className="footer">
+      <footer className="mt-auto flex flex-wrap justify-center gap-x-3.5 gap-y-1">
         <button
           type="button"
-          className="link"
+          className={link()}
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(playtest.exportJson());
