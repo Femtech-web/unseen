@@ -409,6 +409,8 @@ a {
 }
 
 .courier {
+  /* Same slot as .me: on a find you stand on it, and it is drawn over you rather than stacked below. */
+  grid-area: 1 / 1;
   width: 52%;
   height: 52%;
   border-radius: 30%;

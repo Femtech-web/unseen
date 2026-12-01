@@ -20,6 +20,9 @@ node_modules/
 dist/
 **/dist/
 coverage/
+.next/
+**/.next/
+next-env.d.ts
 contracts/evm/artifacts/
 contracts/evm/cache/
 contracts/evm/types/

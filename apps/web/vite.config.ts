@@ -39,5 +39,9 @@ export default defineConfig({
   server: { port: 5178 },
   // Pre-bundling would move the relayer SDK away from its WASM files and break their relative URLs.
   optimizeDeps: { exclude: ['@zama-fhe/relayer-sdk'] },
-  build: { target: 'es2022' },
+  build: {
+    target: 'es2022',
+    // getaway.html: the Getaway two-player prototype, a separate page that shares no state with the game.
+    rollupOptions: { input: { main: fileURLToPath(new URL('index.html', import.meta.url)), getaway: fileURLToPath(new URL('getaway.html', import.meta.url)) } },
+  },
 });

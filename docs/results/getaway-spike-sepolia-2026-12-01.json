@@ -1,0 +1,94 @@
+{
+  "network": "sepolia",
+  "spike": "0x92e639C1c955EA03dEAc6De70b5680dba8012620",
+  "chaseId": "1",
+  "hunter": "0xcA2d9DF3De4908d802f0c2166f00bCb0375e83e7",
+  "seal": {
+    "encryptMs": 9706,
+    "ms": 12728,
+    "gas": 5846559,
+    "legalMs": 11245,
+    "tx": "0x5102359c2c7eb743e458f28d5055f917e5a08aea2886ed321de6c3c9379908fa"
+  },
+  "acl": {
+    "hiderReadsOwnRoute": true,
+    "hunterReadsRoute": "User address 0xcA2d9DF3De4908d802f0c2166f00bCb0375e83e7 is not authorized to user decrypt handle 0x93b278b96b6ad0c87cb96",
+    "publicReadsRoute": "Handle 0x93b278b96b6ad0c87cb96002ac6bcf2975f2ce1132ff0000000000aa36a70500 is not allowed for public decryption"
+  },
+  "turns": [
+    {
+      "turn": 1,
+      "dest": 40,
+      "sendMs": 15120,
+      "clueMs": 6225,
+      "hitMs": 5919,
+      "waitMs": 21345,
+      "gas": 1371429,
+      "clueTrue": true,
+      "hit": false
+    },
+    {
+      "turn": 2,
+      "dest": 33,
+      "sendMs": 5728,
+      "clueMs": 3418,
+      "hitMs": 3008,
+      "waitMs": 9146,
+      "gas": 1372103,
+      "clueTrue": true,
+      "hit": false
+    },
+    {
+      "turn": 3,
+      "dest": 35,
+      "sendMs": 9542,
+      "clueMs": 11085,
+      "hitMs": 2901,
+      "waitMs": 20627,
+      "gas": 1372985,
+      "clueTrue": true,
+      "hit": false
+    },
+    {
+      "turn": 4,
+      "dest": 37,
+      "sendMs": 11925,
+      "clueMs": 3637,
+      "hitMs": 3028,
+      "waitMs": 15562,
+      "gas": 1373395,
+      "clueTrue": true,
+      "hit": false
+    },
+    {
+      "turn": 5,
+      "dest": 46,
+      "sendMs": 7590,
+      "clueMs": 5745,
+      "hitMs": 5078,
+      "waitMs": 13335,
+      "gas": 1373579,
+      "clueTrue": true,
+      "hit": false
+    },
+    {
+      "turn": 6,
+      "dest": 55,
+      "sendMs": 7319,
+      "clueMs": 3511,
+      "hitMs": 3059,
+      "waitMs": 10830,
+      "gas": 1373605,
+      "clueTrue": true,
+      "hit": true
+    }
+  ],
+  "turnWaitP50Ms": 15562,
+  "finish": {
+    "ms": 7949,
+    "gas": 2074397,
+    "revealMs": 13097,
+    "replayMatches": true,
+    "tx": "0x1725917a271559e8bea383b5f37ea9049668454422f78a8676bfc8e3b35a6548"
+  }
+}

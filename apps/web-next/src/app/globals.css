@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+/* One accent (yellow: "where it can be"), ink for everything you act on, four clue colours. Nothing else. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-bg: #ffffff;
+  --color-paper: #f6f6f3;
+  --color-ink: #111110;
+  --color-ink-2: #57574f;
+  --color-ink-3: #8f8f87;
+  --color-line: #e7e7e2;
+  --color-block: #e3e3dc;
+  --color-yellow: #ffd208;
+  --color-yellow-soft: #ffeb85;
+  --color-yellow-ink: #5c4a00;
+  --color-cold: #2f6fed;
+  --color-cool: #0f97b5;
+  --color-warm: #f07a0a;
+  --color-hot: #e0352b;
+  --color-ok: #138a4c;
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --shadow-card: 0 1px 2px rgb(17 17 16 / 0.04), 0 10px 30px rgb(17 17 16 / 0.07);
+  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --animate-breathe: breathe 1.6s ease-in-out infinite;
+  --animate-ring: ring 1.2s ease-in-out infinite;
+  --animate-pop: pop 0.4s ease-out;
+  --animate-pop-fast: pop 0.3s ease-out;
+  --animate-nudge: nudge 1.4s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-burst: burst 0.9s ease-out 2;
+  --animate-spin-fast: spin 0.8s linear infinite;
+
+  @keyframes breathe {
+    50% {
+      background: var(--color-yellow);
+    }
+  }
+  @keyframes ring {
+    50% {
+      transform: scale(1.08);
+      opacity: 0.55;
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+  @keyframes nudge {
+    50% {
+      background: var(--color-yellow-soft);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+  @keyframes burst {
+    from {
+      transform: scale(0.8);
+      opacity: 1;
+    }
+    to {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  /* Preflight sets 1.5; the design was drawn at the browser's normal line height. */
+  html {
+    line-height: normal;
+    color-scheme: light;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    color: var(--color-ink);
+    background: var(--color-bg);
+  }
+
+  body {
+    background: var(--color-bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  /* Preflight strips it; links in running text keep the browser's underline. */
+  a {
+    text-decoration-line: underline;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
