@@ -1,0 +1,3646 @@
+{
+  "examinedAt": "2026-12-02T06:53:23.010Z",
+  "arena": "0xd443F20568719b44D112621E8c2144fAa51d828C",
+  "spec": "docs/getaway-spec.md",
+  "reports": [
+    {
+      "chase": "bc535469413a45b2",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "6 events, 6 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 6 turns"
+        },
+        {
+          "name": "the seat was taken by turn 1, by its caller, who is not the hider",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 carried the seat key's signature for this hunter and chase (EIP-191, low s)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every later turn was sent by the hunter",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 within JOIN_WINDOW of the seal, each later turn within TURN_WINDOW of the one before",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record opened once, listing exactly the stored handles in the specified order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every handle in the record is open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended as Caught by a finish call that the spec allows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this chase",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every route cell, clue and hit follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (Caught) is what the record implies",
+          "ok": true,
+          "detail": "Caught"
+        },
+        {
+          "name": "the finish call’s hit bit is the record’s last hit",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict, at the same word",
+          "ok": true,
+          "detail": "consistent"
+        },
+        {
+          "name": "the contract records the same verdict",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Caught",
+      "turns": 6,
+      "audit": {
+        "tx": "0x329c2f65cadc9f40c44973a67eae21fe407746903d4cd1febefcda29265cd88e",
+        "consistent": true,
+        "firstMismatch": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+      },
+      "route": [
+        36,
+        37,
+        38,
+        46,
+        54,
+        55,
+        63,
+        63
+      ],
+      "values": [
+        "1",
+        "68719476736",
+        "137438953472",
+        "274877906944",
+        "70368744177664",
+        "18014398509481984",
+        "36028797018963968",
+        "9223372036854775808",
+        "9223372036854775808",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "0",
+        "2",
+        "0",
+        "3",
+        "0",
+        "3",
+        "1"
+      ],
+      "moves": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 33,
+          "action": 0
+        },
+        {
+          "dest": 35,
+          "action": 0
+        },
+        {
+          "dest": 37,
+          "action": 0
+        },
+        {
+          "dest": 46,
+          "action": 0
+        },
+        {
+          "dest": 55,
+          "action": 0
+        }
+      ]
+    },
+    {
+      "chase": "16cd10f917e6cc71",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "8 events, 8 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "3 nets, 8 turns"
+        },
+        {
+          "name": "the seat was taken by turn 1, by its caller, who is not the hider",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 carried the seat key's signature for this hunter and chase (EIP-191, low s)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every later turn was sent by the hunter",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 within JOIN_WINDOW of the seal, each later turn within TURN_WINDOW of the one before",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record opened once, listing exactly the stored handles in the specified order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every handle in the record is open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended as Escaped by a finish call that the spec allows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this chase",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every route cell, clue and hit follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (Escaped) is what the record implies",
+          "ok": true,
+          "detail": "Escaped"
+        },
+        {
+          "name": "the finish call’s hit bit is the record’s last hit",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict, at the same word",
+          "ok": true,
+          "detail": "consistent"
+        },
+        {
+          "name": "the contract records the same verdict",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Escaped",
+      "turns": 8,
+      "audit": {
+        "tx": "0x475a3d9fbf5f66ac4deb296bc459d61d022f8393b1b91759572a3cae7ab150c0",
+        "consistent": true,
+        "firstMismatch": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+      },
+      "route": [
+        7,
+        6,
+        5,
+        4,
+        4,
+        5,
+        6,
+        7
+      ],
+      "values": [
+        "1",
+        "128",
+        "64",
+        "32",
+        "16",
+        "16",
+        "32",
+        "64",
+        "128",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "moves": [
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 1
+        },
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 1
+        },
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 1
+        }
+      ]
+    },
+    {
+      "chase": "7134e573e7980d4a",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "4 events, 4 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "3 nets, 4 turns"
+        },
+        {
+          "name": "the seat was taken by turn 1, by its caller, who is not the hider",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 carried the seat key's signature for this hunter and chase (EIP-191, low s)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every later turn was sent by the hunter",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 within JOIN_WINDOW of the seal, each later turn within TURN_WINDOW of the one before",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record opened once, listing exactly the stored handles in the specified order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every handle in the record is open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended as GaveUp by a finish call that the spec allows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this chase",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every route cell, clue and hit follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (GaveUp) is what the record implies",
+          "ok": true,
+          "detail": "GaveUp or TimedOut"
+        },
+        {
+          "name": "the finish call’s hit bit is the record’s last hit",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict, at the same word",
+          "ok": true,
+          "detail": "consistent"
+        },
+        {
+          "name": "the contract records the same verdict",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "GaveUp",
+      "turns": 4,
+      "audit": {
+        "tx": "0xf37811d1abb97a0f485987d3f47a92febaac90cd6feb411d9a8654dcec71501f",
+        "consistent": true,
+        "firstMismatch": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+      },
+      "route": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+      ],
+      "values": [
+        "1",
+        "68719476736",
+        "68719476736",
+        "68719476736",
+        "68719476736",
+        "68719476736",
+        "68719476736",
+        "68719476736",
+        "68719476736",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "moves": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 41,
+          "action": 1
+        },
+        {
+          "dest": 41,
+          "action": 1
+        },
+        {
+          "dest": 41,
+          "action": 1
+        }
+      ]
+    },
+    {
+      "chase": "fcf7e0d9df791384",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "1ab28c8f7352415f",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "74c650e7fc3d0309",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "dbe28656ab70a36e",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "b569c4a86fcf0e8b",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "927f48e576f35087",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "de6771486e5dbd2b",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "8c172fbf23d89cdf",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "3c4e62afde511822",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "072f91e3b9df856a",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "6255531982d9eadb",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "6 events, 6 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 6 turns"
+        },
+        {
+          "name": "the seat was taken by turn 1, by its caller, who is not the hider",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 carried the seat key's signature for this hunter and chase (EIP-191, low s)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every later turn was sent by the hunter",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 within JOIN_WINDOW of the seal, each later turn within TURN_WINDOW of the one before",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record opened once, listing exactly the stored handles in the specified order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every handle in the record is open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended as Caught by a finish call that the spec allows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this chase",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every route cell, clue and hit follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (Caught) is what the record implies",
+          "ok": true,
+          "detail": "Caught"
+        },
+        {
+          "name": "the finish call’s hit bit is the record’s last hit",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict, at the same word",
+          "ok": true,
+          "detail": "consistent"
+        },
+        {
+          "name": "the contract records the same verdict",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Caught",
+      "turns": 6,
+      "audit": {
+        "tx": "0xf7c0a3225ef12dd6c356de6f1cda46151e4c323bc7079591136dadb0f0e597c9",
+        "consistent": true,
+        "firstMismatch": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+      },
+      "route": [
+        36,
+        37,
+        38,
+        46,
+        54,
+        55,
+        63,
+        63
+      ],
+      "values": [
+        "1",
+        "68719476736",
+        "137438953472",
+        "274877906944",
+        "70368744177664",
+        "18014398509481984",
+        "36028797018963968",
+        "9223372036854775808",
+        "9223372036854775808",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "0",
+        "2",
+        "0",
+        "3",
+        "0",
+        "3",
+        "1"
+      ],
+      "moves": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 33,
+          "action": 0
+        },
+        {
+          "dest": 35,
+          "action": 0
+        },
+        {
+          "dest": 37,
+          "action": 0
+        },
+        {
+          "dest": 46,
+          "action": 0
+        },
+        {
+          "dest": 55,
+          "action": 0
+        }
+      ]
+    },
+    {
+      "chase": "9ad96cbc02b78783",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "6 events, 6 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 6 turns"
+        },
+        {
+          "name": "the seat was taken by turn 1, by its caller, who is not the hider",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 carried the seat key's signature for this hunter and chase (EIP-191, low s)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every later turn was sent by the hunter",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 within JOIN_WINDOW of the seal, each later turn within TURN_WINDOW of the one before",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record opened once, listing exactly the stored handles in the specified order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every handle in the record is open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended as Caught by a finish call that the spec allows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this chase",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every route cell, clue and hit follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (Caught) is what the record implies",
+          "ok": true,
+          "detail": "Caught"
+        },
+        {
+          "name": "the finish call’s hit bit is the record’s last hit",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict, at the same word",
+          "ok": true,
+          "detail": "consistent"
+        },
+        {
+          "name": "the contract records the same verdict",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Caught",
+      "turns": 6,
+      "audit": {
+        "tx": "0x2123606b20c60c5fc0d7c03c793f56e92f3410fe5a173f7b0e60cc09b1801e56",
+        "consistent": true,
+        "firstMismatch": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+      },
+      "route": [
+        36,
+        37,
+        38,
+        46,
+        54,
+        55,
+        63,
+        63
+      ],
+      "values": [
+        "1",
+        "68719476736",
+        "137438953472",
+        "274877906944",
+        "70368744177664",
+        "18014398509481984",
+        "36028797018963968",
+        "9223372036854775808",
+        "9223372036854775808",
+        "1",
+        "0",
+        "1",
+        "0",
+        "2",
+        "0",
+        "2",
+        "0",
+        "3",
+        "0",
+        "3",
+        "1"
+      ],
+      "moves": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 33,
+          "action": 0
+        },
+        {
+          "dest": 35,
+          "action": 0
+        },
+        {
+          "dest": 37,
+          "action": 0
+        },
+        {
+          "dest": 46,
+          "action": 0
+        },
+        {
+          "dest": 55,
+          "action": 0
+        }
+      ]
+    },
+    {
+      "chase": "5345ab9e2c5b150a",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "8 events, 8 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "3 nets, 8 turns"
+        },
+        {
+          "name": "the seat was taken by turn 1, by its caller, who is not the hider",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 carried the seat key's signature for this hunter and chase (EIP-191, low s)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every later turn was sent by the hunter",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 within JOIN_WINDOW of the seal, each later turn within TURN_WINDOW of the one before",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record opened once, listing exactly the stored handles in the specified order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every handle in the record is open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended as Escaped by a finish call that the spec allows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this chase",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every route cell, clue and hit follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (Escaped) is what the record implies",
+          "ok": true,
+          "detail": "Escaped"
+        },
+        {
+          "name": "the finish call’s hit bit is the record’s last hit",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict, at the same word",
+          "ok": true,
+          "detail": "consistent"
+        },
+        {
+          "name": "the contract records the same verdict",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Escaped",
+      "turns": 8,
+      "audit": {
+        "tx": "0x2d968aa68ef7c2ce9a59595d7c7837c931dd2216088d463deece372744d69306",
+        "consistent": true,
+        "firstMismatch": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+      },
+      "route": [
+        7,
+        6,
+        5,
+        4,
+        4,
+        5,
+        6,
+        7
+      ],
+      "values": [
+        "1",
+        "128",
+        "64",
+        "32",
+        "16",
+        "16",
+        "32",
+        "64",
+        "128",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "moves": [
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 1
+        },
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 1
+        },
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 1
+        }
+      ]
+    },
+    {
+      "chase": "ec22f8d27b3588ab",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "4 events, 4 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "3 nets, 4 turns"
+        },
+        {
+          "name": "the seat was taken by turn 1, by its caller, who is not the hider",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 carried the seat key's signature for this hunter and chase (EIP-191, low s)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every later turn was sent by the hunter",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 within JOIN_WINDOW of the seal, each later turn within TURN_WINDOW of the one before",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record opened once, listing exactly the stored handles in the specified order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every handle in the record is open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended as GaveUp by a finish call that the spec allows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this chase",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every route cell, clue and hit follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (GaveUp) is what the record implies",
+          "ok": true,
+          "detail": "GaveUp or TimedOut"
+        },
+        {
+          "name": "the finish call’s hit bit is the record’s last hit",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict, at the same word",
+          "ok": true,
+          "detail": "consistent"
+        },
+        {
+          "name": "the contract records the same verdict",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "GaveUp",
+      "turns": 4,
+      "audit": {
+        "tx": "0x32a60c3303cd73e7c35c27c5516921933b088f927878f7ac57c040fd931bbbb9",
+        "consistent": true,
+        "firstMismatch": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+      },
+      "route": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+      ],
+      "values": [
+        "1",
+        "68719476736",
+        "68719476736",
+        "68719476736",
+        "68719476736",
+        "68719476736",
+        "68719476736",
+        "68719476736",
+        "68719476736",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "moves": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 41,
+          "action": 1
+        },
+        {
+          "dest": 41,
+          "action": 1
+        },
+        {
+          "dest": 41,
+          "action": 1
+        }
+      ]
+    },
+    {
+      "chase": "17acc14305ce19e1",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "8 events, 8 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "3 nets, 8 turns"
+        },
+        {
+          "name": "the seat was taken by turn 1, by its caller, who is not the hider",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 carried the seat key's signature for this hunter and chase (EIP-191, low s)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every later turn was sent by the hunter",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 within JOIN_WINDOW of the seal, each later turn within TURN_WINDOW of the one before",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record opened once, listing exactly the stored handles in the specified order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every handle in the record is open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended as Escaped by a finish call that the spec allows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "audited onchain",
+          "ok": false,
+          "detail": "no audit yet: anyone can submit one from the chase page"
+        }
+      ],
+      "status": "Escaped",
+      "turns": 8
+    },
+    {
+      "chase": "b323c9dbba06e4c4",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "2835d3e4d5a0f0b8",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "1 events, 1 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 1 turns"
+        },
+        {
+          "name": "the seat was taken by turn 1, by its caller, who is not the hider",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 carried the seat key's signature for this hunter and chase (EIP-191, low s)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every later turn was sent by the hunter",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 within JOIN_WINDOW of the seal, each later turn within TURN_WINDOW of the one before",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record opened once, listing exactly the stored handles in the specified order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every handle in the record is open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended as GaveUp by a finish call that the spec allows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "audited onchain",
+          "ok": false,
+          "detail": "no audit yet: anyone can submit one from the chase page"
+        }
+      ],
+      "status": "GaveUp",
+      "turns": 1
+    },
+    {
+      "chase": "3a65c603e98a56a1",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "22c622fec6340ec7",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "611c1fe7791fe8e6",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "1 events, 1 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 1 turns"
+        },
+        {
+          "name": "the seat was taken by turn 1, by its caller, who is not the hider",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 carried the seat key's signature for this hunter and chase (EIP-191, low s)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every later turn was sent by the hunter",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 within JOIN_WINDOW of the seal, each later turn within TURN_WINDOW of the one before",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live route: only the arena may compute with it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live route: neither the hider nor the hunter may decrypt it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live route: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the legality bit is public",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1: the clue is the hunter’s alone; the hit bit is public",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Active",
+      "turns": 1
+    },
+    {
+      "chase": "9ab0115962c085dc",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "e7cd339c224fe747",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "db31d99f5303df7c",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "7e6657200baa0668",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "68e3664b99b3f76e",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "3fedef73a9ee17c7",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "fc0c5485edc1993f",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "b857acdb1b49d0e9",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "7d7c56c0c80c5011",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "0f9f575f93ec81d9",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "819f695f9da8dd9d",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "53fecea92c6721cf",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "2 events, 2 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 2 turns"
+        },
+        {
+          "name": "the seat was taken by turn 1, by its caller, who is not the hider",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 carried the seat key's signature for this hunter and chase (EIP-191, low s)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every later turn was sent by the hunter",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1 within JOIN_WINDOW of the seal, each later turn within TURN_WINDOW of the one before",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record opened once, listing exactly the stored handles in the specified order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "every handle in the record is open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended as GaveUp by a finish call that the spec allows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "audited onchain",
+          "ok": false,
+          "detail": "no audit yet: anyone can submit one from the chase page"
+        }
+      ],
+      "status": "GaveUp",
+      "turns": 2
+    },
+    {
+      "chase": "8719440a7aba0f4c",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "d330bd1e560fcb74",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "c2a77a6dfcca1de2",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "b3e0fc65e1286865",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "900545adf0039100",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "59753c8f6b2b56da",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "ded4b818d2c2b879",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "a46aca6421075f8c",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "929ed32c9f428978",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "da95acd33c6bf510",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "d35fb1c8e5801e5c",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "eb36764119476541",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    },
+    {
+      "chase": "9fb6b1ecc6dacaf0",
+      "checks": [
+        {
+          "name": "the chase exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one ChaseSealed event, naming the stored hider, seat and legality handle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the chase ID is the first 8 bytes of keccak256(hider, seat)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "sealed by the hider, at the recorded time",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "closed before any turn, by the hider or after JOIN_WINDOW",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "no record was opened",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the route stays sealed: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "status": "Closed",
+      "turns": 0
+    }
+  ]
+}

@@ -4,9 +4,13 @@
 
 Built on the Zama Protocol (FHEVM) for Sepolia, for the Zama Developer Program Mainnet Season 5 Confidential Gaming bounty.
 
+**Two ways to play:**
+- **Solo Hunt:** the contract hides the target from an encrypted random draw. Nobody knows where it is.
+- **Getaway** (challenge a friend): you plan an 8-move escape and seal it on Ethereum, then send a link. Your friend hunts you with the same clues. The contract answers them from your sealed route, so you can close the app, and nobody else can read the route until the chase ends.
+
 **Play:** [unseen-seven-azure.vercel.app](https://unseen-seven-azure.vercel.app). No wallet, no faucet, no sign-up.
 
-**Contracts:** [`HuntArena`](https://sepolia.etherscan.io/address/0xdf6B3f81C81c6172d836050Ce8C39efb4681eD11) (the game) and [`GlassArena`](https://sepolia.etherscan.io/address/0x7b291a44B4E803DF01a3F0dC7E65e17ad61Ec4bf) (the same game without encryption, for comparison).
+**Contracts:** [`HuntArena`](https://sepolia.etherscan.io/address/0xdf6B3f81C81c6172d836050Ce8C39efb4681eD11) (Solo Hunt), [`GetawayArena`](https://sepolia.etherscan.io/address/0xd443F20568719b44D112621E8c2144fAa51d828C) (Getaway) and [`GlassArena`](https://sepolia.etherscan.io/address/0x7b291a44B4E803DF01a3F0dC7E65e17ad61Ec4bf) (Solo Hunt without encryption, for comparison).
 
 **Video (3 min):** coming.
 
@@ -18,6 +22,7 @@ Built on the Zama Protocol (FHEVM) for Sepolia, for the Zama Developer Program M
 | 2 | Press **Hunt on Ethereum** | A live hunt on Sepolia, paid for by a free guest pass. Your clue (hot, warm, cool, cold) is decrypted for you alone. On levels 2 and 3 the target moves under encrypted rules |
 | 3 | Press the **eye** during a live hunt | Try to read where it hides. Zama's network refuses, both in public and to a stranger's key |
 | 4 | Finish the hunt | The reveal: its real path told turn by turn, "every clue you heard was true", and the contract's onchain audit, with a link |
+| 5 | On the home screen, **Or challenge a friend** | Plan an escape and seal it: the link appears in about a second. Open it in a second browser, or send it to someone. The friend hunts you while your page watches. At the end the route opens and is checked three ways |
 
 ## Judges: 30 minutes, to challenge it
 
@@ -30,6 +35,9 @@ Built on the Zama Protocol (FHEVM) for Sepolia, for the Zama Developer Program M
 | It breaks if made public | `GlassArena` has the same rules in plaintext. A bot that reads its storage catches the target 25 times out of 25 |
 | Hidden state does not change gas | `make test`: identical execution gas and FHE cost for identical public moves, on all 3 levels |
 | Skill beats luck | `make sim`: careful play wins 100 / 89 / 73% by level; play that ignores the clues 38 / 34 / 37%; random play 1–2% |
+| Every finished getaway followed its rules | `node examiner/getaway.mjs --all`: a second independent examiner, written from the [Getaway spec](docs/getaway-spec.md). It recomputes each chase ID, verifies the seat signature, and replays every audited record. On 2026-12-02: 48 chases, 0 failed checks (7 replayed from their signed records). `--self-test` forges each signed value in turn: 63 of 63 forged clues, hits and legality bits caught |
+| Getaway cannot be cheated or read | [25 attacks and 6 forbidden decryptions](docs/results/getaway-sepolia-2026-12-02.json) against the live contract, 0 got through: cloning a sealed route, stealing or front-running the seat, replayed and foreign proofs, tampered audits, moves out of reach. Rerun with `npx hardhat run scripts/getaway-sepolia.ts --network sepolia` |
+| Sealing costs the same whatever the route | [24 live seals](docs/results/getaway-seal-gas-sepolia-2026-12-02.json): 3 routes, under fresh seats and fresh encryptions |
 
 ## Why it needs FHE
 
@@ -43,12 +51,15 @@ Ask one question of each design: during the hunt, who can see the target?
 
 A server can hide a moving target too. What it cannot offer is a hidden state that nobody, including the people who run it, can read, and that anyone can verify afterwards. That is the one thing this game demonstrates. Assumptions and non-claims are in the [trust model](docs/trust-model.md).
 
+**In Getaway the secret has an owner, and the owner knows it.** What FHE adds is that the owner can leave. The contract answers every clue from the sealed route, the friend's clues reach the friend alone, and the record opens only when the chase ends. Commit-reveal or ZK would need someone holding the route to answer each turn. A TEE or an MPC network could also host it, under their own assumptions. The comparison is in the [Getaway design](docs/getaway-design.md#other-ways-to-build-it).
+
 ## What makes it different
 
 - **The secret moves, and reacts.**
   - On level 2, the Lookout works out from the encrypted distance whether it heard you, and slips away if it did.
   - On level 3 it moves every turn. Its movement is randomised and avoids you; it is not an AI.
 - **Every clue is private, and every clue is checked.** Your clue is decrypted for you alone. When the hunt ends, the whole record (spawn, every random draw, every clue, every position) is opened, checked against Zama's signatures, and re-run onchain.
+- **A friend can be the secret.** In Getaway, one player's plan is the hidden state: sealed in their browser, checked for legality without being read, answered turn by turn while they are offline.
 - **Built for people who do not use crypto:**
   - a guided first hunt;
   - one tap per turn;
@@ -69,12 +80,28 @@ A server can hide a moving target too. What it cannot offer is a hidden state th
   | audit | 0.76–1.0M |
 
   At today's fees a hunt costs about 0.00003 test ETH, paid by the game's gas drip ([ADR 002](docs/adr/002-gasless-play.md)).
-- **FHE cost:** at most 13.6% of Sepolia's per-transaction HCU limit ([hcu-local.json](docs/results/hcu-local.json)).
-- **Tests:** 13 for the rules and 22 for the contracts. They include:
+- **Getaway, on Sepolia:**
+  - the link appears 1 s after "Seal", when the route was encrypted while the sender reviewed it;
+  - a turn takes a median 13 s;
+  - from the last turn to the reveal takes 20–35 s.
+
+  Gas:
+
+  | Transaction | Gas |
+  |---|---|
+  | seal | 5.04M |
+  | play | 1.19–1.62M (3.14–3.45M on turn 8, which opens the record) |
+  | finish | 0.37–2.1M |
+  | audit | 0.68–1.05M |
+
+  See [getaway-design.md](docs/getaway-design.md).
+- **FHE cost:** a Solo Hunt transaction uses at most 13.6% of Sepolia's per-transaction HCU limit ([hcu-local.json](docs/results/hcu-local.json)). The heaviest Getaway transaction, the seal, uses 28.2% (5.64M HCU, printed by `test/GetawayArena.ts`).
+- **Tests:** 13 for the rules and 47 for the contracts (22 for Solo Hunt, 25 for Getaway). They include:
   - parity between the Solidity and TypeScript rules over every case;
   - gas independence;
   - access control;
-  - forged, replayed and out-of-turn proofs.
+  - forged, replayed and out-of-turn proofs;
+  - Getaway's seat claim, illegal routes and both deadlines.
 
 ## Playtests
 
@@ -94,6 +121,7 @@ Every finding is in [playtest.md](docs/playtest.md).
 - **Randomness:** the draws are proven to be used correctly, but not proven to be unbiased. The examiner reports their frequencies across hunts.
 - **Public by design:** the hunter's path, whether each step found it, and net results.
 - **Speed:** every turn waits for a Sepolia block (about 12 s), and a hunt has up to 8 turns.
+- **Getaway's sender knows the route.** They can work out every clue the hunter hears, and could simply tell them. That is fine for a game between friends; scoring across players would need more ([design](docs/getaway-design.md#what-getaway-is-and-what-it-claims)).
 - **Not audited.** Testnet only.
 
 ## Run it
@@ -104,7 +132,7 @@ Requires Node 22 and pnpm 10.
 make install
 make test                          # rules + contracts on the FHEVM mock
 make sim                           # skill vs luck
-make examine                       # the independent examiner over every live hunt
+make examine                       # the independent examiners over every live hunt and chase
 pnpm --filter @blackops/web dev    # the game at http://localhost:5178
 ```
 
@@ -113,6 +141,7 @@ Live hunts in development use the same gas drip as production. Its testnet key g
 | Read | What |
 |---|---|
 | [docs/spec.md](docs/spec.md) | The rules, normatively. The examiner is built from this |
+| [docs/getaway-spec.md](docs/getaway-spec.md), [docs/getaway-design.md](docs/getaway-design.md) | Getaway's rules (normative; its examiner is built from them) and its design, evidence and measurements |
 | [docs/examiner.md](docs/examiner.md) | How to check any hunt yourself |
 | [docs/trust-model.md](docs/trust-model.md) | What is hidden from whom, what you must trust, what we do not claim |
 | [docs/verified-reveal.md](docs/verified-reveal.md) | The evidence chain behind the end-of-hunt reveal |
@@ -124,9 +153,9 @@ Live hunts in development use the same gas drip as production. Its testnet key g
 
 Repository layout:
 - `apps/web`: the game and the gas drip;
-- `contracts/evm`: HuntArena, GlassArena and the plaintext rules;
+- `contracts/evm`: HuntArena, GetawayArena, GlassArena and the plaintext rules;
 - `packages/rules`: the TypeScript rules, belief model and simulator;
-- `examiner`: the independent checker;
+- `examiner`: the independent checkers, one per mode;
 - `docs/results`: every measurement.
 
 This project is not audited, endorsed or operated by Zama. Use at your own risk.

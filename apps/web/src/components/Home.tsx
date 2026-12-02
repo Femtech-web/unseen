@@ -171,6 +171,12 @@ export function Home(p: Props) {
         </>
       )}
 
+      <a href="/getaway" className={cn(notice, 'text-ink no-underline')}>
+        <b>Or challenge a friend</b>
+        <span className="text-ink-2">Plan an escape eight moves ahead and send a link. They get 8 turns to catch you, with only hot and cold to go on.</span>
+        <span className="font-semibold">Plan a getaway ›</span>
+      </a>
+
       <p className={fine}>
         Live hunts run on the Sepolia test network. You get a free guest pass: no wallet, no sign-up.
         <br />

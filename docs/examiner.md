@@ -96,3 +96,58 @@ On 2026-11-29 (UTC), on hunt 11 ([`sepolia-rejections-2026-11-29.json`](results/
 | A stranger reads the player's clue | Relayer: "not authorized to user decrypt" |
 
 Each row's transaction hash is in the results file. Hunts 9 and 10 are left open from interrupted runs of this script.
+
+## Getaway chases
+
+[`examiner/getaway.mjs`](../examiner/getaway.mjs) does the same for [`GetawayArena`](getaway-spec.md), the two-player mode.
+- It is written from the [Getaway spec](getaway-spec.md) alone and shares no code with `examine.mjs`, the contracts or `packages/rules`.
+- Like `examine.mjs`, it needs Node 18 or newer and nothing else.
+- It carries its own keccak-256, checked against the published test vectors when it starts, so it can recompute what the spec defines as hashes. Signatures are recovered by Ethereum's `ecrecover` precompile through `eth_call`, so no elliptic-curve code is needed.
+
+```
+node examiner/getaway.mjs --chase 6255531982d9eadb   # one chase (its ID, in hex, is in the link)
+node examiner/getaway.mjs --all                      # every chase
+node examiner/getaway.mjs --self-test 9ad96cbc02b78783
+```
+
+**Every chase:**
+- one `ChaseSealed` event, naming the stored hider, seat and legality handle; the chase ID recomputed from `keccak256(hider, seat)`;
+- sealed by the hider, at the recorded time;
+- one `TurnPlayed` per turn, numbered from 1 and matching storage. Every move is within 2 street steps with a known action, there are at most 3 nets and 8 turns, and the hunter ends where the moves say;
+- the seat: taken by turn 1's caller, who is not the hider. Turn 1 carried a low-`s` EIP-191 signature by the seat key, naming this hunter and chase, recovered independently;
+- every later turn was sent by the hunter. Turn 1 came within `JOIN_WINDOW` of the seal, and each later turn within `TURN_WINDOW` of the one before.
+
+**A chase still in play** (Zama's ACL contract is asked):
+- only the arena may compute with the route; neither player may decrypt it, and nobody publicly;
+- the legality bit is public;
+- each scan's clue is the hunter's alone, each net's result the arena's alone, and each hit bit is public.
+
+**A closed chase:** it was closed before any turn, by the hider or after `JOIN_WINDOW`. No record was opened, and its route is not open to public decryption.
+
+**A finished chase:**
+- the record opened once and lists exactly the stored handles in the spec's order, all publicly decryptable;
+- the `finish` call is one the spec allows for the recorded status: a catch with a hit; an escape after 8 turns; giving up from the hunter; a time-out from anyone else after `TURN_WINDOW`;
+- the cleartexts are taken from the `audit` transaction and replayed from the spec: every route cell, the legality bit, every clue and every hit;
+- the status is what the record implies, and `finish`'s hit bit is the record's last;
+- the contract's `ChaseAudited` verdict agrees, down to the first mismatching word.
+
+**Self-test.** `--self-test <id>` forges an audited record one value at a time:
+- the legality bit;
+- every other value of every clue and hit;
+- every other cell for every route word;
+- a route word naming two cells;
+- a truncated record.
+
+Results on 2026-12-02, on the three scripted chases:
+
+| Chase | Ended | Legality, clues and hits caught | Route cells caught (turns played / after) |
+|---|---|---|---|
+| `9ad96cbc02b78783` | Caught on turn 6 | 25 / 25 | 377 / 378, 123 / 126 |
+| `5345ab9e2c5b150a` | Escaped | 27 / 27 | 500 / 504, none after |
+| `ec22f8d27b3588ab` | Gave up after turn 4 | 11 / 11 | 243 / 252, 240 / 252 |
+
+Two-cell route words and truncated records were caught every time.
+
+**What it cannot catch, by design.** A route cell swapped for another can only be caught if a clue, a hit or the legality bit depended on it. The 29 swaps it did not flag explain every clue and keep the route legal, so no replay can tell them apart. For those cells, only the KMS signature checked by the audit vouches for the record.
+
+**Every chase, 2026-12-02:** [48 chases](results/examiner-getaway-2026-12-02.json) (3 caught, 3 escaped, 4 given up, 37 closed, 1 still in play), 0 failed checks; the 7 audited records were replayed from their signed values. `make examine` reruns it.

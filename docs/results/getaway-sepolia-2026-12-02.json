@@ -1,0 +1,649 @@
+{
+  "network": "sepolia",
+  "arena": "0xd443F20568719b44D112621E8c2144fAa51d828C",
+  "accounts": {
+    "hider": "0x853c690357837F1F079B8a89484E264e1653C364",
+    "hunter": "0xD7BeD032E2B92e98eC8Fbfa70F68Cd1d1920972c",
+    "stranger": "0xbfBC1e8219393acc446531dAcCcA1d9Bd2dF12d0"
+  },
+  "summary": {
+    "liveTurns": 18,
+    "wrongClues": 0,
+    "attempts": 25,
+    "refusals": 6,
+    "gotThrough": 0,
+    "sealExecution": [
+      5009686,
+      5009686,
+      5009686,
+      5009686,
+      5009686
+    ],
+    "firstScanAt40": [
+      1585812,
+      1585812
+    ]
+  },
+  "chases": [
+    {
+      "name": "worked example (100 = E5)",
+      "id": "11158069106542348163",
+      "values": [
+        100,
+        37,
+        38,
+        46,
+        54,
+        55,
+        63,
+        63
+      ],
+      "legal": true,
+      "turns": [
+        {
+          "turn": 1,
+          "dest": 40,
+          "action": "scan",
+          "band": 1,
+          "expectedBand": 1,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 14531,
+          "clueMs": 5111,
+          "gasUsed": 1616496,
+          "executionGas": 1585812,
+          "tx": "0x225c402ff26931cc79f5cd0e8efdd81e64e07466fd3819bc7162f036283c9e1b"
+        },
+        {
+          "turn": 2,
+          "dest": 33,
+          "action": "scan",
+          "band": 1,
+          "expectedBand": 1,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 3355,
+          "clueMs": 10096,
+          "gasUsed": 1497850,
+          "executionGas": 1468390,
+          "tx": "0x666b326a7d6b3c9181f54aa758d32fc0c0d8100b20b82effe47480a8afcc2ab4"
+        },
+        {
+          "turn": 3,
+          "dest": 35,
+          "action": "scan",
+          "band": 2,
+          "expectedBand": 2,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 2608,
+          "clueMs": 4833,
+          "gasUsed": 1498804,
+          "executionGas": 1469308,
+          "tx": "0x1473e0e20ee01accc17d0d546d3a391c8f8662f037b29131e71c69ff496a8405"
+        },
+        {
+          "turn": 4,
+          "dest": 37,
+          "action": "scan",
+          "band": 2,
+          "expectedBand": 2,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 7773,
+          "clueMs": 5556,
+          "gasUsed": 1499206,
+          "executionGas": 1469710,
+          "tx": "0x06848b95accd7c7fa002d5ae45d32c791df5dee68b66267d23d4675a02f85d79"
+        },
+        {
+          "turn": 5,
+          "dest": 46,
+          "action": "scan",
+          "band": 3,
+          "expectedBand": 3,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 5696,
+          "clueMs": 17743,
+          "gasUsed": 1499382,
+          "executionGas": 1469874,
+          "tx": "0x9c1a82f02e31d057b60314fdf0b3d41128efa9882e69388b816965ef5e7307ad"
+        },
+        {
+          "turn": 6,
+          "dest": 55,
+          "action": "scan",
+          "band": 3,
+          "expectedBand": 3,
+          "hit": true,
+          "expectedHit": true,
+          "sendMs": 6619,
+          "clueMs": 5525,
+          "gasUsed": 1499428,
+          "executionGas": 1469908,
+          "tx": "0x05b13a0fbbca98027b26b72f63f8da403dbe70c67a01cf66c7ee5164b85b70d1"
+        }
+      ],
+      "timings": {
+        "encryptMs": 13134,
+        "sealMs": 10723,
+        "legalMs": 9473,
+        "finishMs": 19059,
+        "revealMs": 19310,
+        "auditMs": 17504
+      },
+      "seal": {
+        "tx": "0x7a8fd9d177545876ca19539001e7410dedc39ef0e9e7040169683acee7fe580d",
+        "gasUsed": 5041662,
+        "executionGas": 5009686
+      },
+      "status": "Caught",
+      "finishTx": "0x54674c5920898cfea3eb6bfbbad069296097d800fe95f09fa0616044052bd06c",
+      "auditTx": "0x2123606b20c60c5fc0d7c03c793f56e92f3410fe5a173f7b0e60cc09b1801e56",
+      "consistent": true,
+      "routeOk": true
+    },
+    {
+      "name": "escape",
+      "id": "6000390774378403082",
+      "values": [
+        7,
+        6,
+        5,
+        4,
+        4,
+        5,
+        6,
+        7
+      ],
+      "legal": true,
+      "turns": [
+        {
+          "turn": 1,
+          "dest": 56,
+          "action": "scan",
+          "band": 0,
+          "expectedBand": 0,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 12466,
+          "clueMs": 5522,
+          "gasUsed": 1616622,
+          "executionGas": 1585950,
+          "tx": "0xf55782b3b73170b1052d9ba4d4403889db8995aa9b31748070df43045674902b"
+        },
+        {
+          "turn": 2,
+          "dest": 56,
+          "action": "net",
+          "band": null,
+          "expectedBand": null,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 5300,
+          "clueMs": 5183,
+          "gasUsed": 1185055,
+          "executionGas": 1155571,
+          "tx": "0xec8078b200a160b011f3b1d70a72b0afa95c3f8b3f665d35ba1fe6c49ded409e"
+        },
+        {
+          "turn": 3,
+          "dest": 56,
+          "action": "scan",
+          "band": 0,
+          "expectedBand": 0,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 8340,
+          "clueMs": 7855,
+          "gasUsed": 1497574,
+          "executionGas": 1468090,
+          "tx": "0x3e472ebf4dff396f67bfc057361d25cc8ae40d4604e052377fd716dfc990a99c"
+        },
+        {
+          "turn": 4,
+          "dest": 56,
+          "action": "scan",
+          "band": 0,
+          "expectedBand": 0,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 2543,
+          "clueMs": 5211,
+          "gasUsed": 1497570,
+          "executionGas": 1468086,
+          "tx": "0xb6816e4238632465baeecc56e09e2b793e44b444e53bd92d548cb358da2855cc"
+        },
+        {
+          "turn": 5,
+          "dest": 56,
+          "action": "net",
+          "band": null,
+          "expectedBand": null,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 8333,
+          "clueMs": 3334,
+          "gasUsed": 1185107,
+          "executionGas": 1155575,
+          "tx": "0xd502c8c111b183c11703d41cd9608d54681d1ea2c031ff8931bb6c90ae18f698"
+        },
+        {
+          "turn": 6,
+          "dest": 56,
+          "action": "scan",
+          "band": 0,
+          "expectedBand": 0,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 8132,
+          "clueMs": 5692,
+          "gasUsed": 1497598,
+          "executionGas": 1468090,
+          "tx": "0xd4d9e1c92be7bec5916b6191491fc7c9370b320e2466c9bb1f04f660651beb42"
+        },
+        {
+          "turn": 7,
+          "dest": 56,
+          "action": "scan",
+          "band": 0,
+          "expectedBand": 0,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 5766,
+          "clueMs": 5417,
+          "gasUsed": 1497550,
+          "executionGas": 1468090,
+          "tx": "0x5f174e255987d3c64d99ea8ce984037eaa3e227d91fa3c08634ba6864caaf0c2"
+        },
+        {
+          "turn": 8,
+          "dest": 56,
+          "action": "net",
+          "band": null,
+          "expectedBand": null,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 7406,
+          "clueMs": 5566,
+          "gasUsed": 3142038,
+          "executionGas": 3112530,
+          "tx": "0x7776849dd224631c6ee424c7bbcff02693f01cd3713474f420424c7f3e4822db"
+        }
+      ],
+      "timings": {
+        "encryptMs": 9542,
+        "sealMs": 13744,
+        "legalMs": 10792,
+        "finishMs": 11750,
+        "revealMs": 7967,
+        "auditMs": 4565
+      },
+      "seal": {
+        "tx": "0xc3ac387134b71f0fdea61b1bdf5a8afe14d6dea6b4a130ac7cdeeeb63dcfe1ae",
+        "gasUsed": 5041698,
+        "executionGas": 5009686
+      },
+      "status": "Escaped",
+      "finishTx": "0x7dc5ad775508453123b60d447e990d05d660882abcc581fe6e4c5a150563711a",
+      "auditTx": "0x2d968aa68ef7c2ce9a59595d7c7837c931dd2216088d463deece372744d69306",
+      "consistent": true,
+      "routeOk": true
+    },
+    {
+      "name": "attacked, then given up",
+      "id": "17015435925053081771",
+      "values": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+      ],
+      "legal": true,
+      "turns": [
+        {
+          "turn": 1,
+          "dest": 40,
+          "action": "scan",
+          "band": 1,
+          "expectedBand": 1,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 11693,
+          "clueMs": 7416,
+          "gasUsed": 1616472,
+          "executionGas": 1585812,
+          "tx": "0x9df7ff03b6da49363255312df5a4e9785d92a6758f0a0a006ec4c3907c28a45b"
+        },
+        {
+          "turn": 2,
+          "dest": 41,
+          "action": "net",
+          "band": null,
+          "expectedBand": null,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 12993,
+          "clueMs": 3022,
+          "gasUsed": 1185071,
+          "executionGas": 1155539,
+          "tx": "0xddfae42a5d22debe10b4468b85596ad29d12d2cb709872c395ce2a54e84e6fd8"
+        },
+        {
+          "turn": 3,
+          "dest": 41,
+          "action": "net",
+          "band": null,
+          "expectedBand": null,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 9730,
+          "clueMs": 2991,
+          "gasUsed": 1185023,
+          "executionGas": 1155539,
+          "tx": "0x479755f27a5fb0853ddfa754b1f5b9c1dfd17ad5d8af8f7fd3d34011858d9191"
+        },
+        {
+          "turn": 4,
+          "dest": 41,
+          "action": "net",
+          "band": null,
+          "expectedBand": null,
+          "hit": false,
+          "expectedHit": false,
+          "sendMs": 7541,
+          "clueMs": 3034,
+          "gasUsed": 1185047,
+          "executionGas": 1155539,
+          "tx": "0x036c4c609035e6d5bf7ba364c1e06bb7e7526f6475ac3a741cceec4750aec5a7"
+        }
+      ],
+      "timings": {
+        "encryptMs": 9332,
+        "sealMs": 15229,
+        "legalMs": 10840,
+        "finishMs": 12067,
+        "revealMs": 31655,
+        "auditMs": 10281
+      },
+      "seal": {
+        "tx": "0xd943533de459c41ad0c2e23cbcf267f0aabe3547e978c1b60ad94113589b11ad",
+        "gasUsed": 5041686,
+        "executionGas": 5009686
+      },
+      "status": "GaveUp",
+      "finishTx": "0x486133ae8d5004875a41a86457088ca994857c5b9f2c6126654e50dfcec3e74d",
+      "auditTx": "0x32a60c3303cd73e7c35c27c5516921933b088f927878f7ac57c040fd931bbbb9",
+      "consistent": true,
+      "routeOk": true
+    },
+    {
+      "name": "illegal (7 → 8)",
+      "id": "4207987146952955553",
+      "values": [
+        7,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "legal": false,
+      "turns": [],
+      "timings": {
+        "encryptMs": 9943,
+        "sealMs": 25869,
+        "legalMs": 9952
+      },
+      "seal": {
+        "tx": "0x27c51d3d3bfd6a798cbe8ec6992df2e3e9ea716ab07de7a2cf715052d1c5265f",
+        "gasUsed": 5041686,
+        "executionGas": 5009686
+      },
+      "status": "Closed"
+    },
+    {
+      "name": "withdrawn",
+      "id": "2505728720320597703",
+      "values": [
+        36,
+        37,
+        38,
+        46,
+        54,
+        55,
+        63,
+        62
+      ],
+      "legal": true,
+      "turns": [],
+      "timings": {
+        "encryptMs": 9742,
+        "sealMs": 14040,
+        "legalMs": 9565
+      },
+      "seal": {
+        "tx": "0x8cb4a305528aecf4849c76ec24e024ccc27c449b59f7fbd2514538d66d106ec8",
+        "gasUsed": 5041674,
+        "executionGas": 5009686
+      },
+      "status": "Closed"
+    }
+  ],
+  "attempts": [
+    {
+      "attack": "A ninth turn",
+      "expected": "NoTurnsLeft",
+      "refusal": "NoTurnsLeft()",
+      "tx": "0xdfc69f4a7fdf8ac08105dec85abea6f632d95c88b5052916f7adfbb4a830f09d",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Clone the sealed route into another chase",
+      "expected": "input proof bound to its sender",
+      "refusal": "execution reverted",
+      "tx": "0x7330a2119b19d13ed373c4950ee92932d3a7c00363d2b7ae3bf9ae72b9dc491b",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Seal the same chase ID twice",
+      "expected": "ChaseExists",
+      "refusal": "ChaseExists(17015435925053081771)",
+      "tx": "0xce82423d85cfdbe4bc44fba92d313c421dd118aea6ef0f1f418f421747e02795",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Take the seat without its key",
+      "expected": "BadSeatSignature",
+      "refusal": "BadSeatSignature()",
+      "tx": "0x68e0bd6cc192b6e5ceefbcfcb68f642312cc6306af4388bc2cffba2c5ccb47c9",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Copy the hunter's seat signature (front-run)",
+      "expected": "BadSeatSignature",
+      "refusal": "BadSeatSignature()",
+      "tx": "0x11a1de9cd531fd4bbcc07a08dc86b5d538296d9efcc3a01e1e9a1fc00915f341",
+      "mined": "reverted"
+    },
+    {
+      "attack": "A seat signature made for another chase",
+      "expected": "BadSeatSignature",
+      "refusal": "BadSeatSignature()",
+      "tx": "0xbb2cb8f5de9a3c2ca1872fa37dc82358c2db4b059cf604426d56f273d7699a97",
+      "mined": "reverted"
+    },
+    {
+      "attack": "The sender takes their own seat",
+      "expected": "SelfChase",
+      "refusal": "SelfChase()",
+      "tx": "0x8d4620b0db32a9da4ea33f800ceb128d0f3fcc106432f8c8a5812e6752b2e15b",
+      "mined": "reverted"
+    },
+    {
+      "attack": "A stranger closes an unstarted chase early",
+      "expected": "TooEarly",
+      "refusal": "TooEarly()",
+      "tx": "0xe79aa2e35f7c5b7b7762eb7f566578fde797547d8e1fda968fea1b476a0991fd",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Audit before the record opens",
+      "expected": "NotOpen",
+      "refusal": "NotOpen()",
+      "tx": "0xef4207ddde368c78a8a1ff0e0f5bd3bd5c07cd7f76dc5fbacd9e5ae9a97aa83c",
+      "mined": "reverted"
+    },
+    {
+      "attack": "A second claim with the seat key",
+      "expected": "NotHunter",
+      "refusal": "NotHunter()",
+      "tx": "0x191f4e66a24bca70916af094e42b505d12f7c92e00be59f76d51c4da02633ead",
+      "mined": "reverted"
+    },
+    {
+      "attack": "The legality proof on turn 2",
+      "expected": "KMS signature check fails",
+      "refusal": "execution reverted",
+      "tx": "0x925c60799b561661fbe37e7e856f54ea3b689152d9f53ec818dad2bc87ff6074",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Another chase's miss proof",
+      "expected": "KMS signature check fails",
+      "refusal": "execution reverted",
+      "tx": "0x1a5fe47ab8d66bbc921682951b6edd38820ad169e5078c78470b66415a72a718",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Move further than 2 streets",
+      "expected": "OutOfReach",
+      "refusal": "OutOfReach(40, 35)",
+      "tx": "0x49fcb0f1d7678b830ca13b407137079d719598eeb44caf04f9846305084b7ef0",
+      "mined": "reverted"
+    },
+    {
+      "attack": "An action that does not exist",
+      "expected": "UnknownAction",
+      "refusal": "UnknownAction(2)",
+      "tx": "0x14edd323e961e59cfcebf995567b9da490cc60389c4a002829e47f317a05ec76",
+      "mined": "reverted"
+    },
+    {
+      "attack": "A stranger ends it as an escape on turn 1",
+      "expected": "TooEarly",
+      "refusal": "TooEarly()",
+      "tx": "0x559c1f4a87d6cfec903669283f404be8624fb2514cd8d8bb13636277fdfd08c0",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Claim a capture with a miss's proof",
+      "expected": "KMS signature check fails",
+      "refusal": "execution reverted",
+      "tx": "0xd92ee484399c0215feb361347df8d918afe39a3fcadf4f4581c792b34667f6c8",
+      "mined": "reverted"
+    },
+    {
+      "attack": "The sender closes a started chase",
+      "expected": "WrongStatus",
+      "refusal": "WrongStatus(2)",
+      "tx": "0x6107bf4ace4ec07abce1b14d64b3971052122085f1464d9ce0654369c377de25",
+      "mined": "reverted"
+    },
+    {
+      "attack": "A fourth net",
+      "expected": "NoNetsLeft",
+      "refusal": "NoNetsLeft()",
+      "tx": "0x6164a205fd89ed164085c020e365effdef5a625fc9ab91259fab2bd9741bf434",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Replay turn 1's proof on turn 5",
+      "expected": "KMS signature check fails",
+      "refusal": "execution reverted",
+      "tx": "0x23a138ac27ddf1bd68ab484d507a8367ded4cb7a3f82189e3d6e0dfbacfc12e9",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Audit with a tampered record (turn 1's clue)",
+      "expected": "KMS signature check fails",
+      "refusal": "execution reverted",
+      "tx": "0x593a7565e0200e0b392eb4fffcbaf04450706f7a5a0644e197559eef162c033d",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Play after the chase ended",
+      "expected": "WrongStatus",
+      "refusal": "WrongStatus(5)",
+      "tx": "0xf4305460d8bf88ef37a28e18b7dcac5d0bd7f965161880c9b11d0ffac202d40e",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Finish twice",
+      "expected": "WrongStatus",
+      "refusal": "WrongStatus(5)",
+      "tx": "0xc58823e374f33c3b4eaf68e58a5ea90042dd733f585fbb47cf1f7db7620b9e07",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Audit twice",
+      "expected": "AlreadyAudited",
+      "refusal": "AlreadyAudited()",
+      "tx": "0xfc0282275b1fa7514df08e906c368c4e2079540f5820304f6d7af137421cc325",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Start an illegal route with its own proof",
+      "expected": "KMS signature check fails",
+      "refusal": "execution reverted",
+      "tx": "0x694c519859524745b59d0d0148e7a3b8ab9989084be619517b03c7225a1860dd",
+      "mined": "reverted"
+    },
+    {
+      "attack": "Start a closed chase",
+      "expected": "WrongStatus",
+      "refusal": "WrongStatus(7)",
+      "tx": "0x5558ef410ead6d739990dd904ce1b6197d5ae086757102f8a647e4d92a3441b0",
+      "mined": "reverted"
+    }
+  ],
+  "refusals": [
+    {
+      "attack": "The sender decrypts their own sealed route",
+      "expected": "refused by Zama's relayer/KMS",
+      "refusal": "User address 0x853c690357837F1F079B8a89484E264e1653C364 is not authorized to user decrypt handle 0x5ef0b4d9dc81d9c9590efe729bc2163e03e147de12ff0000000000aa36a70"
+    },
+    {
+      "attack": "The hunter decrypts the route",
+      "expected": "refused by Zama's relayer/KMS",
+      "refusal": "User address 0xD7BeD032E2B92e98eC8Fbfa70F68Cd1d1920972c is not authorized to user decrypt handle 0x5ef0b4d9dc81d9c9590efe729bc2163e03e147de12ff0000000000aa36a70"
+    },
+    {
+      "attack": "Publicly decrypt the live route",
+      "expected": "refused by Zama's relayer/KMS",
+      "refusal": "Handle 0x5ef0b4d9dc81d9c9590efe729bc2163e03e147de12ff0000000000aa36a70500 is not allowed for public decryption"
+    },
+    {
+      "attack": "A stranger decrypts the hunter's clue",
+      "expected": "refused by Zama's relayer/KMS",
+      "refusal": "User address 0xbfBC1e8219393acc446531dAcCcA1d9Bd2dF12d0 is not authorized to user decrypt handle 0x8784e07f836519e850b58d854a11c953192ce9da5bff0000000000aa36a70"
+    },
+    {
+      "attack": "The sender decrypts the hunter's clue",
+      "expected": "refused by Zama's relayer/KMS",
+      "refusal": "User address 0x853c690357837F1F079B8a89484E264e1653C364 is not authorized to user decrypt handle 0x8784e07f836519e850b58d854a11c953192ce9da5bff0000000000aa36a70"
+    },
+    {
+      "attack": "Publicly decrypt a closed chase's route",
+      "expected": "refused by Zama's relayer/KMS",
+      "refusal": "Handle 0xff6e3ff2c16a8aabe20bd054b79f11306ba8d4b16dff0000000000aa36a70500 is not allowed for public decryption"
+    }
+  ]
+}

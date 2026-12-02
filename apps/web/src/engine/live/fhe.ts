@@ -48,6 +48,8 @@ interface Permit {
 }
 
 let permit: Promise<Permit> | null = null;
+/** Both game contracts: one signature covers Solo Hunt's clues and Getaway's. */
+const CLUE_CONTRACTS = [SEPOLIA.arena, SEPOLIA.getaway];
 
 /** One signature lets this guest read its own clues for a day, so a clue costs a single relayer call. */
 function permitFor(wallet: Wallet, fhe: Instance): Promise<Permit> {
@@ -55,7 +57,7 @@ function permitFor(wallet: Wallet, fhe: Instance): Promise<Permit> {
     const { publicKey, privateKey } = fhe.generateKeypair();
     const start = Math.floor(Date.now() / 1000);
     const days = 1;
-    const typed = fhe.createEIP712(publicKey, [SEPOLIA.arena], start, days);
+    const typed = fhe.createEIP712(publicKey, CLUE_CONTRACTS, start, days);
     const signature = await wallet.signTypedData(
       typed.domain,
       { UserDecryptRequestVerification: [...typed.types.UserDecryptRequestVerification] },
@@ -72,17 +74,17 @@ function permitFor(wallet: Wallet, fhe: Instance): Promise<Permit> {
 const valueOf = (values: Record<string, unknown>, handle: string): unknown => values[handle] ?? values[handle.toLowerCase()];
 
 /** A clue only this guest may read: user decryption through the relayer, checked against the ACL by the KMS. */
-export async function readClue(wallet: Wallet, handle: string): Promise<number> {
+export async function readClue(wallet: Wallet, handle: string, contractAddress: string = SEPOLIA.arena): Promise<number> {
   const fhe = await relayer();
   const p = await permitFor(wallet, fhe);
   const values = await patiently(
     () =>
       fhe.userDecrypt(
-        [{ handle, contractAddress: SEPOLIA.arena }],
+        [{ handle, contractAddress }],
         p.privateKey,
         p.publicKey,
         p.signature,
-        [SEPOLIA.arena],
+        CLUE_CONTRACTS,
         wallet.address,
         p.start,
         p.days

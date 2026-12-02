@@ -13,6 +13,7 @@ export const SEPOLIA = {
   rpcUrls: ['https://ethereum-sepolia-rpc.publicnode.com', 'https://sepolia.gateway.tenderly.co'],
   arena: deployment.contracts.HuntArena.address,
   glass: deployment.contracts.GlassArena.address,
+  getaway: deployment.contracts.GetawayArena.address,
 } as const;
 
 export const txUrl = (hash: string): string => `${SEPOLIA.explorer}/tx/${hash}`;

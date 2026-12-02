@@ -21,19 +21,19 @@ interface Props {
   newBest: boolean;
 }
 
-type Tone = 'ok' | 'bad' | 'busy' | 'idle';
+export type CheckTone = 'ok' | 'bad' | 'busy' | 'idle';
 
 /** A check's second line: why, or what went wrong. */
 const NOTE = 'block text-[13px] text-ink-3';
 
-const ICON: Record<Tone, string> = {
+const ICON: Record<CheckTone, string> = {
   ok: 'bg-ok text-white',
   bad: 'bg-hot text-white',
   busy: "bg-paper text-ink-3 after:size-2.5 after:animate-spin-fast after:rounded-full after:border-2 after:border-ink-3 after:border-t-transparent after:content-['']",
   idle: 'bg-paper text-ink-3',
 };
 
-function Check({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+export function Check({ tone, children }: { tone: CheckTone; children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-2.5 text-[15px] leading-[1.4]">
       <span className={cn('grid size-5.5 flex-none place-items-center rounded-full text-[12px] font-extrabold', ICON[tone])} aria-hidden="true">

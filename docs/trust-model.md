@@ -37,6 +37,25 @@ A server can hide the courier, and a public chain can be verified. In this game 
 
 A hunter's moves reveal what the hunter has learned. In a solo hunt that is irrelevant. The [Peek challenge](peek-challenge.md) removes it by playing no turns at all.
 
+## Getaway: when the secret has an owner
+
+In Getaway ([spec](getaway-spec.md), [design](getaway-design.md)), the secret is a route that one friend plans and seals for another to hunt.
+
+| Value | Hidden from | Until |
+|---|---|---|
+| The route (all 8 cells) | Everyone except the sender, who chose it. Only `GetawayArena` may compute with it; neither player may decrypt it | The chase ends: turn 8 or `finish` opens the record. A withdrawn or expired chase never opens it |
+| The hunter's scan clue | Everyone except the hunter. The sender can work it out from the route and the public moves | The record opens |
+
+**Public by design:** the `legal` bit (1 for every chase that can be played), every hit bit, every net's result, the hunter's moves, both addresses, and the timing of every turn.
+
+**What changes in what you trust:**
+- The sender knows the route and could tell the hunter. Getaway is a game between friends, with no stakes and no leaderboard.
+- The sender's browser keeps their plan so they can watch the chase. Anyone using that device can see it.
+- The link holds the seat key in its `#fragment`, which is never sent to a server. Whoever opens the link first can take the seat, but still cannot read the route.
+- Everything else is as in Solo Hunt: Zama's threshold KMS and coprocessors, and our code. `GetawayArena` has no owner, no admin function and no upgrade path, and it is not audited.
+
+**Checked live on Sepolia:** 25 attacks and 6 forbidden decryptions, none of which got through ([results](results/getaway-sepolia-2026-12-02.json)). Seal and turn gas do not depend on the hidden route ([seal gas](results/getaway-seal-gas-sepolia-2026-12-02.json)).
+
 ## Trust assumptions
 
 1. **Zama's threshold KMS.** Zama's documentation describes 13 MPC nodes run by different organizations, with no node holding the full key and decryption needing a threshold of them ([KMS overview](https://docs.zama.org/protocol/protocol/overview/kms)). If enough nodes collude, they can read anything, including the courier mid-hunt. We do not test this, and the Sepolia testnet's operator set may differ from mainnet's.

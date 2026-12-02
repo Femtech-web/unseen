@@ -6,7 +6,7 @@ import { cn } from '../ui/cn';
 import { clue, clueLine, clueWaiting, clueWord, elapsed, hint as hintClass, link, segment, segmentNote, segmented, shimmer, type Tone } from '../ui/styles';
 import { LEVEL_COPY, bandOf } from '../words';
 
-function useSeconds(since: number | null): number {
+export function useSeconds(since: number | null): number {
   const [now, setNow] = useState(performance.now());
   useEffect(() => {
     if (since === null) return;

@@ -1,0 +1,311 @@
+{
+  "network": "sepolia",
+  "arena": "0xd443F20568719b44D112621E8c2144fAa51d828C",
+  "routes": {
+    "stay on 36": [
+      36,
+      36,
+      36,
+      36,
+      36,
+      36,
+      36,
+      36
+    ],
+    "walk 7 → 4 → 7": [
+      7,
+      6,
+      5,
+      4,
+      4,
+      5,
+      6,
+      7
+    ],
+    "E5 → H8 → G8": [
+      36,
+      37,
+      38,
+      46,
+      54,
+      55,
+      63,
+      62
+    ]
+  },
+  "byRoute": {
+    "fixed": {
+      "stay on 36": [
+        5009682,
+        5009686,
+        5009686
+      ],
+      "walk 7 → 4 → 7": [
+        5009686,
+        5009686,
+        5009682
+      ],
+      "E5 → H8 → G8": [
+        5009686,
+        5009686,
+        5009686
+      ]
+    },
+    "fresh": {
+      "stay on 36": [
+        5009686,
+        5009686,
+        5009682,
+        5009686,
+        5009686
+      ],
+      "walk 7 → 4 → 7": [
+        5009686,
+        5009686,
+        5009682,
+        5009686,
+        5009686
+      ],
+      "E5 → H8 → G8": [
+        5009686,
+        5009682,
+        5009682,
+        5009686,
+        5009686
+      ]
+    }
+  },
+  "summary": {
+    "withinRoute": {
+      "fixed": {
+        "stay on 36": 4,
+        "walk 7 → 4 → 7": 4,
+        "E5 → H8 → G8": 0
+      },
+      "fresh": {
+        "stay on 36": 4,
+        "walk 7 → 4 → 7": 4,
+        "E5 → H8 → G8": 4
+      }
+    },
+    "overall": 4
+  },
+  "seals": [
+    {
+      "experiment": "fixed",
+      "route": "stay on 36",
+      "seat": "0xec6126EbCEaa5e919Ad5e1d5DBAdE2E010B71021",
+      "chaseId": "11146428153348523484",
+      "executionGas": 5009682,
+      "gasUsed": 5041682,
+      "tx": "0x7903a61a3aaf81b514ce30af18d8678ead38343023cf27461b0c82397b14e86b"
+    },
+    {
+      "experiment": "fixed",
+      "route": "stay on 36",
+      "seat": "0x63555aDb0C9A1E236CB80469B5d2a039ED820DAc",
+      "chaseId": "16703063338670614343",
+      "executionGas": 5009686,
+      "gasUsed": 5041686,
+      "tx": "0xe9c7c7ed1ea777a377a5fd20da180f1f2e58696efb3d1089b1e91c52a5c7196f"
+    },
+    {
+      "experiment": "fixed",
+      "route": "stay on 36",
+      "seat": "0xb246F520cF9E26DC723E74e3155eF28E639073EC",
+      "chaseId": "15794644646480830332",
+      "executionGas": 5009686,
+      "gasUsed": 5041686,
+      "tx": "0x1ed3b386e987072fdfe2bbd2ed9f28dfb4d4b2acd9663ab755ff6a44999ea616"
+    },
+    {
+      "experiment": "fixed",
+      "route": "walk 7 → 4 → 7",
+      "seat": "0xf69BD418d64fBa8931aE64a68f994C0214EA9FEF",
+      "chaseId": "9108063091549668968",
+      "executionGas": 5009686,
+      "gasUsed": 5041674,
+      "tx": "0xcdc98d1d5072a72d7e28022e383a4522531c10f35d85cb46ab563b0a8125f288"
+    },
+    {
+      "experiment": "fixed",
+      "route": "walk 7 → 4 → 7",
+      "seat": "0xF48B17DdAed04342204b0C27Bf18FDA51718f5D8",
+      "chaseId": "7557997074545112942",
+      "executionGas": 5009686,
+      "gasUsed": 5041674,
+      "tx": "0x9644e8e066bf176bb2a160c0bd54befd21763c5ff98b9ce2983a6812f5093a68"
+    },
+    {
+      "experiment": "fixed",
+      "route": "walk 7 → 4 → 7",
+      "seat": "0xf988B4ECc99CD270F5A5Df98bcf519e177227ec8",
+      "chaseId": "4606601273921116103",
+      "executionGas": 5009682,
+      "gasUsed": 5041670,
+      "tx": "0x54be60d6fa17676fa17c20401123823930179a21524e3d9ee0b6de276c1ee197"
+    },
+    {
+      "experiment": "fixed",
+      "route": "E5 → H8 → G8",
+      "seat": "0x2808a76B9d528b991F8160deda99B4225b16E358",
+      "chaseId": "18161984331474639167",
+      "executionGas": 5009686,
+      "gasUsed": 5041662,
+      "tx": "0x39b12bac70ac33563fd4744734264f814f8e87acb68bfa46046072e3c7cf9f48"
+    },
+    {
+      "experiment": "fixed",
+      "route": "E5 → H8 → G8",
+      "seat": "0xf528B6a7678Fe66A8C3E7191f096c8990AEeAfAD",
+      "chaseId": "13283275683008205033",
+      "executionGas": 5009686,
+      "gasUsed": 5041662,
+      "tx": "0x2bc4fe93f0a94df3bf78d57f3afd7b0cfd5d506afa22327b5bf6ba149605bc1c"
+    },
+    {
+      "experiment": "fixed",
+      "route": "E5 → H8 → G8",
+      "seat": "0xA30E24e4De0901C6E6Ace9cF4d0C37dA6DA1ff1a",
+      "chaseId": "9042197537843073041",
+      "executionGas": 5009686,
+      "gasUsed": 5041662,
+      "tx": "0x862fe6b1463d47df9ae221f155b4da4112f02312940add70e832cc9cdd696e29"
+    },
+    {
+      "experiment": "fresh",
+      "route": "stay on 36",
+      "seat": "0x57bC710D8f592A5C52C96c68f129F63DBdf72E0D",
+      "chaseId": "1125714499881173465",
+      "executionGas": 5009686,
+      "gasUsed": 5041698,
+      "tx": "0xa33052fc1a833a9de3d10998fae76f8a58e9c8913eae6f200af877403b1906a8"
+    },
+    {
+      "experiment": "fresh",
+      "route": "stay on 36",
+      "seat": "0xa6dC3fdEb4950E087E291373C1f124d06786350f",
+      "chaseId": "9340300011577597341",
+      "executionGas": 5009686,
+      "gasUsed": 5041686,
+      "tx": "0xd71ab7433deccc34b5cb3e0980f347a6d4e234a00f7b0df6641dd33e57961a1d"
+    },
+    {
+      "experiment": "fresh",
+      "route": "stay on 36",
+      "seat": "0x2462aA3f8EA06c872D4DD19da841CF676b81daf1",
+      "chaseId": "9734886881337413452",
+      "executionGas": 5009682,
+      "gasUsed": 5041682,
+      "tx": "0x6f86b8ee35ded5c9eae244fbe3b2372115e4299a0b787f10fb815fa0e30acabf"
+    },
+    {
+      "experiment": "fresh",
+      "route": "stay on 36",
+      "seat": "0x6dacF3702ABd6249E46aa95a04986E5c6536E27C",
+      "chaseId": "15217871078875450228",
+      "executionGas": 5009686,
+      "gasUsed": 5041650,
+      "tx": "0xbff8360413ba8b03b44d40f71d1cf63fe6ff2fbd514575e266922a7e6bc35d72"
+    },
+    {
+      "experiment": "fresh",
+      "route": "stay on 36",
+      "seat": "0x1BcFA8fBfEE0E487Ae2BF5CC374aD1E2bD27Fb7F",
+      "chaseId": "14026314177279827426",
+      "executionGas": 5009686,
+      "gasUsed": 5041698,
+      "tx": "0x496d12a149dc9f7eed3bafbea71e2cbc83e0c9a4e113fb0e8aced15d8771ee2d"
+    },
+    {
+      "experiment": "fresh",
+      "route": "walk 7 → 4 → 7",
+      "seat": "0x86f4D75dF9592b0D8592ff5d62430F8D2d1E5F5C",
+      "chaseId": "12961637242071705701",
+      "executionGas": 5009686,
+      "gasUsed": 5041650,
+      "tx": "0xb80a9ad216e5f7f3d0fbd00642223a084b8bc9845114958999e49737b7fa0cde"
+    },
+    {
+      "experiment": "fresh",
+      "route": "walk 7 → 4 → 7",
+      "seat": "0xCE965a3D02cC2430efe7796c79aC3f9710D216c2",
+      "chaseId": "10377777529703600384",
+      "executionGas": 5009686,
+      "gasUsed": 5041698,
+      "tx": "0x195fd4a1b5d688a9da6d61f203c11635578fdf950436ca59938736d3e6ea206a"
+    },
+    {
+      "experiment": "fresh",
+      "route": "walk 7 → 4 → 7",
+      "seat": "0xA92f98b5B2B2Ccb5e7f193F7e2d26171D4aE83A7",
+      "chaseId": "6446125028326725338",
+      "executionGas": 5009682,
+      "gasUsed": 5041610,
+      "tx": "0xe0128185ca6bc55a55223d2347c36f0f208ed23e6993a0764208d5ab2ecb3178"
+    },
+    {
+      "experiment": "fresh",
+      "route": "walk 7 → 4 → 7",
+      "seat": "0x1B5258bE2c6d6768C7f4c95C5c320547363a301A",
+      "chaseId": "16056660988237363321",
+      "executionGas": 5009686,
+      "gasUsed": 5041698,
+      "tx": "0xceb5eb399e9aa93fc3fd023399736fbc512cd2bf64c22b78d902cee94c4d09f3"
+    },
+    {
+      "experiment": "fresh",
+      "route": "walk 7 → 4 → 7",
+      "seat": "0x57472E5b65e93Fd834179261F3FE64d6c7Ab6832",
+      "chaseId": "11847504301151182732",
+      "executionGas": 5009686,
+      "gasUsed": 5041698,
+      "tx": "0x626dea1b62a9ec5b290f5d9cde8dedfd1e8e9a883757efe15c79dec1527f03c1"
+    },
+    {
+      "experiment": "fresh",
+      "route": "E5 → H8 → G8",
+      "seat": "0x6E27f66fE2269f1B98e0196a7cE836A22943B2E0",
+      "chaseId": "10565113964461721976",
+      "executionGas": 5009686,
+      "gasUsed": 5041686,
+      "tx": "0x6783c5b63c696cca5761f143eb3b2ea24b525d1efbdab17f1e5d1d95e1fea731"
+    },
+    {
+      "experiment": "fresh",
+      "route": "E5 → H8 → G8",
+      "seat": "0xBcECb3e26fa906DC9b1055bCa9Eb448a15765A3a",
+      "chaseId": "15750685295049962768",
+      "executionGas": 5009682,
+      "gasUsed": 5041646,
+      "tx": "0x26b438b1c622ff7ac77168835b660234449a58d9625f201182aa4ed2868df4ae"
+    },
+    {
+      "experiment": "fresh",
+      "route": "E5 → H8 → G8",
+      "seat": "0x2B9c76d8b67919107dD82914a6568073b17B64Aa",
+      "chaseId": "15231087941192261212",
+      "executionGas": 5009682,
+      "gasUsed": 5041694,
+      "tx": "0x3dcbdadf2bde0f9e041c36582daea14ba5a67e063db6db051a2cce2dfd8dec2c"
+    },
+    {
+      "experiment": "fresh",
+      "route": "E5 → H8 → G8",
+      "seat": "0x1081aC2Bd11bF6452AD8bbA773A72f744C53A897",
+      "chaseId": "16948864269624501569",
+      "executionGas": 5009686,
+      "gasUsed": 5041686,
+      "tx": "0xb29e873f98ed839990aad6ebf3341fc5ed8ee84ef19097b41ce2c20cbce29062"
+    },
+    {
+      "experiment": "fresh",
+      "route": "E5 → H8 → G8",
+      "seat": "0x0d7eB6297fc6b4713EC84c15025841fe02566B34",
+      "chaseId": "11508581528298506992",
+      "executionGas": 5009686,
+      "gasUsed": 5041674,
+      "tx": "0x97d9aa2bd687b18402caacd1b2617f01d311c3b7b6749a040814a8cfc796be67"
+    }
+  ]
+}

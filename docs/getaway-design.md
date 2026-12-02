@@ -1,16 +1,21 @@
 # Getaway: production design
 
-**Status:** proposed, 2026-12-01. Nothing in this document is built.
-- The production contract is built only after the browser pair tests pass.
-- Its rules are in [getaway-spec.md](getaway-spec.md). That document is normative; this one explains it.
-
-What exists today:
-- **The browser prototype at `/getaway`.** It carries the route in the link's `#fragment`, which anyone holding the link can decode. That link format is retired by this design: production pages refuse it.
-- **The `GetawaySpike` experiment.** It is on Sepolia at `0x92e6…2620` and is evidence only.
-  - It sealed a route and checked that it was legal under encryption.
-  - It answered 22 live turns, all of them correct (live chase 1, then two latency-probe chases).
-  - It opened the route at the end, and the replay matched.
-  - See [`getaway-spike-sepolia-2026-12-01.json`](results/getaway-spike-sepolia-2026-12-01.json) and [`getaway-latency-sepolia-2026-12-01.json`](results/getaway-latency-sepolia-2026-12-01.json).
+**Status:** built, deployed and played live, 2026-12-02. Proposed on 2026-12-01; the sections below are the design as built, with measurements where they replaced projections.
+- **Rules:** [getaway-spec.md](getaway-spec.md), version 1. That document is normative; this one explains it.
+- **Contract:** [`GetawayArena`](../contracts/evm/contracts/GetawayArena.sol) on Sepolia at [`0xd443F20568719b44D112621E8c2144fAa51d828C`](https://sepolia.etherscan.io/address/0xd443F20568719b44D112621E8c2144fAa51d828C) (block 12254945). 25 mock tests in [`test/GetawayArena.ts`](../contracts/evm/test/GetawayArena.ts).
+- **Live evidence** ([`getaway-sepolia-2026-12-02.json`](results/getaway-sepolia-2026-12-02.json), from [`getaway-sepolia.ts`](../contracts/evm/scripts/getaway-sepolia.ts)):
+  - 3 chases, ending caught, escaped and given up. All 18 clues matched the spec, and every record opened and was audited consistent onchain;
+  - 25 attacks sent as real transactions and 6 decryption requests that the ACL forbids. None got through;
+  - the spec's mod-64 reading confirmed on Sepolia: the worked example sealed with 100 for E5 decrypted as legal.
+- **Seal gas and the route** ([`getaway-seal-gas-sepolia-2026-12-02.json`](results/getaway-seal-gas-sepolia-2026-12-02.json)): the same routes sealed repeatedly, under fresh seats and fresh encryptions. See [side channels](#verification-plan).
+- **In the app:** `/getaway` plans, seals and shares; `/getaway/<chaseId>` is the friend's hunt, the sender's watch view, a spectator view and the reveal. Each ending was played in the browser, including by a second device and a spectator.
+- **Gate change.** The plan gated the contract on browser pair tests (G1). On 2026-12-02 the owner chose to build it straight away and be its first tester; pair tests with other players follow on the live build.
+- **Retired:** the browser prototype, which carried the route in the link's `#fragment`. Its links now open the Getaway home and are never decoded.
+- **The `GetawaySpike` experiment** stays on Sepolia at `0x92e6…2620` as evidence only:
+  - it sealed a route and checked that it was legal under encryption;
+  - it answered 22 live turns, all of them correct (live chase 1, then two latency-probe chases);
+  - it opened the route at the end, and the replay matched;
+  - see [`getaway-spike-sepolia-2026-12-01.json`](results/getaway-spike-sepolia-2026-12-01.json) and [`getaway-latency-sepolia-2026-12-01.json`](results/getaway-latency-sepolia-2026-12-01.json).
 
 Solo Hunt's contracts, records and evidence are not touched. Getaway gets its own contract.
 
@@ -67,10 +72,11 @@ Timings below are either measured on Sepolia (cited) or **projected**, which mea
    - The seat key was generated with the plan.
    - The seal transaction is signed and broadcast.
    - The link appears as soon as the transaction is broadcast. The chase ID depends only on the sender and the seat, so it is known before the transaction is mined.
-   - Projected: about 1 s, if encryption finished while the sender was reviewing the plan.
+   - Measured in the browser: 1 s when encryption had finished while the sender reviewed the plan; 4 s on a first seal, which includes topping up the guest pass.
 3. **Can close the app.** If they stay, the page shows:
    - "Sealed": the transaction was mined, measured at 12.7 s;
    - "Checked: your route follows the rules": the `legal` bit was decrypted, measured at 11.2 s after mining.
+   - In the browser, both were done 24 s after the link appeared.
    - None of this needs the sender.
 
 **The hunter:**
@@ -78,13 +84,14 @@ Timings below are either measured on Sepolia (cited) or **projected**, which mea
    - starts Zama's SDK: about 20 s on a first visit, mostly downloading keys;
    - asks the gas drip to fund the guest key;
    - asks for the `legal` bit's public decryption.
-2. **Starts** once all three are done. Turn 1 claims the seat and carries the proof that the route is legal.
-3. **Plays turns.** Measured median: 12.2 s per turn, across 16 live turns.
-   - That is broadcast 0.7 s + waiting for the next block 4.9 s + receipt 1.8 s + clue 3.6 s.
-   - 2 of the 16 turns missed a block and took 21–22 s.
+2. **Starts** once all three are done: 35 s after opening the link on a first visit, 9 s on a later one (measured in the browser). Turn 1 claims the seat and carries the proof that the route is legal.
+3. **Plays turns.** Measured on `GetawayArena`: median 13.2 s per turn across 18 scripted turns (7.4–23.4 s), of which 7.7 s lands the move and 5.5 s reads the clue. In the browser: median 13 s across 13 turns (8–34 s).
+   - The spike's breakdown: broadcast 0.7 s + waiting for the next block 4.9 s + receipt 1.8 s + clue 3.6 s.
+   - A turn that misses a block takes about 10 s longer.
 4. **The end:**
    - **On turn 8** the record opens in the same transaction, so the reveal starts straight after the last clue. This saves one transaction compared with the spike.
-   - **A capture before turn 8:** the hunter's page calls `finish` with the public hit proof. The spike measured 7.9 s, then 13.1 s for the reveal.
+   - **A capture before turn 8:** the hunter's page calls `finish` with the public hit proof.
+   - Measured in the browser, from the last tap to the replayed reveal: 34 s after a catch, 35 s after turn 8, 20 s after giving up.
 5. **The reveal** animates the sealed route against the hunter's path. Anyone can submit `audit` to put the KMS-verified record onchain, with an onchain replay.
 
 **Afterwards, the sender** opens their link or the app and sees the result. During the chase they can watch the hunter's public moves over their own plan, from the plan their browser kept.
@@ -132,9 +139,9 @@ The sender sees the link at broadcast, before anything is confirmed. The friend 
 
 The page only explains these states; the contract enforces every one of them.
 
-The one thing sharing early can cost: the seal transaction fails or is dropped after the link has gone out. Two mitigations:
-- The sender's page rebroadcasts it with a higher fee. The ID does not depend on the transaction, so the link stays valid.
-- The hunter's page says plainly that it is still waiting.
+The one thing sharing early can cost: the seal transaction fails or is dropped after the link has gone out. As built:
+- The sender's page waits on the same transaction and offers "Check again"; the link stays valid because the ID does not depend on the transaction. Rebroadcasting with a higher fee is not built: the guest's fees are already set at three times the base fee.
+- The hunter's page says plainly that it is still waiting, and after 10 minutes that the route was never sealed.
 
 ## Timeouts and abandonment
 
@@ -238,12 +245,30 @@ Nothing ships into the app until all of these pass. Where each case is checked:
   - nobody may publicly decrypt it;
   - each clue is readable by the hunter alone.
 - **Self-test:** it forges one signed value at a time.
-  - With no draws, every forged value that affected play must be caught.
-  - The only forgeries replay cannot catch are route cells after a capture that still keep the route legal, and the test reports them as such.
+  - Every forged legality bit, clue and hit must be caught, as must a route word naming two cells and a truncated record.
+  - A route cell replaced by another single cell is caught only if some clue, hit or the legality bit depended on it. The rest explain the whole record equally well, so only the KMS signature the audit checked vouches for them. The test counts them separately.
+
+**Results, 2026-12-02:**
+
+| Area | Result |
+|---|---|
+| Mock rows | 25 tests in [`test/GetawayArena.ts`](../contracts/evm/test/GetawayArena.ts), all passing on 2026-12-02 (with Solo Hunt's 22) |
+| FHE budget | The seal, the heaviest transaction, uses at most 5.64M HCU (28.2% of Sepolia's 20M per-transaction limit) and a depth of 671k (13.4% of 5M). A scan uses 0.65M (3.2%). Measured on the mock by the same tests |
+| Live attacks | [25 attacks](results/getaway-sepolia-2026-12-02.json) sent as real transactions, all reverted. A tampered audit was refused by the KMS check itself, before any audit of that chase existed |
+| Unauthorized decryption | 6 requests to Zama's relayer, all refused: the sender, the hunter and the public reading a live route; a stranger and the sender reading the hunter's clue; the public reading a closed chase's route |
+| Clue correctness | 18 live turns across a catch, an escape and a give-up, all matching the spec; 3 records audited consistent onchain |
+| Wrapped values | 100 sealed for E5 decrypted as legal, on the mock and on Sepolia |
+| Side channels, seal | [24 live seals](results/getaway-seal-gas-sepolia-2026-12-02.json) of 3 routes, under fresh seats and fresh encryptions: 5,009,686 or 5,009,682 execution gas. Every route shows both values, and so do seals of the *same* ciphertexts under different seats. The 4-gas wobble therefore comes from public context, not the route |
+| Side channels, turns | The same first move against two different routes: 1,585,812 gas both times. On the mock, identical gas and HCU across hidden positions |
+| Gas headroom | A scan on turn 8, which also opens the record, used 3,454,581 gas in a chase played in the app: 1.3% under the 3.5M limit. The app and scripts now send turns with 4.0M |
+| Abandonment and expiry | On the mock with time travel. Live, set up on 2026-12-02 ([`getaway-timeouts.ts`](../contracts/evm/scripts/getaway-timeouts.ts), [results](results/getaway-timeouts-sepolia.json)): a chase whose hunter went quiet after turn 1, which anyone may end from 2026-12-03 06:52 UTC, and a chase nobody started, which anyone may close from 2026-12-09 06:53 UTC. Pending until then |
+| Privacy in the browser | Sealing a route made 67 requests; the only one carrying route data was the encrypted input to Zama's relayer, and the plaintext route appears in no request. Over two turns the hunter's page made 5 decryption requests, none for a route handle |
+| Examiner, every chase | [48 chases](results/examiner-getaway-2026-12-02.json) on 2026-12-02 (3 caught, 3 escaped, 4 given up, 37 closed, 1 active), 0 failed checks. The 7 audited records were replayed from their signed values |
+| Examiner self-test | 3 audited chases (caught, escaped, gave up): every forged legality bit, clue and hit caught (63 of 63); 1,483 of 1,512 single-cell route forgeries caught, the rest equally consistent with every clue; two-cell words and truncated records caught |
 
 ## Making the waits part of the chase
 
-**The sender's wait** drops from about 34 s (encrypt + seal + legality, measured) to about 1 s (projected) with:
+**The sender's wait** drops from about 34 s (encrypt + seal + legality, measured on the spike) to 1 s (measured in the browser) with:
 - encryption while they review the plan;
 - the link shown at broadcast;
 - the legality check moved to the hunter's side.
@@ -254,19 +279,21 @@ Confidentiality is unchanged by all three.
 - **While the transaction lands,** "they're on the move": the squares where the hider could be spread out one street, as the rules say they may. This is the hunter's own deduction, and needs no secret.
 - **When the clue arrives,** it narrows them again.
 
+As built, the possible squares pulse while the move lands and narrow when the clue arrives, and the wait says what is happening ("Your move lands on Ethereum", "Listening for your clue"). Spreading them one street during the wait is not built yet.
+
 ## Milestones
 
 | | Done when |
 |---|---|
-| G0 | This design and the spec are written *(done)* |
-| G1 | Browser pair tests pass with the prototype. The contract waits for this |
-| G2 | `GetawayArena` is built, with every mock row of the verification plan green, side-channel tests included |
-| G3 | Deployed on Sepolia; live chases played; the attack run has zero successes |
-| G4 | In the app: the chooser, the link, the readiness states, timeouts, the reveal. QA on phones |
-| G5 | The examiner and the documentation are done, and Getaway is in the README and the demo |
+| G0 | This design and the spec are written *(done 2026-12-01)* |
+| G1 | Browser pair tests pass with the prototype. *Replaced on 2026-12-02: the owner tests the live build first; pair tests follow on it* |
+| G2 | `GetawayArena` is built, with every mock row of the verification plan green, side-channel tests included *(done 2026-12-02)* |
+| G3 | Deployed on Sepolia; live chases played; the attack run has zero successes *(done 2026-12-02)* |
+| G4 | In the app: the chooser, the link, the readiness states, timeouts, the reveal. QA on phones *(built and played in phone-sized browsers 2026-12-02; real phones next)* |
+| G5 | The examiner and the documentation are done, and Getaway is in the README and the demo *(examiner, docs and README done 2026-12-02; the demo is next)* |
 
 ## Open questions
 
-- **Window lengths.** Are 7 days and 24 hours right for friends? Tune them after G1.
-- **Rematches.** A public `replyTo` field on the seal would let anyone show a head-to-head score ("Ada 2 – 1 you"). Decide after G1.
+- **Window lengths.** Are 7 days and 24 hours right for friends? Tune them after the pair tests. They are constants, so changing them means a new deployment.
+- **Rematches.** A public `replyTo` field on the seal would let anyone show a head-to-head score ("Ada 2 – 1 you"). Decide after the pair tests.
 - **Sealed reflex** (a pre-chosen bolt applied under FHE). Not included. It goes in only if a simulation shows it creates real decisions and the pair tests want more depth.

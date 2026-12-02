@@ -1,6 +1,6 @@
-# Getaway rules specification (draft 1)
+# Getaway rules specification (version 1)
 
-This document is normative for Getaway, the two-player mode. The production contract (`GetawayArena`) has not been built yet; it will be written to this document. The Getaway examiner will be written from this document alone and will share no code with the contract or with `packages/rules`. Where this document and an implementation disagree, the implementation is wrong.
+This document is normative for Getaway, the two-player mode. The production contract, [`GetawayArena`](../contracts/evm/contracts/GetawayArena.sol), was written to it and is deployed on Sepolia at [`0xd443F20568719b44D112621E8c2144fAa51d828C`](https://sepolia.etherscan.io/address/0xd443F20568719b44D112621E8c2144fAa51d828C). The Getaway examiner is written from this document alone and shares no code with the contract or with `packages/rules`. Where this document and an implementation disagree, the implementation is wrong.
 
 The design behind these rules, and why each one exists, is in [getaway-design.md](getaway-design.md). Solo Hunt's rules are in [spec.md](spec.md).
 
@@ -49,7 +49,7 @@ The two windows may be changed before deployment, and in no other way. The deplo
 
 - The hider submits 8 encrypted 8-bit values `v₀ … v₇`. Value `v` stands for cell `v mod 64`.
   - This follows from FHE shift semantics: the contract computes `1 << v` on a 64-bit value.
-  - The FHEVM mock reduces the shift amount modulo 64 (from its source code; not yet run as a test). Both the mock and Sepolia must confirm it before the contract is relied on (see the verification plan in [getaway-design.md](getaway-design.md#verification-plan)).
+  - Confirmed on both: the mock test "a value of 64 or more stands for its cell mod 64", and on Sepolia the worked example below sealed with 100 for E5 and was decrypted as legal ([results](results/getaway-sepolia-2026-12-02.json)).
 - The route is `r₀ … r₇` with `rₖ = vₖ mod 64`. It is **legal** if and only if:
   1. `r₀` is in `hideouts`, and
   2. for each `k` from 1 to 7: `rₖ = rₖ₋₁`, or `rₖ` is a neighbour of `rₖ₋₁` and is in `walk`.
@@ -76,7 +76,7 @@ The two windows may be changed before deployment, and in no other way. The deplo
 The signature names the caller, so it cannot be reused by another address.
 
 **A turn** `k` (1 to 8), called with a destination `d`, an action `a` and a decryption proof:
-1. **Status:** Sealed if `k = 1`, Active otherwise.
+1. **Status:** Sealed if `k = 1`. Otherwise Active, with fewer than 8 turns played.
 2. **In time:**
    - `k = 1`: `block.timestamp < sealedAt + JOIN_WINDOW`;
    - otherwise: `block.timestamp < lastTurnAt + TURN_WINDOW`.
@@ -112,6 +112,26 @@ The status must be Active. The record opens, unless the 8th turn already opened 
 
 The status becomes Closed. **Nothing is opened:** no clue was ever given, so there is nothing to check.
 
+**Refusals.** Every rule above that fails reverts the call with a named error:
+
+| Error | The rule it enforces |
+|---|---|
+| `ZeroSeat()` | Seal, rule 1 |
+| `ChaseExists(chaseId)` | Seal, rule 2 |
+| `WrongStatus(status)` | Turn rule 1; finish and close need Active and Sealed |
+| `NoTurnsLeft()` | Turn rule 1: 8 turns already played |
+| `TooLate()` | Turn rule 2 |
+| `SelfChase()` | Turn rule 3: the hider takes their own seat |
+| `BadSeatSignature()` | Turn rule 3: `seatSig` is missing, malformed, high-`s`, or not by the seat for this caller and chase |
+| `NotHunter()` | Turn rule 3, after turn 1 |
+| `OutOfReach(from, dest)` | Turn rule 5 |
+| `UnknownAction(action)` | Turn rule 6 |
+| `NoNetsLeft()` | Turn rule 6 |
+| `TooEarly()` | Finish, when no outcome applies; close by anyone but the hider before `JOIN_WINDOW` |
+| `NotOpen()`, `AlreadyAudited()` | Audit: the record is not open yet, or was already audited |
+
+A proof that fails turn rule 4, `finish` or `audit` is refused inside Zama's KMS verifier, so it reverts without one of these names.
+
 **What is public, and when.**
 - **At the seal:** the hider, the seat, the chase ID, `sealedAt` and the `legal` bit.
 - **Each turn, at once:** the hunter, `d`, `a` and the hit bit.
@@ -134,7 +154,7 @@ The record opens either in the 8th turn or in `finish`. The contract then emits 
 
 The record has `9 + 2 × turns` words.
 
-## 6. Onchain evidence (proposed names)
+## 6. Onchain evidence
 
 | Function | Who |
 |---|---|
@@ -143,6 +163,17 @@ The record has `9 + 2 × turns` words.
 | `finish(uint64 chaseId, bool hit, bytes proof)` | Anyone |
 | `close(uint64 chaseId)` | The hider, or anyone after `JOIN_WINDOW` |
 | `audit(uint64 chaseId, bytes cleartexts, bytes proof)` | Anyone, once the record is open; once per chase |
+
+| View | Returns |
+|---|---|
+| `walk()`, `hunterStart()`, `hideouts()` | The district (section 1) |
+| `JOIN_WINDOW()`, `TURN_WINDOW()` | The windows (section 2) |
+| `chaseIdOf(address hider, address seat)` | The chase ID (section 4, seal rule 2) |
+| `seatDigest(uint64 chaseId, address hunter)` | The EIP-191 hash the seat key signs for `hunter` |
+| `chaseOf(uint64 chaseId)` | `(hider, seat, hunter, sealedAt, lastTurnAt, hunterAt, turn, netsUsed, status, verdict, opened, legal)`. `verdict`: 0 not audited, 1 consistent, 2 inconsistent. `legal` is a handle |
+| `turnOf(uint64 chaseId, uint256 index)` | Turn `index + 1`: `(destination, action, result handle, hit handle)` |
+| `routeHandles(uint64 chaseId)` | The 8 route handles, `r₀` first |
+| `recordHandles(uint64 chaseId)` | The handles of section 5, in its order, for the turns played so far |
 
 | Event | When |
 |---|---|
@@ -160,7 +191,11 @@ The record has `9 + 2 × turns` words.
 - A successful `audit` proves that its cleartexts are what the record's handles hold.
 
 **What only replay establishes:** that those values obey sections 3 and 4.
-- `audit` replays them onchain.
+- `audit` replays them onchain and records a verdict instead of reverting, so an inconsistent record is itself public evidence. `firstMismatch` is the first word that fails, checked in this order:
+  - a route word that is not a single bit of the 64-bit board: `1 + k`;
+  - `legal` disagreeing with the route: `0`;
+  - turn `k`'s result, then its hit: `9 + 2(k−1)`, then `10 + 2(k−1)`;
+  - `2²⁵⁶ − 1` when every word is consistent.
 - The examiner replays them again, offchain, from this document.
 
 **Who may decrypt, during a chase** (Zama's ACL):

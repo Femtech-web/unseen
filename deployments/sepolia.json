@@ -17,6 +17,12 @@
       "address": "0x7b291a44B4E803DF01a3F0dC7E65e17ad61Ec4bf",
       "tx": "0x9c78f89781c10828e5f20921292fbd7dff9ca3a50f19b4c807aa3540396fed4e",
       "block": 12238185
+    },
+    "GetawayArena": {
+      "address": "0xd443F20568719b44D112621E8c2144fAa51d828C",
+      "tx": "0xd12b6dc838d066696b7ed808b8b7413addbdec4c1fe09bd43d214930244e0f0d",
+      "block": 12254945,
+      "deployedAt": "2026-12-02T05:49:39.618Z"
     }
   }
 }

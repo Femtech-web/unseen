@@ -42,6 +42,7 @@ bench-sepolia: build
 
 examine:
 	node examiner/examine.mjs --all --json docs/results/examiner-$$(date +%F).json
+	node examiner/getaway.mjs --all --json docs/results/examiner-getaway-$$(date +%F).json
 
 attack-sepolia: build
 	cd contracts/evm && npx hardhat run scripts/attack-sepolia.ts --network sepolia
