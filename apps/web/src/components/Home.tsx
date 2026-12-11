@@ -5,7 +5,7 @@ import type { TurnOutcome } from '../engine/types';
 import { rich, t, useLocale, type MessageKey } from '../i18n';
 import { DEMO_STEPS, TUTORIAL_LEVEL, TUTORIAL_SCRIPT } from '../tutorial/script';
 import { cn } from '../ui/cn';
-import { button, fine, lede, link, notice, row, stack, title } from '../ui/styles';
+import { button, fine, lede, link, notice, row, split, splitBoard, splitRest, splitTop, title } from '../ui/styles';
 import { Board } from './Board';
 
 interface Frame {
@@ -102,99 +102,105 @@ interface Props {
 export function Home(p: Props) {
   useLocale();
   return (
-    <main className={stack}>
-      <h1 className={title}>{t('home.title')}</h1>
-      <p className={lede}>{t('home.lede')}</p>
-      {!p.guided && <Demo />}
-
-      {p.unfinished && (
-        <div className={notice}>
-          <b>{t('home.unfinished.title')}</b>
-          <span>{t('home.unfinished.line', { level: t(`level.${p.unfinished.level}.name`), turn: p.unfinished.turn })}</span>
-          <button type="button" className={button()} onClick={p.onResume}>
-            {t('home.unfinished.resume')}
-          </button>
-        </div>
-      )}
-
-      <Mode name={t('home.solo.name')} line={t('home.solo.line')}>
-        {!p.guided ? (
-          <>
-            <button type="button" className={button('yellow')} onClick={p.onGuide}>
-              {t('home.solo.learn')}
+    <main className={cn(split, 'pt-2')}>
+      <div className={splitTop}>
+        <h1 className={title}>{t('home.title')}</h1>
+        <p className={lede}>{t('home.lede')}</p>
+      </div>
+      {/* Returning players go straight to the levels on a phone; a wide display has room for the demo beside them. */}
+      <div className={cn(splitBoard, p.guided && 'hidden lg:block')}>
+        <Demo />
+      </div>
+      <div className={cn(splitRest, 'gap-4.5')}>
+        {p.unfinished && (
+          <div className={notice}>
+            <b>{t('home.unfinished.title')}</b>
+            <span>{t('home.unfinished.line', { level: t(`level.${p.unfinished.level}.name`), turn: p.unfinished.turn })}</span>
+            <button type="button" className={button()} onClick={p.onResume}>
+              {t('home.unfinished.resume')}
             </button>
-            <button type="button" className={cn(link(), 'self-center')} onClick={p.onSkipGuide}>
-              {t('home.solo.skip')}
-            </button>
-          </>
-        ) : (
-          <>
-            <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('home.solo.levels')}>
-              {LEVEL_ORDER.map((level, i) => {
-                const done = p.beaten.includes(level.id);
-                const on = p.level.id === level.id;
-                return (
-                  <button
-                    key={level.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    className={cn(
-                      'flex w-full items-start gap-3 rounded-[14px] border bg-bg p-3.5 text-left',
-                      on ? 'border-ink shadow-[0_0_0_1px_var(--color-ink)]' : 'border-line'
-                    )}
-                    onClick={() => p.onLevel(level)}
-                  >
-                    <span className={cn('grid size-7.5 flex-none place-items-center rounded-full text-[14px] font-bold', done ? 'bg-yellow' : 'bg-paper')}>
-                      {done ? '✓' : i + 1}
-                    </span>
-                    <span className="flex flex-col gap-0.5">
-                      <b className="text-[15px]">{t(`level.${level.id}.name`)}</b>
-                      <span className="text-[13px] text-ink-2">{t(`level.${level.id}.short`)}</span>
-                      {on && <span className="pt-1 text-[13px] leading-[1.45] text-ink">{t(`level.${level.id}.tip`)}</span>}
-                      {p.best[level.id] !== undefined && (
-                        <span className="text-[12px] font-semibold text-yellow-ink">{t('home.solo.best', { count: p.best[level.id]! })}</span>
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <button type="button" className={button()} onClick={() => p.onPlay(false)}>
-              {t('home.solo.hunt')}
-            </button>
-            <div className={row}>
-              <button type="button" className={button('quiet')} onClick={() => p.onPlay(true)}>
-                {t('home.solo.practice')}
-              </button>
-              <button type="button" className={button('quiet')} onClick={p.onGuide}>
-                {t('home.solo.howTo')}
-              </button>
-            </div>
-          </>
+          </div>
         )}
-      </Mode>
 
-      <Mode name={t('home.getaway.name')} line={t('home.getaway.line')}>
-        <a href="/getaway" className={cn(button(p.guided ? 'yellow' : 'quiet'), 'text-center no-underline')}>
-          {t('home.getaway.plan')}
-        </a>
-      </Mode>
+        <Mode name={t('home.solo.name')} line={t('home.solo.line')}>
+          {!p.guided ? (
+            <>
+              <button type="button" className={button('yellow')} onClick={p.onGuide}>
+                {t('home.solo.learn')}
+              </button>
+              <button type="button" className={cn(link(), 'self-center')} onClick={p.onSkipGuide}>
+                {t('home.solo.skip')}
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('home.solo.levels')}>
+                {LEVEL_ORDER.map((level, i) => {
+                  const done = p.beaten.includes(level.id);
+                  const on = p.level.id === level.id;
+                  return (
+                    <button
+                      key={level.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      className={cn(
+                        'flex w-full items-start gap-3 rounded-[14px] border bg-bg p-3.5 text-left',
+                        on ? 'border-ink shadow-[0_0_0_1px_var(--color-ink)]' : 'border-line'
+                      )}
+                      onClick={() => p.onLevel(level)}
+                    >
+                      <span className={cn('grid size-7.5 flex-none place-items-center rounded-full text-[14px] font-bold', done ? 'bg-yellow text-on-yellow' : 'bg-paper')}>
+                        {done ? '✓' : i + 1}
+                      </span>
+                      <span className="flex flex-col gap-0.5">
+                        <b className="text-[15px]">{t(`level.${level.id}.name`)}</b>
+                        <span className="text-[13px] text-ink-2">{t(`level.${level.id}.short`)}</span>
+                        {on && <span className="pt-1 text-[13px] leading-[1.45] text-ink">{t(`level.${level.id}.tip`)}</span>}
+                        {p.best[level.id] !== undefined && (
+                          <span className="text-[12px] font-semibold text-yellow-ink">{t('home.solo.best', { count: p.best[level.id]! })}</span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <button type="button" className={button()} onClick={() => p.onPlay(false)}>
+                {t('home.solo.hunt')}
+              </button>
+              <div className={row}>
+                <button type="button" className={button('quiet')} onClick={() => p.onPlay(true)}>
+                  {t('home.solo.practice')}
+                </button>
+                <button type="button" className={button('quiet')} onClick={p.onGuide}>
+                  {t('home.solo.howTo')}
+                </button>
+              </div>
+            </>
+          )}
+        </Mode>
 
-      <p className={fine}>
-        {t('home.fine.pass')}
-        <br />
-        {GAME.name} ·{' '}
-        <a href={addressUrl(SEPOLIA.arena)} target="_blank" rel="noreferrer">
-          {t('home.fine.contract')}
-        </a>
-        {' · '}
-        <a href={REPO_URL} target="_blank" rel="noreferrer">
-          {t('home.fine.fair')}
-        </a>
-        <br />
-        {t('home.fine.zama')}
-      </p>
+        <Mode name={t('home.getaway.name')} line={t('home.getaway.line')}>
+          <a href="/getaway" className={cn(button(p.guided ? 'yellow' : 'quiet'), 'text-center no-underline')}>
+            {t('home.getaway.plan')}
+          </a>
+        </Mode>
+
+        <p className={fine}>
+          {t('home.fine.pass')}
+          <br />
+          {GAME.name} ·{' '}
+          <a href={addressUrl(SEPOLIA.arena)} target="_blank" rel="noreferrer">
+            {t('home.fine.contract')}
+          </a>
+          {' · '}
+          <a href={REPO_URL} target="_blank" rel="noreferrer">
+            {t('home.fine.fair')}
+          </a>
+          <br />
+          {t('home.fine.zama')}
+        </p>
+      </div>
     </main>
   );
 }

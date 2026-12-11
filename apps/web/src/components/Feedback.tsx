@@ -17,7 +17,7 @@ const LEGEND = 'mb-1.5 w-full text-[14px] font-semibold';
 /** The radio stays in the page for keyboards and screen readers; the pill beside it is what you see. */
 const RADIO = 'peer absolute opacity-0';
 const PILL =
-  'grid h-9.5 min-w-9.5 place-items-center rounded-control bg-paper px-2.5 text-[14px] font-semibold peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink';
+  'grid h-9.5 min-w-9.5 place-items-center rounded-control bg-paper px-2.5 text-[14px] font-semibold peer-checked:bg-ink peer-checked:text-bg peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink';
 
 function Scale(p: { label: string; value: number; set: (n: number) => void; low: string; high: string }) {
   return (

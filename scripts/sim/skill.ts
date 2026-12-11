@@ -76,16 +76,27 @@ interface SoloRun {
   turns: number;
   spawn: number;
   nets: number;
+  netHits: number;
 }
 
-function soloHunt(level: Level, policy: HunterPolicy, rng: Rng, spawn: number, opening?: Cell): SoloRun {
+/**
+ * Paired runs: hunt `i` gets the same hideout and the same target draws whichever policy plays it, from a stream of its
+ * own; a policy's own randomness comes from a second stream. So two policies differ only by how they play.
+ */
+const streams = (i: number) => ({ draws: seededRng(SEED * 1_000_003 + i), choices: seededRng((SEED * 1_000_003 + i) ^ 0x9e3779b9) });
+
+function soloHunt(level: Level, policy: HunterPolicy, i: number, opening?: Cell): SoloRun {
+  const { draws, choices } = streams(i);
+  const spawn = i % map.spawns.length;
   let state = startHunt(map, spawn, level);
   const belief = Belief.initial(map);
   let nets = 0;
+  let netHits = 0;
   while (state.status === 'active') {
-    const decision = opening !== undefined && state.turn === 0 ? { dest: opening, action: 'scan' as const } : policy.decide(state, belief, rng);
-    const next = playTurn(state, decision.dest, decision.action, Math.floor(rng() * RULES.drawBound));
+    const decision = opening !== undefined && state.turn === 0 ? { dest: opening, action: 'scan' as const } : policy.decide(state, belief, choices);
+    const next = playTurn(state, decision.dest, decision.action, Math.floor(draws() * RULES.drawBound));
     if (decision.action === 'catch') nets++;
+    if (decision.action === 'catch' && next.record.hit) netHits++;
     if (decision.action === 'scan') {
       if (policy.listens) belief.observeScan(decision.dest, next.record.result as Band);
       if (next.state.status !== 'captured') belief.observeStepMiss(decision.dest);
@@ -93,7 +104,7 @@ function soloHunt(level: Level, policy: HunterPolicy, rng: Rng, spawn: number, o
     if (next.state.status === 'active') belief.advance(map, decision.dest, level);
     state = next.state;
   }
-  return { captured: state.status === 'captured', turns: state.turn, spawn, nets };
+  return { captured: state.status === 'captured', turns: state.turn, spawn, nets, netHits };
 }
 
 function summarize(runs: SoloRun[] | GetawayRun[]) {
@@ -110,21 +121,29 @@ function summarize(runs: SoloRun[] | GetawayRun[]) {
 }
 
 const solo = LEVEL_ORDER.map((level) => {
-  const policies = [randomHunter, followerHunter, deductionHunter(0.5, false), deductionHunter(0.5)];
-  const reports = policies.map((policy) => {
-    const rng = seededRng(SEED);
-    const runs = Array.from({ length: HUNTS }, (_, i) => soloHunt(level, policy, rng, i % map.spawns.length));
+  const policies = [randomHunter, followerHunter, deductionHunter(0.5, false), deductionHunter(0.5), deductionHunter(0.8)];
+  const all = policies.map((policy) => Array.from({ length: HUNTS }, (_, i) => soloHunt(level, policy, i)));
+  const reports = policies.map((policy, k) => {
+    const runs = all[k]!;
     const bySpawn = map.spawns.map((_, s) => summarize(runs.filter((r) => r.spawn === s)).captureRate);
-    return { policy: policy.name, ...summarize(runs), bySpawn };
+    const nets = runs.reduce((n, r) => n + r.nets, 0);
+    const netAccuracy = nets ? runs.reduce((n, r) => n + r.netHits, 0) / nets : null;
+    return { policy: policy.name, ...summarize(runs), netAccuracy, bySpawn };
+  });
+  // The same hunts, played by the yellow-follower and the deduction bot: who catches what the other misses?
+  const [follower, deduction] = [all[1]!, all[3]!];
+  const paired = { both: 0, onlyFollower: 0, onlyDeduction: 0, neither: 0 };
+  follower.forEach((f, i) => {
+    const d = deduction[i]!;
+    paired[f.captured && d.captured ? 'both' : f.captured ? 'onlyFollower' : d.captured ? 'onlyDeduction' : 'neither']++;
   });
   // Every first step a player can take, followed by strong play: does one opening dominate?
   const strong = deductionHunter(0.5);
   const openings = cells(legalDestinations(map, map.hunterStart)).map((cell) => {
-    const rng = seededRng(SEED);
-    const runs = Array.from({ length: Math.max(400, HUNTS / 4) }, (_, i) => soloHunt(level, strong, rng, i % map.spawns.length, cell));
+    const runs = Array.from({ length: Math.max(400, HUNTS / 4) }, (_, i) => soloHunt(level, strong, i, cell));
     return { cell, captureRate: summarize(runs).captureRate };
   });
-  return { level: level.id, reports, openings };
+  return { level: level.id, reports, paired, openings };
 });
 
 // ─────────────────────────────── Getaway ───────────────────────────────
@@ -271,8 +290,7 @@ function chase(route: readonly Cell[], hunter: GetawayHunter, rng: Rng): Getaway
 const getaway = hiders.map((hider) => ({
   hider: hider.name,
   vs: hunters.map((hunter) => {
-    const rng = seededRng(SEED);
-    const runs = Array.from({ length: HUNTS }, () => chase(hider.route(rng), hunter, rng));
+    const runs = Array.from({ length: HUNTS }, (_, i) => chase(hider.route(streams(i).draws), hunter, streams(i).choices));
     return { hunter: hunter.name, ...summarize(runs) };
   }),
 }));
@@ -318,11 +336,12 @@ const allLegal = {
 console.log(`Solo Hunt, ${HUNTS} hunts per policy, seed ${SEED}`);
 for (const l of solo) {
   console.log(`\n${l.level}`);
-  console.log('  policy            capture  mean turns  last 3 turns  nets/hunt  by hideout');
+  console.log('  policy            capture  mean turns  last 3 turns  nets/hunt  net hits  by hideout');
   for (const r of l.reports)
     console.log(
-      `  ${r.policy.padEnd(16)} ${pct(r.captureRate).padStart(7)}  ${(r.meanTurns?.toFixed(2) ?? '-').padStart(10)}  ${(r.lastThreeTurnsShare === null ? '-' : pct(r.lastThreeTurnsShare)).padStart(12)}  ${r.netsPerHunt.toFixed(2).padStart(9)}  ${r.bySpawn.map((x) => pct(x)).join(' ')}`
+      `  ${r.policy.padEnd(16)} ${pct(r.captureRate).padStart(7)}  ${(r.meanTurns?.toFixed(2) ?? '-').padStart(10)}  ${(r.lastThreeTurnsShare === null ? '-' : pct(r.lastThreeTurnsShare)).padStart(12)}  ${r.netsPerHunt.toFixed(2).padStart(9)}  ${(r.netAccuracy === null ? '-' : pct(r.netAccuracy)).padStart(8)}  ${r.bySpawn.map((x) => pct(x)).join(' ')}`
     );
+  console.log(`  same hunts, follower vs deduction@0.5: both ${l.paired.both}, only follower ${l.paired.onlyFollower}, only deduction ${l.paired.onlyDeduction}, neither ${l.paired.neither}`);
   const rates = l.openings.map((o) => o.captureRate);
   console.log(`  openings (strong play after): ${l.openings.length} first steps, ${pct(Math.min(...rates))} to ${pct(Math.max(...rates))}`);
 }

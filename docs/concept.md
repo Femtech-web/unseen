@@ -65,6 +65,38 @@ The rules v2 change (four bands, 8 turns, 2026-11-22) followed the first AI play
 
 Private information more than doubles the capture rate. Luck alone almost never wins.
 
+### Rules v3, all three levels, paired runs (2026-12-11)
+
+[`scripts/sim/skill.ts`](../scripts/sim/skill.ts) (`make skill`, [results](results/skill-2026-12-11.json)) plays 2,000
+hunts per policy per level with the real rules package. The runs are paired: hunt `i` gets the same hideout (`i` mod 8)
+and the same stream of target draws whichever policy plays it, and a policy's own randomness comes from a separate
+stream. Two policies therefore differ only in how they play.
+
+| Policy | Package | Lookout | Courier | Net hits |
+|---|---|---|---|---|
+| Random | 1.3% | 1.2% | 1.8% | under 1% |
+| Clues ignored ("deaf", deduction's moves) | 37.5% | 36.1% | 35.4% | 11% |
+| Follows the yellow squares and the in-game hints | 87.5% | 84.6% | 86.2% | 85–100% |
+| Deduction (expected information, nets at 50% odds) | 100% | 89.6% | 75.8% | 36–73% |
+| Deduction, nets at 80% odds | 87.5% | 86.7% | 76.1% | 35–64% |
+
+- **No bot is optimal.** On the Courier the simple yellow-follower beats deduction: over the same 2,000 hunts it
+  catches 428 that deduction misses, and misses 219 that deduction catches. Deduction throws its remaining nets
+  whenever it runs out of turns to spend them, and those nets land 35% of the time; the follower nets only when one
+  net covers every yellow square (85%) and otherwise steps onto the likeliest yellow square, which can find it. The best
+  of the bots is a lower bound on careful play, not a ceiling.
+- **G4 is the hard hideout.** It sits behind buildings and is reached only through G5 or H4. The follower never
+  catches the Package there (deduction always does: it is solvable, but walking straight at the yellow strands you on
+  the wrong side). The Lookout at G4 is caught 12–24% of the time against about 90% elsewhere, because every way in
+  passes within its hearing. Every hunt draws the hideout uniformly from encrypted randomness, so every player faces the
+  same 1-in-8 chance of it; it is harsh, not unfair. Changing it means changing the map in HuntArena, which would
+  invalidate the Sepolia evidence, so it stays as it is for Season 5.
+- **The first step matters.** With strong play afterwards, the six possible first steps catch the Package 50–100% of
+  the time, the Lookout 45–90%, the Courier 55–85%.
+- **Getaway.** A random hunter catches 0–6% of routes; careful hunters 40–78%, depending on how the route was planned.
+  No hiding style wins against both careful hunters: the best, a route that keeps moving, is still caught 40–60% of the
+  time. Over all 35,423 legal routes the deduction hunter catches 56%.
+
 ## Why it needs FHE
 
 Who knows where the courier is?

@@ -26,7 +26,28 @@ import {
 import { NeedsGas, guestWallet } from '../engine/live/wallet';
 import { rich, t, useLocale, type MessageKey } from '../i18n';
 import { cn } from '../ui/cn';
-import { app, button, clue as clueClass, clueLine, clueWord, elapsed, field, fine, hint, input, lede, link as linkClass, panel, stack, title } from '../ui/styles';
+import {
+  app,
+  button,
+  clue as clueClass,
+  clueLine,
+  clueWord,
+  elapsed,
+  field,
+  fine,
+  hint,
+  input,
+  lede,
+  link as linkClass,
+  narrow,
+  panel,
+  split,
+  splitBoard,
+  splitRest,
+  splitTop,
+  stack,
+  title,
+} from '../ui/styles';
 import { dismissTip, tipSeen } from '../ui/tips';
 import { Check, Checks, Headline, LIST, RouteMarks, SMALL, STRIP, ShareLink, TOOL, TxLink, firstLine, friendName, loadName, named, saveName } from './parts';
 import { HIDEOUTS, STEPS, map, nextSquares } from './route';
@@ -95,7 +116,7 @@ function Home({ onPlan }: { onPlan: () => void }) {
   }, [sent]);
 
   return (
-    <section className={stack}>
+    <section className={cn(stack, narrow)}>
       <h1 className={title}>{t('getaway.home.title')}</h1>
       <p className={lede}>{t('getaway.home.lede')}</p>
       <ol className={cn(LIST, 'list-decimal')}>
@@ -154,8 +175,13 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
   const done = route.length === STEPS;
   const seconds = useSeconds(sealing.stage === 'encrypting' || sealing.stage === 'sending' ? sealing.since : null);
 
+  // The SDK and the guest's gas are fetched while the route is planned, so sealing never waits for them.
   useEffect(() => {
     void relayer().catch(() => undefined);
+    sender.current = senderReady();
+    sender.current.catch(() => {
+      sender.current = null;
+    });
   }, []);
   useEffect(() => {
     if (!done) return;
@@ -164,12 +190,6 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
       const encrypted = encryptRoute(route, guestWallet().address);
       encrypted.catch(() => undefined);
       prepared.current = { key, input: encrypted };
-    }
-    if (!sender.current) {
-      sender.current = senderReady();
-      sender.current.catch(() => {
-        sender.current = null;
-      });
     }
   }, [done, route]);
 
@@ -220,23 +240,25 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
   };
 
   return (
-    <section className={panel}>
-      <div className={clueClass}>
-        <div className={clueWord(undefined, SMALL)}>{forName ? t('getaway.plan.titleFor', { name: forName }) : t('getaway.plan.title')}</div>
-        <div className={clueLine} aria-live="polite">
-          {prompt}
+    <section className={split}>
+      <div className={splitTop}>
+        <div className={clueClass}>
+          <div className={clueWord(undefined, SMALL)}>{forName ? t('getaway.plan.titleFor', { name: forName }) : t('getaway.plan.title')}</div>
+          <div className={clueLine} aria-live="polite">
+            {prompt}
+          </div>
         </div>
+        {touring && !busy && (
+          <Coach
+            step={tourStep}
+            total={4}
+            text={t(`getaway.plan.tour${tourStep}` as MessageKey)}
+            onSkip={skipTour}
+            skipLabel={tourStep === 4 ? t('common.gotIt') : undefined}
+          />
+        )}
       </div>
-      {touring && !busy && (
-        <Coach
-          step={tourStep}
-          total={4}
-          text={t(`getaway.plan.tour${tourStep}` as MessageKey)}
-          onSkip={skipTour}
-          skipLabel={tourStep === 4 ? t('common.gotIt') : undefined}
-        />
-      )}
-      <div className="relative">
+      <div className={splitBoard}>
         <Board
           hunter={head ?? -1}
           legal={done ? 0n : legal}
@@ -256,48 +278,50 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
         />
         <RouteMarks route={route} />
       </div>
-      <div className={STRIP}>
-        <span className="[&_b]:text-ink [&_b]:tabular-nums">{rich('getaway.plan.count', { count: route.length, total: STEPS })}</span>
-        <span className="flex flex-none gap-3.5 whitespace-nowrap">
-          <button type="button" className={cn(linkClass(), TOOL)} disabled={!route.length || busy} onClick={() => setRoute(route.slice(0, -1))}>
-            {t('getaway.plan.undo')}
-          </button>
-          <button type="button" className={cn(linkClass(), TOOL)} disabled={!route.length || busy} onClick={() => setRoute([])}>
-            {t('getaway.plan.restart')}
-          </button>
-        </span>
+      <div className={splitRest}>
+        <div className={STRIP}>
+          <span className="[&_b]:text-ink [&_b]:tabular-nums">{rich('getaway.plan.count', { count: route.length, total: STEPS })}</span>
+          <span className="flex flex-none gap-3.5 whitespace-nowrap">
+            <button type="button" className={cn(linkClass(), TOOL)} disabled={!route.length || busy} onClick={() => setRoute(route.slice(0, -1))}>
+              {t('getaway.plan.undo')}
+            </button>
+            <button type="button" className={cn(linkClass(), TOOL)} disabled={!route.length || busy} onClick={() => setRoute([])}>
+              {t('getaway.plan.restart')}
+            </button>
+          </span>
+        </div>
+        {!done && !touring && <p className={hint(false)}>{t('getaway.plan.pace')}</p>}
+        {done && (
+          <>
+            <label className={field}>
+              <span>{t('getaway.plan.name')}</span>
+              <input
+                className={input}
+                value={name}
+                maxLength={24}
+                placeholder={t('getaway.plan.namePlaceholder')}
+                disabled={busy}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+            <button type="button" className={button('yellow')} disabled={busy} onClick={seal}>
+              {t(busy ? (sealing.stage === 'encrypting' ? 'getaway.plan.encrypting' : 'getaway.plan.sending') : 'getaway.plan.seal')}
+            </button>
+            {busy && (
+              <p className={hint(false)}>
+                {t(sealing.stage === 'encrypting' ? 'getaway.plan.encryptingNote' : 'getaway.plan.sendingNote')}{' '}
+                <span className={elapsed}>{t('common.seconds', { count: seconds })}</span>
+              </p>
+            )}
+            {sealing.stage === 'failed' && (
+              <p className={hint(true)}>
+                {sealing.error}
+                {sealing.address && <span className="block font-mono text-[12px] break-all">{sealing.address}</span>}
+              </p>
+            )}
+          </>
+        )}
       </div>
-      {!done && !touring && <p className={hint(false)}>{t('getaway.plan.pace')}</p>}
-      {done && (
-        <>
-          <label className={field}>
-            <span>{t('getaway.plan.name')}</span>
-            <input
-              className={input}
-              value={name}
-              maxLength={24}
-              placeholder={t('getaway.plan.namePlaceholder')}
-              disabled={busy}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </label>
-          <button type="button" className={button('yellow')} disabled={busy} onClick={seal}>
-            {t(busy ? (sealing.stage === 'encrypting' ? 'getaway.plan.encrypting' : 'getaway.plan.sending') : 'getaway.plan.seal')}
-          </button>
-          {busy && (
-            <p className={hint(false)}>
-              {t(sealing.stage === 'encrypting' ? 'getaway.plan.encryptingNote' : 'getaway.plan.sendingNote')}{' '}
-              <span className={elapsed}>{t('common.seconds', { count: seconds })}</span>
-            </p>
-          )}
-          {sealing.stage === 'failed' && (
-            <p className={hint(true)}>
-              {sealing.error}
-              {sealing.address && <span className="block font-mono text-[12px] break-all">{sealing.address}</span>}
-            </p>
-          )}
-        </>
-      )}
     </section>
   );
 }
@@ -335,7 +359,7 @@ function Share({ draft: initialDraft, onAnother }: { draft: Draft; onAnother: ()
   }, [draft]);
 
   return (
-    <section className={panel}>
+    <section className={cn(panel, narrow)}>
       <Headline
         word={draft.forName ? t('getaway.share.title', { name: draft.forName }) : t('getaway.share.titleFriend')}
         line={t('getaway.share.line')}

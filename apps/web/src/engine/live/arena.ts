@@ -15,7 +15,7 @@ import { SEPOLIA } from '../../config';
 import type { MessageKey } from '../../i18n';
 import type { HuntEngine, HuntSession, Reveal, RevealStage, TurnOutcome, TurnStage, Verdict } from '../types';
 import { Sender, race } from './chain';
-import { clearValue, openPublic, readClue, relayer, type Opened } from './fhe';
+import { afterCompute, clearValue, openPublic, readClue, relayer, type Opened } from './fhe';
 import { ensureGas, guestWallet } from './wallet';
 
 export const arena = new Interface([
@@ -77,11 +77,28 @@ function save(hunt: SavedHunt | null): void {
 /** HuntArena on Sepolia, played by this browser's guest key. */
 export class LiveEngine implements HuntEngine {
   readonly kind = 'live';
+  private gas: Promise<void> | null = null;
+
+  /** A first hunt's SDK and gas, fetched while the guided hunt teaches the rules, so the real one starts sooner. */
+  warmUp(): void {
+    void relayer().catch(() => undefined);
+    void this.funded().catch(() => undefined);
+  }
+
+  private funded(): Promise<void> {
+    this.gas ??= ensureGas(new Sender(guestWallet()), HUNT_GAS);
+    this.gas.catch(() => {
+      this.gas = null;
+    });
+    return this.gas;
+  }
 
   async start(level: Level, onProgress: (message: MessageKey) => void): Promise<HuntSession> {
     const sender = new Sender(guestWallet());
     onProgress('progress.pass');
-    await ensureGas(sender, HUNT_GAS);
+    await this.funded();
+    // Each hunt spends gas: the next start checks the balance again.
+    this.gas = null;
     void relayer().catch(() => undefined);
     onProgress('progress.hiding');
     const receipt = await sender.send(SEPOLIA.arena, arena.encodeFunctionData('startHunt', [level.code]), GAS.startHunt);
@@ -198,6 +215,7 @@ class LiveSession implements HuntSession {
     const played = event(receipt, 'TurnPlayed');
     const turn = Number(played.turn);
     onStage('listening');
+    await afterCompute();
     this.lastTurn = this.settle(turn - 1, played.hit as string);
 
     let outcome: TurnOutcome;

@@ -1,5 +1,6 @@
 import { Wallet } from 'ethers';
 import type { Sender } from './chain';
+import { timed } from './waits';
 
 const KEY = 'unseen.guest.v1';
 
@@ -51,6 +52,10 @@ async function askDrip(address: string): Promise<string | null> {
 /** Tops the guest up from the game's gas drip when it cannot pay for a whole hunt. */
 export async function ensureGas(sender: Sender, huntGas: bigint): Promise<void> {
   if (await sender.canAfford(huntGas)) return;
+  await timed('drip', () => topUp(sender, huntGas));
+}
+
+async function topUp(sender: Sender, huntGas: bigint): Promise<void> {
   let refusal = await askDrip(sender.address);
   if (refusal) {
     await sleep(3_000);

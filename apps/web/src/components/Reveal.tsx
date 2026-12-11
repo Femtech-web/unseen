@@ -38,7 +38,7 @@ export function Check({ tone, children }: { tone: CheckTone; children: ReactNode
   return (
     <li className="flex items-start gap-2.5 text-[15px] leading-[1.4]">
       <span className={cn('grid size-5.5 flex-none place-items-center rounded-full text-[12px] font-extrabold', ICON[tone])} aria-hidden="true">
-        {tone === 'ok' ? '✓' : tone === 'bad' ? '!' : ''}
+        {tone === 'ok' ? '✓' : tone === 'bad' ? '!' : tone === 'idle' ? 'i' : ''}
       </span>
       <span>{children}</span>
     </li>
@@ -61,6 +61,9 @@ export function WhoKnew({ lines, vars }: { lines: readonly MessageKey[]; vars?: 
     </section>
   );
 }
+
+/** A miss this near is worth pointing out; a farther one is not a close call. */
+export const CLOSE = 3;
 
 const external = (href: string) => (chunk: string) => (
   <a href={href} target="_blank" rel="noreferrer">
@@ -87,7 +90,7 @@ export function Reveal(p: Props) {
 
   return (
     <section className={panel} aria-labelledby="verdict">
-      <h2 id="verdict" className={cn(verdictClass, model.status === 'captured' && 'text-ok')} ref={heading} tabIndex={-1}>
+      <h2 id="verdict" className={cn(verdictClass, 'outline-none', model.status === 'captured' && 'text-ok')} ref={heading} tabIndex={-1}>
         {verdict}
       </h2>
       {p.newBest && (
@@ -95,7 +98,7 @@ export function Reveal(p: Props) {
           {t('reveal.best', { level: t(`level.${model.level.id}.name`) })}
         </p>
       )}
-      {reveal && model.status !== 'captured' && closest && <p className={clueLine}>{t('reveal.closest', { turn: closest.turn, count: closest.away })}</p>}
+      {reveal && model.status !== 'captured' && closest && closest.away <= CLOSE && <p className={clueLine}>{t('reveal.closest', { turn: closest.turn, count: closest.away })}</p>}
 
       {reveal && (
         <div className="flex items-center gap-2.5 text-[14px] text-ink-2">

@@ -19,6 +19,15 @@
   --color-warm: #f07a0a;
   --color-hot: #e0352b;
   --color-ok: #138a4c;
+  /* A chosen option sitting on paper. */
+  --color-raised: #ffffff;
+  /* Text on the yellow accent, which stays yellow in both themes. */
+  --color-on-yellow: #111110;
+  /* A refused request (Try to peek). */
+  --color-alert: #fdecea;
+  --color-alert-ink: #8a1f17;
+  /* What sits behind a sheet: a dimmed page in both themes. */
+  --color-shade: #000000;
   --radius-card: 16px;
   --radius-control: 10px;
   --shadow-card: 0 1px 2px rgb(17 17 16 / 0.04), 0 10px 30px rgb(17 17 16 / 0.07);
@@ -82,7 +91,7 @@
   /* Preflight sets 1.5; the design was drawn at the browser's normal line height. */
   html {
     line-height: normal;
-    color-scheme: light;
+    color-scheme: light dark;
     font-feature-settings: 'cv11', 'ss01';
     -webkit-font-smoothing: antialiased;
     color: var(--color-ink);
@@ -91,6 +100,53 @@
 
   body {
     background: var(--color-bg);
+  }
+
+  /* Dark: the same roles, lit from below. A choice made in the app wins over the system's. */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-bg: #121211;
+    --color-paper: #1d1d1b;
+    --color-raised: #2f2f2b;
+    --color-ink: #f2f2ec;
+    --color-ink-2: #b4b4ab;
+    --color-ink-3: #7f7f77;
+    --color-line: #2e2e2a;
+    --color-block: #3a3a35;
+    --color-yellow-soft: #5a4a0c;
+    --color-yellow-ink: #ffe27a;
+    --color-cold: #6a9cff;
+    --color-cool: #36bfdc;
+    --color-warm: #ff9a3d;
+    --color-hot: #ff6157;
+    --color-ok: #34b871;
+    --color-alert: #3b1714;
+    --color-alert-ink: #ffb4ab;
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      color-scheme: dark;
+      --color-bg: #121211;
+      --color-paper: #1d1d1b;
+    --color-raised: #2f2f2b;
+      --color-ink: #f2f2ec;
+      --color-ink-2: #b4b4ab;
+      --color-ink-3: #7f7f77;
+      --color-line: #2e2e2a;
+      --color-block: #3a3a35;
+      --color-yellow-soft: #5a4a0c;
+      --color-yellow-ink: #ffe27a;
+      --color-cold: #6a9cff;
+      --color-cool: #36bfdc;
+      --color-warm: #ff9a3d;
+      --color-hot: #ff6157;
+      --color-ok: #34b871;
+      --color-alert: #3b1714;
+      --color-alert-ink: #ffb4ab;
+    }
   }
 
   /* Korean breaks between words, not inside them. */

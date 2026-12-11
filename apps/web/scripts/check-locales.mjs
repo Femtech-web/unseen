@@ -9,7 +9,12 @@ const load = (file) => JSON.parse(readFileSync(resolve(dir, file), 'utf8'));
 const en = load('en.json');
 
 const forms = (message) => (typeof message === 'string' ? { other: message } : message);
-const marks = (text) => [...text.matchAll(/\{\w+\}|<\/?\w+>/g)].map((m) => m[0]).sort().join(' ');
+// {Name} is {name} capitalised for a sentence that opens with it; a language may use either.
+const marks = (text) =>
+  [...text.matchAll(/\{\w+\}|<\/?\w+>/g)]
+    .map((m) => (m[0] === '{Name}' ? '{name}' : m[0]))
+    .sort()
+    .join(' ');
 
 let problems = 0;
 const report = (locale, key, what) => {

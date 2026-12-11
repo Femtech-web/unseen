@@ -5,8 +5,9 @@ import { Check, type CheckTone } from '../components/Reveal';
 import { txUrl } from '../config';
 import type { Verdict } from '../engine/types';
 import { sentences, t, useLocale, type MessageKey } from '../i18n';
+import { playtest } from '../playtest';
 import { cn } from '../ui/cn';
-import { button, clue as clueClass, clueLine, clueWord, input, link, row } from '../ui/styles';
+import { button, clue as clueClass, clueLine, clueWord, input, link, row, splitBoard, splitRest } from '../ui/styles';
 import { bandOf, directionKey } from '../words';
 import { map, type TurnResult } from './route';
 
@@ -191,37 +192,41 @@ export function Replay({
   };
   return (
     <>
-      <Board
-        hunter={step === 0 ? map.hunterStart : results[step - 1]!.dest}
-        legal={0n}
-        planned={null}
-        mode="scan"
-        possible={null}
-        outcomes={results.slice(0, step)}
-        trail={route.slice(0, Math.max(1, step))}
-        courier={at}
-        caught={caught && step === results.length}
-        ring={null}
-        interactive={false}
-        thinking={false}
-        focusSignal={0}
-        label={t('getaway.board.chase')}
-        onActivate={() => undefined}
-        onMode={() => undefined}
-      />
-      <p className="m-0 leading-[1.4] text-ink" aria-live="polite">
-        {chaseLine(role, other, route, results, step)}
-      </p>
-      <div className="flex items-center gap-2.5">
-        <button type="button" className={button('quiet')} onClick={toggle}>
-          {t(playing ? 'replay.pause' : 'replay.play')}
-        </button>
-        <button type="button" className={NARROW} disabled={step === 0} onClick={() => setStep(step - 1)} aria-label={t('replay.prev')}>
-          ‹
-        </button>
-        <button type="button" className={NARROW} disabled={step >= results.length} onClick={() => setStep(step + 1)} aria-label={t('replay.next')}>
-          ›
-        </button>
+      <div className={splitBoard}>
+        <Board
+          hunter={step === 0 ? map.hunterStart : results[step - 1]!.dest}
+          legal={0n}
+          planned={null}
+          mode="scan"
+          possible={null}
+          outcomes={results.slice(0, step)}
+          trail={route.slice(0, Math.max(1, step))}
+          courier={at}
+          caught={caught && step === results.length}
+          ring={null}
+          interactive={false}
+          thinking={false}
+          focusSignal={0}
+          label={t('getaway.board.chase')}
+          onActivate={() => undefined}
+          onMode={() => undefined}
+        />
+      </div>
+      <div className={splitRest}>
+        <p className="m-0 leading-[1.4] text-ink" aria-live="polite">
+          {chaseLine(role, other, route, results, step)}
+        </p>
+        <div className="flex items-center gap-2.5">
+          <button type="button" className={button('quiet')} onClick={toggle}>
+            {t(playing ? 'replay.pause' : 'replay.play')}
+          </button>
+          <button type="button" className={NARROW} disabled={step === 0} onClick={() => setStep(step - 1)} aria-label={t('replay.prev')}>
+            ‹
+          </button>
+          <button type="button" className={NARROW} disabled={step >= results.length} onClick={() => setStep(step + 1)} aria-label={t('replay.next')}>
+            ›
+          </button>
+        </div>
       </div>
     </>
   );
@@ -264,7 +269,7 @@ export function Questions({ role, report }: { role: Role; report: Record<string,
             key={value}
             type="button"
             aria-pressed={answers[id] === value}
-            className={cn('flex-1 rounded-[11px] border-0 px-1 py-2.5 text-[14px] font-[650]', answers[id] === value ? 'bg-bg shadow-card' : 'bg-transparent')}
+            className={cn('flex-1 rounded-[11px] border-0 px-1 py-2.5 text-[14px] font-[650]', answers[id] === value ? 'bg-raised shadow-card' : 'bg-transparent')}
             onClick={() => setAnswers({ ...answers, [id]: value })}
           >
             {label}
@@ -307,7 +312,7 @@ export function Questions({ role, report }: { role: Role; report: Record<string,
         className={button('quiet')}
         onClick={() =>
           navigator.clipboard
-            .writeText(JSON.stringify({ getaway: 'live-2', role, ...report, answers: { ...answers, note } }))
+            .writeText(JSON.stringify({ getaway: 'live-2', role, ...report, answers: { ...answers, note }, waits: playtest.waits() }))
             .then(() => setCopied(true))
             .catch(() => setCopied(false))
         }

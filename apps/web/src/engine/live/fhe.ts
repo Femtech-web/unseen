@@ -1,5 +1,6 @@
 import { Wallet, type BaseWallet } from 'ethers';
 import { SEPOLIA } from '../../config';
+import { reportWait, timed, type Wait } from './waits';
 
 type Sdk = typeof import('@zama-fhe/relayer-sdk/web');
 type Instance = Awaited<ReturnType<Sdk['createInstance']>>;
@@ -7,37 +8,53 @@ export type Opened = Awaited<ReturnType<Instance['publicDecrypt']>>;
 
 /** The relayer has gone silent mid-request before (a 300 s headers timeout): cap each attempt, then retry. */
 const ATTEMPT_TIMEOUT_MS = 20_000;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 let instance: Promise<Instance> | null = null;
 
 /** Zama's relayer SDK, loaded once and only when a live hunt needs it. */
 export function relayer(): Promise<Instance> {
-  instance ??= (async () => {
+  instance ??= timed('sdk', async () => {
     const sdk = await import('@zama-fhe/relayer-sdk/web');
     // Cross-origin isolated pages (next.config.ts) prove encrypted inputs on every core; others fall back to one.
     await sdk.initSDK(self.crossOriginIsolated ? { thread: navigator.hardwareConcurrency } : undefined);
     return sdk.createInstance({ ...sdk.SepoliaConfig, network: SEPOLIA.rpcUrls[0] });
-  })().catch((error: unknown) => {
+  }).catch((error: unknown) => {
     instance = null;
     throw error;
   });
   return instance;
 }
 
-async function patiently<T>(attempt: () => Promise<T>, totalMs: number): Promise<T> {
+/** An attempt cut off at ATTEMPT_TIMEOUT_MS, as opposed to one the relayer answered with an error. */
+const CUT = new Error('no answer');
+
+async function patiently<T>(what: Wait['what'], attempt: () => Promise<T>, totalMs: number): Promise<T> {
+  const at = performance.now();
   const deadline = Date.now() + totalMs;
+  const attempts: { ms: number; end: 'answer' | 'error' | 'cut' }[] = [];
+  const done = (ok: boolean) => reportWait({ what, at: Math.round(at), ms: Math.round(performance.now() - at), ok, attempts });
   for (;;) {
+    const started = performance.now();
+    const took = () => Math.round(performance.now() - started);
     try {
       const pending = attempt();
       pending.catch(() => undefined);
-      return await Promise.race([pending, sleep(ATTEMPT_TIMEOUT_MS).then(() => Promise.reject(new Error('no answer')))]);
+      const value = await Promise.race([pending, sleep(ATTEMPT_TIMEOUT_MS).then(() => Promise.reject(CUT))]);
+      attempts.push({ ms: took(), end: 'answer' });
+      done(true);
+      return value;
     } catch (error) {
-      if (Date.now() > deadline) throw error;
+      attempts.push({ ms: took(), end: error === CUT ? 'cut' : 'error' });
+      if (Date.now() > deadline) {
+        done(false);
+        throw error === CUT ? new Error('no answer') : error;
+      }
       await sleep(800);
     }
   }
 }
+
 
 interface Permit {
   readonly publicKey: string;
@@ -78,6 +95,7 @@ export async function readClue(wallet: Wallet, handle: string, contractAddress: 
   const fhe = await relayer();
   const p = await permitFor(wallet, fhe);
   const values = await patiently(
+    'clue',
     () =>
       fhe.userDecrypt(
         [{ handle, contractAddress }],
@@ -94,10 +112,18 @@ export async function readClue(wallet: Wallet, handle: string, contractAddress: 
   return Number(valueOf(values as Record<string, unknown>, handle));
 }
 
+/**
+ * Zama's coprocessors compute a turn's ciphertexts after its block, and the relayer answers a decryption on polls a
+ * few seconds apart. Asked for the moment the receipt arrives, a decryption often misses the first poll; asked
+ * 1.2 s later it made it 12 times out of 12 and answered a second sooner at the median
+ * (docs/results/decrypt-timing-sepolia-2026-12-11.json).
+ */
+export const afterCompute = (): Promise<void> => sleep(1_200);
+
 /** Public decryption with the KMS proof the contract checks. Refused for anything not marked public. */
 export async function openPublic(handles: readonly string[], totalMs = 60_000): Promise<Opened> {
   const fhe = await relayer();
-  return patiently(() => fhe.publicDecrypt([...handles]), totalMs);
+  return patiently('public', () => fhe.publicDecrypt([...handles]), totalMs);
 }
 
 export function clearValue(opened: Opened, handle: string): bigint {

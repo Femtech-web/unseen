@@ -95,7 +95,7 @@ export function Peek({ target, onClose }: { target: PeekTarget | null; onClose: 
 
   return (
     <div
-      className="fixed inset-0 z-20 flex items-end justify-center bg-ink/35"
+      className="fixed inset-0 z-20 flex items-end justify-center bg-shade/45"
       role="dialog"
       aria-modal="true"
       aria-labelledby="peek-title"

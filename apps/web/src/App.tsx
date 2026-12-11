@@ -15,7 +15,7 @@ import { rich, t, useLocale } from './i18n';
 import { downloadPlaytest, playtest } from './playtest';
 import { TUTORIAL_LEVEL, TUTORIAL_LINES, TUTORIAL_SCRIPT, TUTORIAL_STEPS } from './tutorial/script';
 import { cn } from './ui/cn';
-import { app, button, clueLine, iconButton, link, mono, notice, panel, row, verdict } from './ui/styles';
+import { app, button, clueLine, iconButton, link, mono, notice, panel, row, split, splitBoard, splitRest, splitTop, verdict } from './ui/styles';
 import { dismissTip, tipSeen } from './ui/tips';
 
 type Kind = 'guide' | 'practice' | 'live';
@@ -103,6 +103,7 @@ export function App() {
   }, [model.outcomes.length]);
 
   const begin = (next: Kind, lvl: Level, voluntary = false) => {
+    if (next === 'guide') live.warmUp();
     setKind(next);
     setNewBest(false);
     setMode('scan');
@@ -253,158 +254,163 @@ export function App() {
           onPlay={(practice) => begin(practice ? 'practice' : 'live', level)}
         />
       ) : (
-        <main className={panel}>
-          <div className="flex items-center justify-between text-[13px] text-ink-2">
-            <span>{guided ? t('hunt.learn') : levelName}</span>
-            <span className="[&_b]:text-ink [&_b]:tabular-nums">
-              {rich('hunt.turn', { turn: Math.min(model.view.turn + (over ? 0 : 1), model.level.maxTurns), total: model.level.maxTurns })}
-              <span className="ml-3 inline-flex items-center gap-1.25" aria-label={t('hunt.netsLeft', { count: model.view.netsLeft })}>
-                {Array.from({ length: model.level.nets }, (_, i) => (
-                  <span key={i} className={cn('size-2.25 rounded-full border-[1.5px] border-ink', i < model.view.netsLeft && 'bg-ink')} />
-                ))}
+        <main className={split}>
+          <div className={splitTop}>
+            <div className="flex items-center justify-between text-[13px] text-ink-2">
+              <span>{guided ? t('hunt.learn') : levelName}</span>
+              <span className="[&_b]:text-ink [&_b]:tabular-nums">
+                {rich('hunt.turn', { turn: Math.min(model.view.turn + (over ? 0 : 1), model.level.maxTurns), total: model.level.maxTurns })}
+                <span className="ml-3 inline-flex items-center gap-1.25" aria-label={t('hunt.netsLeft', { count: model.view.netsLeft })}>
+                  {Array.from({ length: model.level.nets }, (_, i) => (
+                    <span key={i} className={cn('size-2.25 rounded-full border-[1.5px] border-ink', i < model.view.netsLeft && 'bg-ink')} />
+                  ))}
+                </span>
               </span>
-            </span>
+            </div>
+            {!over && <Clue model={model} />}
           </div>
 
-          {!over && <Clue model={model} />}
-
-          <Board
-            hunter={shownHunter}
-            legal={hunt.legal}
-            planned={model.planned}
-            mode={mode}
-            possible={possible}
-            outcomes={shownOutcomes}
-            trail={trail ? trail.slice(0, step + 1) : null}
-            courier={trail ? (trail[step] ?? null) : foundAt}
-            caught={model.status === 'captured' && (!trail || step === trail.length - 1)}
-            ring={tourStep && !pickNet ? tourStep.cell : null}
-            interactive={(model.phase === 'choose' || model.phase === 'pending') && !peek && !pickNet}
-            thinking={model.phase === 'pending' || model.phase === 'starting' || model.phase === 'stalled'}
-            focusSignal={focusSignal}
-            label={t('hunt.board')}
-            onActivate={activate}
-            onMode={(m) => (!guided || tourStep?.pick) && setMode(m === 'catch' && model.view.netsLeft === 0 ? 'scan' : m)}
-          />
-
-          {model.phase === 'stalled' && (
-            <div className={notice} role="alert">
-              <b>{t('hunt.stalled.title')}</b>
-              <span>{t('hunt.stalled.line')}</span>
-              {model.problem && <span className={mono}>{model.problem.message}</span>}
-              <div className={row}>
-                <button type="button" className={button()} onClick={() => void hunt.retry()}>
-                  {t('common.tryAgain')}
-                </button>
-                <button type="button" className={button('quiet')} onClick={goHome}>
-                  {t('common.menu')}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {model.phase === 'failed' && model.problem && (
-            <div className={notice} role="alert">
-              <b>{t('hunt.failed.title')}</b>
-              <span>{model.problem.message}</span>
-              {model.problem.fundAddress && (
-                <span>
-                  {t('hunt.failed.fund')} <span className={mono}>{model.problem.fundAddress}</span>
-                </span>
-              )}
-              <div className={row}>
-                <button type="button" className={button()} onClick={() => begin(kind, model.level)}>
-                  {t('hunt.failed.again')}
-                </button>
-                {kind === 'live' && (
-                  <button type="button" className={button('quiet')} onClick={() => begin('practice', model.level)}>
-                    {t('hunt.failed.practice')}
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
-          {over && guided && model.status === 'captured' ? (
-            <section className={panel}>
-              <h2 className={verdict}>{t('tour.done.title')}</h2>
-              <p className={clueLine}>{rich('tour.done.step')}</p>
-              <p className={clueLine}>{rich('tour.done.net')}</p>
-              <p className={clueLine}>{t('tour.done.real')}</p>
-              <button type="button" className={button('yellow')} onClick={() => begin('live', LEVELS.package)}>
-                {t('tour.done.hunt')}
-              </button>
-              <button type="button" className={button('quiet')} onClick={() => begin('practice', LEVELS.package)}>
-                {t('tour.done.practice')}
-              </button>
-            </section>
-          ) : over ? (
-            <Reveal
-              model={model}
-              step={step}
-              steps={trail?.length ?? 0}
-              replaying={replaying}
-              onReplayToggle={() => {
-                if (replaying) setReplaying(false);
-                else {
-                  if (trail && step >= trail.length - 1) setReplayStep(0);
-                  setReplaying(true);
-                }
-              }}
-              onStep={(d) => {
-                setReplaying(false);
-                setReplayStep((s) => Math.min(Math.max(0, s + d), (trail?.length ?? 1) - 1));
-              }}
-              onNext={
-                model.status === 'captured' && nextLevel
-                  ? () => {
-                      setProgress((p) => ({ ...p, level: nextLevel.id }));
-                      begin(kind, nextLevel, true);
-                    }
-                  : null
-              }
-              onAgain={() => begin(kind, model.level, true)}
-              onHome={goHome}
-              onRetry={hunt.retryEnding}
-              newBest={newBest}
+          <div className={splitBoard}>
+            <Board
+              hunter={shownHunter}
+              legal={hunt.legal}
+              planned={model.planned}
+              mode={mode}
+              possible={possible}
+              outcomes={shownOutcomes}
+              trail={trail ? trail.slice(0, step + 1) : null}
+              courier={trail ? (trail[step] ?? null) : foundAt}
+              caught={model.status === 'captured' && (!trail || step === trail.length - 1)}
+              ring={tourStep && !pickNet ? tourStep.cell : null}
+              interactive={(model.phase === 'choose' || model.phase === 'pending') && !peek && !pickNet}
+              thinking={model.phase === 'pending' || model.phase === 'starting' || model.phase === 'stalled'}
+              focusSignal={focusSignal}
+              label={t('hunt.board')}
+              onActivate={activate}
+              onMode={(m) => (!guided || tourStep?.pick) && setMode(m === 'catch' && model.view.netsLeft === 0 ? 'scan' : m)}
             />
-          ) : guided && tourStep ? (
-            <>
-              <Coach step={coachLine} total={TUTORIAL_LINES} text={t(pickNet ? tourStep.pick! : tourStep.say)} onSkip={skipGuide} />
-              {tourStep.pick && (
-                <ActionBar
-                  mode={mode}
-                  netsLeft={model.view.netsLeft}
-                  phase={model.phase}
-                  hot={false}
-                  warning={false}
-                  tip={null}
-                  pickNet={pickNet}
-                  onMode={setMode}
-                />
-              )}
-            </>
-          ) : (
-            model.phase !== 'failed' && (
+          </div>
+
+          <div className={splitRest}>
+            {model.phase === 'stalled' && (
+              <div className={notice} role="alert">
+                <b>{t('hunt.stalled.title')}</b>
+                <span>{t('hunt.stalled.line')}</span>
+                {model.problem && <span className={mono}>{model.problem.message}</span>}
+                <div className={row}>
+                  <button type="button" className={button()} onClick={() => void hunt.retry()}>
+                    {t('common.tryAgain')}
+                  </button>
+                  <button type="button" className={button('quiet')} onClick={goHome}>
+                    {t('common.menu')}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {model.phase === 'failed' && model.problem && (
+              <div className={notice} role="alert">
+                <b>{t('hunt.failed.title')}</b>
+                <span>{model.problem.message}</span>
+                {model.problem.fundAddress && (
+                  <span>
+                    {t('hunt.failed.fund')} <span className={mono}>{model.problem.fundAddress}</span>
+                  </span>
+                )}
+                <div className={row}>
+                  <button type="button" className={button()} onClick={() => begin(kind, model.level)}>
+                    {t('hunt.failed.again')}
+                  </button>
+                  {kind === 'live' && (
+                    <button type="button" className={button('quiet')} onClick={() => begin('practice', model.level)}>
+                      {t('hunt.failed.practice')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {over && guided && model.status === 'captured' ? (
+              <section className={panel}>
+                <h2 className={verdict}>{t('tour.done.title')}</h2>
+                <p className={clueLine}>{rich('tour.done.step')}</p>
+                <p className={clueLine}>{rich('tour.done.net')}</p>
+                <p className={clueLine}>{t('tour.done.real')}</p>
+                <button type="button" className={button('yellow')} onClick={() => begin('live', LEVELS.package)}>
+                  {t('tour.done.hunt')}
+                </button>
+                <button type="button" className={button('quiet')} onClick={() => begin('practice', LEVELS.package)}>
+                  {t('tour.done.practice')}
+                </button>
+              </section>
+            ) : over ? (
+              <Reveal
+                model={model}
+                step={step}
+                steps={trail?.length ?? 0}
+                replaying={replaying}
+                onReplayToggle={() => {
+                  if (replaying) setReplaying(false);
+                  else {
+                    if (trail && step >= trail.length - 1) setReplayStep(0);
+                    setReplaying(true);
+                  }
+                }}
+                onStep={(d) => {
+                  setReplaying(false);
+                  setReplayStep((s) => Math.min(Math.max(0, s + d), (trail?.length ?? 1) - 1));
+                }}
+                onNext={
+                  model.status === 'captured' && nextLevel
+                    ? () => {
+                        setProgress((p) => ({ ...p, level: nextLevel.id }));
+                        begin(kind, nextLevel, true);
+                      }
+                    : null
+                }
+                onAgain={() => begin(kind, model.level, true)}
+                onHome={goHome}
+                onRetry={hunt.retryEnding}
+                newBest={newBest}
+              />
+            ) : guided && tourStep ? (
               <>
-                {tip && <Coach text={t(`coach.${tip}`)} onSkip={closeTip} skipLabel={t('common.gotIt')} />}
-                {!guided && (
+                <Coach step={coachLine} total={TUTORIAL_LINES} text={t(pickNet ? tourStep.pick! : tourStep.say)} onSkip={skipGuide} />
+                {tourStep.pick && (
                   <ActionBar
                     mode={mode}
                     netsLeft={model.view.netsLeft}
                     phase={model.phase}
-                    hot={hot}
-                    warning={warned !== null}
-                    tip={tipNow}
-                    onMode={(m) => {
-                      setWarned(null);
-                      setMode(m);
-                    }}
+                    hot={false}
+                    warning={false}
+                    tip={null}
+                    pickNet={pickNet}
+                    onMode={setMode}
                   />
                 )}
               </>
-            )
-          )}
+            ) : (
+              model.phase !== 'failed' && (
+                <>
+                  {tip && <Coach text={t(`coach.${tip}`)} onSkip={closeTip} skipLabel={t('common.gotIt')} />}
+                  {!guided && (
+                    <ActionBar
+                      mode={mode}
+                      netsLeft={model.view.netsLeft}
+                      phase={model.phase}
+                      hot={hot}
+                      warning={warned !== null}
+                      tip={tipNow}
+                      onMode={(m) => {
+                        setWarned(null);
+                        setMode(m);
+                      }}
+                    />
+                  )}
+                </>
+              )
+            )}
+          </div>
         </main>
       )}
 

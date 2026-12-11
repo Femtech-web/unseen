@@ -1,13 +1,13 @@
 import { manhattan } from '@blackops/rules';
 import { useEffect, useState } from 'react';
 import { useSeconds } from '../components/HuntHud';
-import { WhoKnew } from '../components/Reveal';
+import { CLOSE, WhoKnew } from '../components/Reveal';
 import { SEPOLIA, addressUrl } from '../config';
 import { auditChase, idText, openRecord, readMoves, type ChaseInfo, type ChaseRecord } from '../engine/live/getaway';
 import type { TurnOutcome, Verdict } from '../engine/types';
 import { t, useLocale, type MessageKey } from '../i18n';
 import { cn } from '../ui/cn';
-import { button, clue as clueClass, clueLine, clueWaiting, clueWord, elapsed, link, panel, shimmer } from '../ui/styles';
+import { button, clue as clueClass, clueLine, clueWaiting, clueWord, elapsed, link, narrow, panel, shimmer, split, splitLast, splitTop } from '../ui/styles';
 import { Check, Checks, Questions, Replay, SMALL, firstLine, named, verdictTone, type Role } from './parts';
 import { recordConsistent, replay, type Move } from './route';
 
@@ -92,7 +92,7 @@ export function Result({ id, info, role, other, planned, heard, rematchFor, onCh
 
   if (!opened)
     return (
-      <section className={panel}>
+      <section className={cn(panel, narrow)}>
         <div className={clueClass} role="status" aria-live="polite">
           <span className={clueWaiting}>{t(error ? 'getaway.result.openFailed' : 'getaway.result.opening')}</span>
           <span className={clueLine}>
@@ -121,68 +121,72 @@ export function Result({ id, info, role, other, planned, heard, rematchFor, onCh
   const winner = (role === 'hunter') === caught && role !== 'viewer';
 
   return (
-    <section className={panel}>
-      <div className={clueClass}>
-        <div className={clueWord(winner ? 'found' : undefined, SMALL)}>
-          {t(`getaway.result.${role}.${info.status as Ending}`, { ...named(other), turn: info.turn })}
+    <section className={split}>
+      <div className={splitTop}>
+        <div className={clueClass}>
+          <div className={clueWord(winner ? 'found' : undefined, SMALL)}>
+            {t(`getaway.result.${role}.${info.status as Ending}`, { ...named(other), turn: info.turn })}
+          </div>
+          {!caught && closest && manhattan(closest.target, closest.dest) <= CLOSE && (
+            <div className={clueLine}>{t('getaway.result.closest', { turn: closest.turn, count: manhattan(closest.target, closest.dest) })}</div>
+          )}
         </div>
-        {!caught && closest && (
-          <div className={clueLine}>{t('getaway.result.closest', { turn: closest.turn, count: manhattan(closest.target, closest.dest) })}</div>
-        )}
       </div>
       <Replay role={role} other={other} route={record.route} results={results} caught={caught} />
-      <Checks>
-        <Check tone={consistent ? 'ok' : 'bad'}>
-          {t(consistent ? 'getaway.result.consistent' : 'getaway.result.inconsistent')}
-        </Check>
-        {heard && heard.length > 0 && (
-          <Check tone={sameClues(heard, record) ? 'ok' : 'bad'}>
-            {t(sameClues(heard, record) ? 'getaway.result.heard' : 'getaway.result.heardMismatch')}
+      <div className={splitLast}>
+        <Checks>
+          <Check tone={consistent ? 'ok' : 'bad'}>
+            {t(consistent ? 'getaway.result.consistent' : 'getaway.result.inconsistent')}
           </Check>
-        )}
-        {planned && (
-          <Check tone={planned.every((c, k) => record.route[k] === c) ? 'ok' : 'bad'}>
-            {t(planned.every((c, k) => record.route[k] === c) ? 'getaway.result.planned' : 'getaway.result.notPlanned')}
+          {heard && heard.length > 0 && (
+            <Check tone={sameClues(heard, record) ? 'ok' : 'bad'}>
+              {t(sameClues(heard, record) ? 'getaway.result.heard' : 'getaway.result.heardMismatch')}
+            </Check>
+          )}
+          {planned && (
+            <Check tone={planned.every((c, k) => record.route[k] === c) ? 'ok' : 'bad'}>
+              {t(planned.every((c, k) => record.route[k] === c) ? 'getaway.result.planned' : 'getaway.result.notPlanned')}
+            </Check>
+          )}
+          <Check tone={verdictTone(onchain)}>
+            {!onchain
+              ? t('getaway.result.unchecked')
+              : onchain.state === 'checking'
+                ? t('getaway.result.checking')
+                : onchain.state === 'consistent'
+                  ? t('getaway.result.checked')
+                  : onchain.state === 'inconsistent'
+                    ? t('getaway.result.checkedBad')
+                    : t('getaway.result.checkFailed', { error: onchain.state === 'failed' ? firstLine(onchain.error) : '' })}
           </Check>
+        </Checks>
+        {(!onchain || onchain.state === 'failed') && (
+          <button type="button" className={button('quiet')} onClick={() => runAudit(record)}>
+            {t('getaway.result.check')}
+          </button>
         )}
-        <Check tone={verdictTone(onchain)}>
-          {!onchain
-            ? t('getaway.result.unchecked')
-            : onchain.state === 'checking'
-              ? t('getaway.result.checking')
-              : onchain.state === 'consistent'
-                ? t('getaway.result.checked')
-                : onchain.state === 'inconsistent'
-                  ? t('getaway.result.checkedBad')
-                  : t('getaway.result.checkFailed', { error: onchain.state === 'failed' ? firstLine(onchain.error) : '' })}
-        </Check>
-      </Checks>
-      {(!onchain || onchain.state === 'failed') && (
-        <button type="button" className={button('quiet')} onClick={() => runAudit(record)}>
-          {t('getaway.result.check')}
-        </button>
-      )}
-      <WhoKnew lines={KNEW[role]} vars={named(other)} />
-      {role === 'hunter' && (
-        <a className={cn(button('yellow'), 'text-center no-underline')} href={`/getaway${rematchFor ? `?for=${encodeURIComponent(rematchFor)}` : ''}`}>
-          {t('getaway.result.swap', { name: other })}
+        <WhoKnew lines={KNEW[role]} vars={named(other)} />
+        {role === 'hunter' && (
+          <a className={cn(button('yellow'), 'text-center no-underline')} href={`/getaway${rematchFor ? `?for=${encodeURIComponent(rematchFor)}` : ''}`}>
+            {t('getaway.result.swap', { name: other })}
+          </a>
+        )}
+        {role === 'hider' && (
+          <a className={cn(button('yellow'), 'text-center no-underline')} href={`/getaway${rematchFor ? `?for=${encodeURIComponent(rematchFor)}` : ''}`}>
+            {t('getaway.result.rematch')}
+          </a>
+        )}
+        {role === 'viewer' && (
+          <a className={cn(button('yellow'), 'text-center no-underline')} href="/getaway">
+            {t('getaway.planOwn')}
+          </a>
+        )}
+        {role !== 'viewer' && <ShareResult id={id} />}
+        <a className={cn(link(), 'self-center')} href={addressUrl(SEPOLIA.getaway)} target="_blank" rel="noreferrer">
+          {t('getaway.result.etherscan')}
         </a>
-      )}
-      {role === 'hider' && (
-        <a className={cn(button('yellow'), 'text-center no-underline')} href={`/getaway${rematchFor ? `?for=${encodeURIComponent(rematchFor)}` : ''}`}>
-          {t('getaway.result.rematch')}
-        </a>
-      )}
-      {role === 'viewer' && (
-        <a className={cn(button('yellow'), 'text-center no-underline')} href="/getaway">
-          {t('getaway.planOwn')}
-        </a>
-      )}
-      {role !== 'viewer' && <ShareResult id={id} />}
-      <a className={cn(link(), 'self-center')} href={addressUrl(SEPOLIA.getaway)} target="_blank" rel="noreferrer">
-        {t('getaway.result.etherscan')}
-      </a>
-      {role !== 'viewer' && <Questions role={role} report={{ chase: idText(id), status: info.status, turns: info.turn, consistent }} />}
+        {role !== 'viewer' && <Questions role={role} report={{ chase: idText(id), status: info.status, turns: info.turn, consistent }} />}
+      </div>
     </section>
   );
 }

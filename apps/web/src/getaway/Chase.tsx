@@ -24,7 +24,7 @@ import {
 import { guestWallet } from '../engine/live/wallet';
 import { sentences, t, useLocale, type MessageKey } from '../i18n';
 import { cn } from '../ui/cn';
-import { app, button, hint, lede, link, panel, stack, title } from '../ui/styles';
+import { app, button, hint, lede, link, narrow, split, splitBoard, splitRest, splitTop, stack, title } from '../ui/styles';
 import { dismissTip, tipSeen } from '../ui/tips';
 import { cellName } from '../words';
 import { Hunt } from './Hunt';
@@ -213,7 +213,7 @@ function Body({
 
 function Note({ title: heading, line, busy = false, action }: { title: string; line: string; busy?: boolean; action?: ReactNode }) {
   return (
-    <section className={stack}>
+    <section className={cn(stack, narrow)}>
       <h1 className={title}>{heading}</h1>
       <p className={lede} role="status" aria-live="polite">
         {line}
@@ -264,7 +264,7 @@ function useAct(refresh: () => void) {
 function Expired({ id, refresh }: { id: bigint; refresh: () => void }) {
   const { busy, error, run } = useAct(refresh);
   return (
-    <section className={stack}>
+    <section className={cn(stack, narrow)}>
       <h1 className={title}>{t('getaway.expired.title')}</h1>
       <p className={lede}>{t('getaway.expired.line')}</p>
       {error && <p className={hint(true)}>{error}</p>}
@@ -323,20 +323,22 @@ function Watch({ id, info, sent, refresh }: { id: bigint; info: ChaseInfo; sent:
             ];
 
   return (
-    <section className={panel}>
-      <Headline word={word} line={line} />
-      {tip && route && info.status === 'active' && (
-        <Coach
-          text={t('getaway.watch.tip', them)}
-          onSkip={() => {
-            dismissTip('watch');
-            setTip(false);
-          }}
-          skipLabel={t('common.gotIt')}
-        />
-      )}
+    <section className={split}>
+      <div className={splitTop}>
+        <Headline word={word} line={line} />
+        {tip && route && info.status === 'active' && (
+          <Coach
+            text={t('getaway.watch.tip', them)}
+            onSkip={() => {
+              dismissTip('watch');
+              setTip(false);
+            }}
+            skipLabel={t('common.gotIt')}
+          />
+        )}
+      </div>
       {route && (
-        <div className="relative">
+        <div className={splitBoard}>
           <Board
             hunter={info.turn ? info.hunterAt : map.hunterStart}
             legal={0n}
@@ -358,24 +360,26 @@ function Watch({ id, info, sent, refresh }: { id: bigint; info: ChaseInfo; sent:
           <RouteMarks route={route} start={false} />
         </div>
       )}
-      {info.status === 'active' && (
-        <div className={STRIP}>
-          <span>{route ? t('getaway.watch.legend', them) : t('getaway.watch.noPlan')}</span>
-          <NetPips left={RULES.nets - moves.filter((m) => m.action === 'catch').length} />
-        </div>
-      )}
-      {info.status === 'sealed' && sent && <ShareLink link={linkFor(id, sent.seatKey, sent.name)} message={t('getaway.message')} />}
-      {info.status === 'active' && <Finishable id={id} info={info} caught={caught} refresh={refresh} />}
-      <Checks>
-        <Check tone={info.status === 'none' ? 'busy' : 'ok'}>
-          {t(info.status === 'none' ? 'getaway.watch.sealWait' : 'getaway.share.sealed')}
-        </Check>
-        {info.status === 'active' && <Check tone="ok">{t('getaway.watch.fromRoute', them)}</Check>}
-      </Checks>
-      {error && <p className={hint(true)}>{error}</p>}
-      {info.status === 'sealed' && (
-        <Confirm label={t('getaway.watch.withdraw')} again={t('getaway.watch.withdrawAgain')} busy={busy} onConfirm={() => run(() => closeChase(id))} />
-      )}
+      <div className={splitRest}>
+        {info.status === 'active' && (
+          <div className={STRIP}>
+            <span>{route ? t('getaway.watch.legend', them) : t('getaway.watch.noPlan')}</span>
+            <NetPips left={RULES.nets - moves.filter((m) => m.action === 'catch').length} />
+          </div>
+        )}
+        {info.status === 'sealed' && sent && <ShareLink link={linkFor(id, sent.seatKey, sent.name)} message={t('getaway.message')} />}
+        {info.status === 'active' && <Finishable id={id} info={info} caught={caught} refresh={refresh} />}
+        <Checks>
+          <Check tone={info.status === 'none' ? 'busy' : 'ok'}>
+            {t(info.status === 'none' ? 'getaway.watch.sealWait' : 'getaway.share.sealed')}
+          </Check>
+          {info.status === 'active' && <Check tone="ok">{t('getaway.watch.fromRoute', them)}</Check>}
+        </Checks>
+        {error && <p className={hint(true)}>{error}</p>}
+        {info.status === 'sealed' && (
+          <Confirm label={t('getaway.watch.withdraw')} again={t('getaway.watch.withdrawAgain')} busy={busy} onConfirm={() => run(() => closeChase(id))} />
+        )}
+      </div>
     </section>
   );
 }
@@ -384,33 +388,39 @@ function Watch({ id, info, sent, refresh }: { id: bigint; info: ChaseInfo; sent:
 function Spectate({ id, info, refresh }: { id: bigint; info: ChaseInfo; refresh: () => void }) {
   const moves = useMoves(id, info.turn);
   return (
-    <section className={panel}>
-      <Headline word={t('getaway.turnOf', { turn: Math.min(info.turn + 1, STEPS), total: STEPS })} line={t('getaway.spectate.line')} />
-      <Board
-        hunter={info.turn ? info.hunterAt : map.hunterStart}
-        legal={0n}
-        planned={null}
-        mode="scan"
-        possible={null}
-        outcomes={[]}
-        trail={null}
-        courier={null}
-        ring={null}
-        interactive={false}
-        thinking={false}
-        focusSignal={0}
-        label={t('getaway.board.chase')}
-        onActivate={() => undefined}
-        onMode={() => undefined}
-      />
-      {moves.length > 0 && (
-        <ol className="m-0 flex list-none flex-col gap-1 p-0 text-[14px] text-ink-2">
-          {moves.map((m, k) => (
-            <li key={k}>{t(m.action === 'scan' ? 'getaway.spectate.scan' : 'getaway.spectate.net', { turn: k + 1, cell: cellName(m.dest) })}</li>
-          ))}
-        </ol>
-      )}
-      <Finishable id={id} info={info} caught={null} refresh={refresh} />
+    <section className={split}>
+      <div className={splitTop}>
+        <Headline word={t('getaway.turnOf', { turn: Math.min(info.turn + 1, STEPS), total: STEPS })} line={t('getaway.spectate.line')} />
+      </div>
+      <div className={splitBoard}>
+        <Board
+          hunter={info.turn ? info.hunterAt : map.hunterStart}
+          legal={0n}
+          planned={null}
+          mode="scan"
+          possible={null}
+          outcomes={[]}
+          trail={null}
+          courier={null}
+          ring={null}
+          interactive={false}
+          thinking={false}
+          focusSignal={0}
+          label={t('getaway.board.chase')}
+          onActivate={() => undefined}
+          onMode={() => undefined}
+        />
+      </div>
+      <div className={splitRest}>
+        {moves.length > 0 && (
+          <ol className="m-0 flex list-none flex-col gap-1 p-0 text-[14px] text-ink-2">
+            {moves.map((m, k) => (
+              <li key={k}>{t(m.action === 'scan' ? 'getaway.spectate.scan' : 'getaway.spectate.net', { turn: k + 1, cell: cellName(m.dest) })}</li>
+            ))}
+          </ol>
+        )}
+        <Finishable id={id} info={info} caught={null} refresh={refresh} />
+      </div>
     </section>
   );
 }

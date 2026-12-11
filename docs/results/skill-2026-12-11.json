@@ -20,28 +20,29 @@
       "reports": [
         {
           "policy": "random",
-          "captureRate": 0.013,
-          "meanTurns": 6.346153846153846,
-          "lastThreeTurnsShare": 0.6923076923076923,
-          "netsPerHunt": 2.143,
+          "captureRate": 0.0155,
+          "meanTurns": 6.548387096774194,
+          "lastThreeTurnsShare": 0.7419354838709677,
+          "netsPerHunt": 2.135,
           "capturesByTurn": [
             0,
             0,
-            0,
-            1,
-            7,
+            3,
+            2,
+            3,
+            4,
             5,
-            8,
-            5
+            14
           ],
+          "netAccuracy": 0.004449648711943794,
           "bySpawn": [
             0.004,
             0.004,
             0,
             0.004,
-            0.004,
-            0.012,
-            0.076,
+            0.008,
+            0.008,
+            0.096,
             0
           ]
         },
@@ -61,6 +62,7 @@
             500,
             0
           ],
+          "netAccuracy": 1,
           "bySpawn": [
             1,
             1,
@@ -88,6 +90,7 @@
             250,
             0
           ],
+          "netAccuracy": 0.1111111111111111,
           "bySpawn": [
             0,
             1,
@@ -115,6 +118,7 @@
             500,
             0
           ],
+          "netAccuracy": 0.7272727272727273,
           "bySpawn": [
             1,
             1,
@@ -125,8 +129,42 @@
             1,
             1
           ]
+        },
+        {
+          "policy": "deduction@0.8",
+          "captureRate": 0.875,
+          "meanTurns": 5.428571428571429,
+          "lastThreeTurnsShare": 0.5714285714285714,
+          "netsPerHunt": 1.375,
+          "capturesByTurn": [
+            0,
+            0,
+            0,
+            500,
+            250,
+            750,
+            250,
+            0
+          ],
+          "netAccuracy": 0.6363636363636364,
+          "bySpawn": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1
+          ]
         }
       ],
+      "paired": {
+        "both": 1750,
+        "onlyFollower": 0,
+        "onlyDeduction": 250,
+        "neither": 0
+      },
       "openings": [
         {
           "cell": 40,
@@ -159,133 +197,171 @@
       "reports": [
         {
           "policy": "random",
-          "captureRate": 0.0105,
-          "meanTurns": 5.809523809523809,
-          "lastThreeTurnsShare": 0.5714285714285714,
-          "netsPerHunt": 2.1245,
+          "captureRate": 0.012,
+          "meanTurns": 6.125,
+          "lastThreeTurnsShare": 0.75,
+          "netsPerHunt": 2.1345,
           "capturesByTurn": [
             0,
             0,
-            2,
-            2,
-            5,
-            5,
             3,
-            4
+            2,
+            1,
+            7,
+            5,
+            6
           ],
+          "netAccuracy": 0.0028109627547434997,
           "bySpawn": [
-            0.016,
             0,
+            0.004,
             0,
-            0,
+            0.004,
             0.012,
             0,
-            0.056,
+            0.076,
             0
           ]
         },
         {
           "policy": "yellow-follower",
-          "captureRate": 0.8385,
-          "meanTurns": 5.765056648777579,
-          "lastThreeTurnsShare": 0.5605247465712582,
-          "netsPerHunt": 0.587,
+          "captureRate": 0.846,
+          "meanTurns": 5.8150118203309695,
+          "lastThreeTurnsShare": 0.5703309692671394,
+          "netsPerHunt": 0.599,
           "capturesByTurn": [
             0,
             0,
-            129,
-            67,
-            541,
-            438,
-            336,
-            166
+            115,
+            65,
+            547,
+            437,
+            347,
+            181
           ],
+          "netAccuracy": 1,
           "bySpawn": [
             1,
-            0.604,
+            0.644,
             1,
             1,
             1,
-            0.104,
+            0.124,
             1,
             1
           ]
         },
         {
           "policy": "deaf@0.5",
-          "captureRate": 0.366,
-          "meanTurns": 5.913934426229508,
-          "lastThreeTurnsShare": 0.7991803278688525,
-          "netsPerHunt": 2.3555,
+          "captureRate": 0.3615,
+          "meanTurns": 5.95850622406639,
+          "lastThreeTurnsShare": 0.8035961272475796,
+          "netsPerHunt": 2.377,
           "capturesByTurn": [
             0,
             0,
-            119,
+            115,
             0,
-            28,
-            364,
-            120,
+            27,
+            340,
+            140,
             101
           ],
+          "netAccuracy": 0.12221287336979386,
           "bySpawn": [
             0,
-            0.28,
+            0.244,
             0,
-            0.964,
+            0.976,
             1,
             0,
-            0.684,
+            0.672,
             0
           ]
         },
         {
           "policy": "deduction@0.5",
-          "captureRate": 0.901,
-          "meanTurns": 5.628745837957824,
-          "lastThreeTurnsShare": 0.6004439511653719,
-          "netsPerHunt": 1.2755,
+          "captureRate": 0.8965,
+          "meanTurns": 5.649191299498048,
+          "lastThreeTurnsShare": 0.6068042387060792,
+          "netsPerHunt": 1.289,
           "capturesByTurn": [
             0,
             0,
-            130,
-            74,
-            516,
-            709,
-            361,
-            12
+            115,
+            65,
+            525,
+            723,
+            359,
+            6
           ],
+          "netAccuracy": 0.6152055857253685,
           "bySpawn": [
             1,
             1,
             1,
-            0.992,
-            1,
-            0.232,
             0.984,
+            1,
+            0.236,
+            0.952,
+            1
+          ]
+        },
+        {
+          "policy": "deduction@0.8",
+          "captureRate": 0.867,
+          "meanTurns": 5.6032295271049595,
+          "lastThreeTurnsShare": 0.5934256055363322,
+          "netsPerHunt": 1.1935,
+          "capturesByTurn": [
+            0,
+            0,
+            115,
+            65,
+            525,
+            723,
+            300,
+            6
+          ],
+          "netAccuracy": 0.5349811478843737,
+          "bySpawn": [
+            1,
+            1,
+            1,
+            0.984,
+            1,
+            0,
+            0.952,
             1
           ]
         }
       ],
+      "paired": {
+        "both": 1676,
+        "onlyFollower": 16,
+        "onlyDeduction": 117,
+        "neither": 191
+      },
       "openings": [
         {
           "cell": 40,
-          "captureRate": 0.904
+          "captureRate": 0.898
         },
         {
           "cell": 48,
-          "captureRate": 0.614
+          "captureRate": 0.602
         },
         {
           "cell": 49,
-          "captureRate": 0.904
+          "captureRate": 0.898
         },
         {
           "cell": 56,
-          "captureRate": 0.614
+          "captureRate": 0.602
         },
         {
           "cell": 57,
-          "captureRate": 0.444
+          "captureRate": 0.448
         },
         {
           "cell": 58,
@@ -298,137 +374,175 @@
       "reports": [
         {
           "policy": "random",
-          "captureRate": 0.015,
-          "meanTurns": 6.1,
-          "lastThreeTurnsShare": 0.6666666666666666,
-          "netsPerHunt": 2.129,
+          "captureRate": 0.0175,
+          "meanTurns": 5.742857142857143,
+          "lastThreeTurnsShare": 0.5714285714285714,
+          "netsPerHunt": 2.131,
           "capturesByTurn": [
             0,
             0,
-            2,
             3,
-            5,
-            5,
-            10,
-            5
+            6,
+            6,
+            8,
+            6,
+            6
           ],
+          "netAccuracy": 0.005396527451900516,
           "bySpawn": [
-            0.024,
+            0.02,
             0.004,
             0,
             0.004,
-            0.016,
+            0.028,
             0.004,
-            0.064,
-            0.004
+            0.08,
+            0
           ]
         },
         {
           "policy": "yellow-follower",
-          "captureRate": 0.8765,
-          "meanTurns": 6.329150028522533,
-          "lastThreeTurnsShare": 0.6577296063890473,
-          "netsPerHunt": 0.8,
+          "captureRate": 0.862,
+          "meanTurns": 6.344547563805104,
+          "lastThreeTurnsShare": 0.669953596287703,
+          "netsPerHunt": 0.8035,
           "capturesByTurn": [
             0,
             0,
-            128,
-            83,
-            389,
-            203,
-            384,
-            566
+            126,
+            80,
+            363,
+            204,
+            407,
+            544
           ],
+          "netAccuracy": 0.85065339141257,
           "bySpawn": [
-            0.948,
-            0.92,
-            0.604,
-            0.892,
-            0.94,
-            0.848,
-            0.928,
-            0.932
+            0.904,
+            0.912,
+            0.524,
+            0.88,
+            0.924,
+            0.872,
+            0.936,
+            0.944
           ]
         },
         {
           "policy": "deaf@0.5",
-          "captureRate": 0.3595,
-          "meanTurns": 5.742698191933241,
-          "lastThreeTurnsShare": 0.6620305980528511,
-          "netsPerHunt": 2.2565,
+          "captureRate": 0.3545,
+          "meanTurns": 5.743300423131171,
+          "lastThreeTurnsShare": 0.689703808180536,
+          "netsPerHunt": 2.2625,
           "capturesByTurn": [
             0,
             0,
             0,
-            136,
-            107,
-            304,
-            150,
-            22
+            125,
+            95,
+            344,
+            127,
+            18
           ],
+          "netAccuracy": 0.10806629834254143,
           "bySpawn": [
-            0.92,
-            0.044,
+            0.912,
+            0.048,
             0,
             0.92,
-            0.468,
+            0.476,
             0,
-            0.524,
+            0.48,
             0
           ]
         },
         {
           "policy": "deduction@0.5",
-          "captureRate": 0.757,
-          "meanTurns": 6.378467635402906,
-          "lastThreeTurnsShare": 0.7457067371202114,
-          "netsPerHunt": 1.9605,
+          "captureRate": 0.7575,
+          "meanTurns": 6.359075907590759,
+          "lastThreeTurnsShare": 0.7386138613861386,
+          "netsPerHunt": 1.9525,
           "capturesByTurn": [
             0,
             0,
             0,
-            81,
-            304,
-            353,
-            513,
-            263
+            83,
+            313,
+            352,
+            511,
+            256
           ],
+          "netAccuracy": 0.3546734955185659,
           "bySpawn": [
             0.472,
-            0.856,
-            0.864,
-            0.852,
-            0.348,
             0.86,
-            0.856,
-            0.948
+            0.912,
+            0.816,
+            0.332,
+            0.884,
+            0.82,
+            0.964
+          ]
+        },
+        {
+          "policy": "deduction@0.8",
+          "captureRate": 0.7615,
+          "meanTurns": 6.439264609323703,
+          "lastThreeTurnsShare": 0.7767564018384767,
+          "netsPerHunt": 1.8985,
+          "capturesByTurn": [
+            0,
+            0,
+            0,
+            43,
+            297,
+            402,
+            510,
+            271
+          ],
+          "netAccuracy": 0.3460626810639979,
+          "bySpawn": [
+            0.472,
+            0.86,
+            0.912,
+            0.772,
+            0.332,
+            0.884,
+            0.888,
+            0.972
           ]
         }
       ],
+      "paired": {
+        "both": 1296,
+        "onlyFollower": 428,
+        "onlyDeduction": 219,
+        "neither": 57
+      },
       "openings": [
         {
           "cell": 40,
-          "captureRate": 0.756
+          "captureRate": 0.74
         },
         {
           "cell": 48,
-          "captureRate": 0.796
+          "captureRate": 0.798
         },
         {
           "cell": 49,
-          "captureRate": 0.83
+          "captureRate": 0.846
         },
         {
           "cell": 56,
-          "captureRate": 0.6
+          "captureRate": 0.546
         },
         {
           "cell": 57,
-          "captureRate": 0.796
+          "captureRate": 0.798
         },
         {
           "cell": 58,
-          "captureRate": 0.788
+          "captureRate": 0.804
         }
       ]
     }
@@ -440,52 +554,52 @@
         {
           "hunter": "random",
           "captureRate": 0.019,
-          "meanTurns": 6.2631578947368425,
+          "meanTurns": 6.447368421052632,
           "lastThreeTurnsShare": 0.7368421052631579,
-          "netsPerHunt": 2.1445,
+          "netsPerHunt": 2.134,
           "capturesByTurn": [
             0,
             0,
-            3,
-            2,
+            1,
+            4,
             5,
-            8,
-            12,
-            8
+            9,
+            5,
+            14
           ]
         },
         {
           "hunter": "yellow-follower",
-          "captureRate": 0.767,
-          "meanTurns": 6.970013037809648,
-          "lastThreeTurnsShare": 0.8200782268578879,
-          "netsPerHunt": 0.6105,
+          "captureRate": 0.7535,
+          "meanTurns": 7.027206370272063,
+          "lastThreeTurnsShare": 0.8394160583941606,
+          "netsPerHunt": 0.627,
           "capturesByTurn": [
             0,
             0,
             0,
             0,
-            276,
-            249,
-            254,
-            755
+            242,
+            236,
+            268,
+            761
           ]
         },
         {
           "hunter": "deduction",
-          "captureRate": 0.6395,
-          "meanTurns": 7.4323690383111805,
+          "captureRate": 0.641,
+          "meanTurns": 7.407176287051482,
           "lastThreeTurnsShare": 1,
-          "netsPerHunt": 2.637,
+          "netsPerHunt": 2.62,
           "capturesByTurn": [
             0,
             0,
             0,
             0,
             0,
-            241,
-            244,
-            794
+            255,
+            250,
+            777
           ]
         }
       ]
@@ -495,53 +609,53 @@
       "vs": [
         {
           "hunter": "random",
-          "captureRate": 0.022,
-          "meanTurns": 6.5227272727272725,
-          "lastThreeTurnsShare": 0.8636363636363636,
-          "netsPerHunt": 2.137,
+          "captureRate": 0.0315,
+          "meanTurns": 5.873015873015873,
+          "lastThreeTurnsShare": 0.6031746031746031,
+          "netsPerHunt": 2.127,
           "capturesByTurn": [
             0,
             0,
-            1,
             4,
-            1,
             12,
-            17,
-            9
+            9,
+            14,
+            11,
+            13
           ]
         },
         {
           "hunter": "yellow-follower",
-          "captureRate": 0.6965,
-          "meanTurns": 6.536970567121321,
-          "lastThreeTurnsShare": 0.7372577171572147,
-          "netsPerHunt": 0.6075,
+          "captureRate": 0.696,
+          "meanTurns": 6.5136494252873565,
+          "lastThreeTurnsShare": 0.7370689655172413,
+          "netsPerHunt": 0.6165,
           "capturesByTurn": [
             0,
             0,
-            33,
-            126,
-            207,
-            236,
-            276,
-            515
+            28,
+            122,
+            216,
+            264,
+            265,
+            497
           ]
         },
         {
           "hunter": "deduction",
-          "captureRate": 0.71,
-          "meanTurns": 6.580985915492958,
-          "lastThreeTurnsShare": 0.8408450704225352,
-          "netsPerHunt": 2.0795,
+          "captureRate": 0.7115,
+          "meanTurns": 6.52635277582572,
+          "lastThreeTurnsShare": 0.8222066057624736,
+          "netsPerHunt": 2.0425,
           "capturesByTurn": [
             0,
             0,
             0,
-            16,
-            210,
-            445,
-            431,
-            318
+            22,
+            231,
+            456,
+            404,
+            310
           ]
         }
       ]
@@ -551,53 +665,53 @@
       "vs": [
         {
           "hunter": "random",
-          "captureRate": 0.054,
-          "meanTurns": 6.5,
-          "lastThreeTurnsShare": 0.7777777777777778,
-          "netsPerHunt": 2.1265,
+          "captureRate": 0.0595,
+          "meanTurns": 6.428571428571429,
+          "lastThreeTurnsShare": 0.7394957983193278,
+          "netsPerHunt": 2.12,
           "capturesByTurn": [
             0,
             0,
-            2,
-            7,
+            4,
+            12,
             15,
             27,
-            25,
-            32
+            20,
+            41
           ]
         },
         {
           "hunter": "yellow-follower",
-          "captureRate": 0.601,
-          "meanTurns": 6.259567387687188,
-          "lastThreeTurnsShare": 0.7254575707154742,
-          "netsPerHunt": 0.592,
+          "captureRate": 0.5985,
+          "meanTurns": 6.323308270676692,
+          "lastThreeTurnsShare": 0.7326649958228906,
+          "netsPerHunt": 0.615,
           "capturesByTurn": [
             0,
             0,
             0,
-            223,
-            107,
-            338,
-            203,
-            331
+            219,
+            101,
+            310,
+            208,
+            359
           ]
         },
         {
           "hunter": "deduction",
-          "captureRate": 0.4015,
-          "meanTurns": 5.75840597758406,
-          "lastThreeTurnsShare": 0.6089663760896638,
-          "netsPerHunt": 2.1915,
+          "captureRate": 0.4025,
+          "meanTurns": 5.730434782608696,
+          "lastThreeTurnsShare": 0.6062111801242236,
+          "netsPerHunt": 2.1795,
           "capturesByTurn": [
             0,
             0,
             0,
-            85,
-            229,
-            375,
-            23,
-            91
+            91,
+            226,
+            380,
+            25,
+            83
           ]
         }
       ]
@@ -607,10 +721,10 @@
       "vs": [
         {
           "hunter": "random",
-          "captureRate": 0.0005,
-          "meanTurns": 7,
+          "captureRate": 0.001,
+          "meanTurns": 7.5,
           "lastThreeTurnsShare": 1,
-          "netsPerHunt": 2.1185,
+          "netsPerHunt": 2.1395,
           "capturesByTurn": [
             0,
             0,
@@ -619,15 +733,15 @@
             0,
             0,
             1,
-            0
+            1
           ]
         },
         {
           "hunter": "yellow-follower",
-          "captureRate": 0.538,
-          "meanTurns": 7.508364312267658,
+          "captureRate": 0.5295,
+          "meanTurns": 7.5108593012275735,
           "lastThreeTurnsShare": 1,
-          "netsPerHunt": 0.467,
+          "netsPerHunt": 0.479,
           "capturesByTurn": [
             0,
             0,
@@ -635,25 +749,25 @@
             0,
             0,
             0,
-            529,
-            547
+            518,
+            541
           ]
         },
         {
           "hunter": "deduction",
-          "captureRate": 0.774,
-          "meanTurns": 7.18733850129199,
+          "captureRate": 0.777,
+          "meanTurns": 7.169240669240669,
           "lastThreeTurnsShare": 1,
-          "netsPerHunt": 2.371,
+          "netsPerHunt": 2.3545,
           "capturesByTurn": [
             0,
             0,
             0,
             0,
             0,
-            239,
-            780,
-            529
+            255,
+            781,
+            518
           ]
         }
       ]
@@ -663,53 +777,53 @@
       "vs": [
         {
           "hunter": "random",
-          "captureRate": 0.023,
-          "meanTurns": 6.5,
-          "lastThreeTurnsShare": 0.7608695652173914,
-          "netsPerHunt": 2.115,
+          "captureRate": 0.0285,
+          "meanTurns": 6.4035087719298245,
+          "lastThreeTurnsShare": 0.7192982456140351,
+          "netsPerHunt": 2.136,
           "capturesByTurn": [
             0,
             0,
             1,
-            3,
             7,
-            11,
-            9,
-            15
+            8,
+            7,
+            20,
+            14
           ]
         },
         {
           "hunter": "yellow-follower",
-          "captureRate": 0.7,
-          "meanTurns": 6.5321428571428575,
-          "lastThreeTurnsShare": 0.725,
-          "netsPerHunt": 0.6145,
+          "captureRate": 0.678,
+          "meanTurns": 6.553097345132743,
+          "lastThreeTurnsShare": 0.7367256637168141,
+          "netsPerHunt": 0.627,
           "capturesByTurn": [
             0,
             0,
-            41,
-            88,
-            256,
-            247,
-            236,
-            532
+            42,
+            87,
+            228,
+            219,
+            282,
+            498
           ]
         },
         {
           "hunter": "deduction",
-          "captureRate": 0.685,
-          "meanTurns": 6.556934306569343,
-          "lastThreeTurnsShare": 0.8437956204379562,
-          "netsPerHunt": 2.0925,
+          "captureRate": 0.6995,
+          "meanTurns": 6.576125804145819,
+          "lastThreeTurnsShare": 0.8441744102930665,
+          "netsPerHunt": 2.0695,
           "capturesByTurn": [
             0,
             0,
             0,
-            21,
-            193,
-            433,
-            448,
-            275
+            13,
+            205,
+            454,
+            417,
+            310
           ]
         }
       ]

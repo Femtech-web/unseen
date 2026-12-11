@@ -1,5 +1,6 @@
 import { JsonRpcProvider, Transaction, type TransactionReceipt, type Wallet } from 'ethers';
 import { SEPOLIA } from '../../config';
+import { timed } from './waits';
 
 const providers = SEPOLIA.rpcUrls.map((url) => new JsonRpcProvider(url, SEPOLIA.chainId, { staticNetwork: true, batchMaxCount: 1 }));
 
@@ -43,7 +44,11 @@ export class Sender {
     return balance >= gas * fees.maxFeePerGas;
   }
 
-  async send(to: string, data: string, gasLimit: bigint, onSent?: (hash: string) => void): Promise<TransactionReceipt> {
+  send(to: string, data: string, gasLimit: bigint, onSent?: (hash: string) => void): Promise<TransactionReceipt> {
+    return timed('tx', () => this.sendNow(to, data, gasLimit, onSent));
+  }
+
+  private async sendNow(to: string, data: string, gasLimit: bigint, onSent?: (hash: string) => void): Promise<TransactionReceipt> {
     const [fees, nonce] = await Promise.all([liveFees(), this.nextNonce()]);
     const signed = await this.wallet.signTransaction({
       type: 2,

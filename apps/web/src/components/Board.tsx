@@ -6,11 +6,11 @@ import { cn } from '../ui/cn';
 import { bandOf, cellName } from '../words';
 
 const STAMP = { cold: 'bg-cold', cool: 'bg-cool', warm: 'bg-warm', hot: 'bg-hot' } as const;
-const NET = 'shadow-[inset_0_0_0_2px_var(--color-ink)] bg-[repeating-linear-gradient(45deg,rgb(17_17_16/0.1)_0_3px,transparent_3px_7px)]';
-const NET_EMPTY = 'shadow-[inset_0_0_0_2px_var(--color-ink-3)] bg-[repeating-linear-gradient(45deg,rgb(17_17_16/0.05)_0_3px,transparent_3px_7px)]';
+const NET = 'shadow-[inset_0_0_0_2px_var(--color-ink)] bg-[repeating-linear-gradient(45deg,color-mix(in_srgb,var(--color-ink)_10%,transparent)_0_3px,transparent_3px_7px)]';
+const NET_EMPTY = 'shadow-[inset_0_0_0_2px_var(--color-ink-3)] bg-[repeating-linear-gradient(45deg,color-mix(in_srgb,var(--color-ink)_5%,transparent)_0_3px,transparent_3px_7px)]';
 const PLANNED = 'shadow-[inset_0_0_0_2px_var(--color-ink)]';
 /** Where you can go: a dot in the middle, as in chess apps. Hover only darkens it. */
-const REACH = 'shadow-[inset_0_0_0_1.5px_rgb(17_17_16/0.32)]';
+const REACH = 'shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--color-ink)_32%,transparent)]';
 const REACH_DOT =
   "after:size-[22%] after:rounded-full after:bg-ink/35 after:transition-[transform,background-color] after:duration-150 after:content-[''] hover:after:scale-130 hover:after:bg-ink";
 const RING =

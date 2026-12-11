@@ -3,7 +3,7 @@ import { AbiCoder, Interface, Wallet, decodeBase64, encodeBase64, getBytes, hexl
 import { SEPOLIA } from '../../config';
 import type { TurnOutcome, TurnStage, Verdict } from '../types';
 import { Sender, race } from './chain';
-import { clearValue, openPublic, readClue, relayer, type Opened } from './fhe';
+import { afterCompute, clearValue, openPublic, readClue, relayer, type Opened } from './fhe';
 import { ensureGas, guestWallet } from './wallet';
 
 export const getaway = new Interface([
@@ -343,6 +343,7 @@ export class ChaseSession {
   readonly sender = new Sender(guestWallet());
   private outcomes: TurnOutcome[];
   private legal: Promise<Settled> | null = null;
+  private gas: Promise<void> | null = null;
   private lastTurn: Promise<Settled> | null = null;
   private inFlight: InFlight | null = null;
 
@@ -364,21 +365,30 @@ export class ChaseSession {
   }
 
   /**
-   * Everything the next turn needs, fetched while the hunter reads the rules: gas and the SDK, then the legality
-   * proof before turn 1, or the turns this browser missed when it comes back. False: the route breaks the rules.
+   * Everything the next turn needs, fetched while the hunter reads the rules: the SDK and the legality proof
+   * before turn 1, or the turns this browser missed when it comes back. False: the route breaks the rules.
+   * A new hunter's gas arrives in the background: the hunt can start before it lands, only turn 1 waits for it.
    */
   async prepare(info: ChaseInfo): Promise<boolean> {
     void relayer().catch(() => undefined);
     if (info.status !== 'sealed') {
-      await Promise.all([ensureGas(this.sender, CHASE_GAS), this.catchUp(info)]);
+      await Promise.all([this.funded(), this.catchUp(info)]);
       return true;
     }
+    void this.funded().catch(() => undefined);
     this.legal ??= legalOf(info).then(({ legal, proof }) => ({ hit: legal, proof }));
     this.legal.catch(() => {
       this.legal = null;
     });
-    const [, legal] = await Promise.all([ensureGas(this.sender, CHASE_GAS), this.legal]);
-    return legal.hit;
+    return (await this.legal).hit;
+  }
+
+  private funded(): Promise<void> {
+    this.gas ??= ensureGas(this.sender, CHASE_GAS);
+    this.gas.catch(() => {
+      this.gas = null;
+    });
+    return this.gas;
   }
 
   /** After a reload: turns the chain has that this browser did not record. */
@@ -427,7 +437,7 @@ export class ChaseSession {
         if (this.lastTurn) this.lastTurn = this.lastTurn.catch(() => this.settle(this.outcomes.length - 1));
         const ready = first ? this.legal : this.lastTurn;
         if (!ready) throw new Error('The chase is not ready yet.');
-        const proof = (await ready).proof;
+        const [{ proof }] = await Promise.all([ready, this.funded()]);
         const seatSig = first ? await this.seatSig() : '0x';
         flight.receipt = await this.sender.send(
           SEPOLIA.getaway,
@@ -444,6 +454,7 @@ export class ChaseSession {
     const played = eventOf(flight.receipt, 'TurnPlayed');
     const turn = Number(played.turn);
     onStage('listening');
+    await afterCompute();
     this.lastTurn = this.settle(turn - 1, played.hit as string);
     let outcome: TurnOutcome;
     if (action === 'scan') {

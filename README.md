@@ -34,7 +34,7 @@ Built on the Zama Protocol (FHEVM) for Sepolia, for the Zama Developer Program M
 | Cheating moves are rejected onchain | [17 real attack attempts](docs/results/sepolia-rejections-2026-11-29.json), 0 got through: 14 reverted onchain with the contract's reason, and 3 decryptions refused by Zama's relayer. Rerun with `make attack-sepolia` |
 | It breaks if made public | `GlassArena` has the same rules in plaintext. A bot that reads its storage catches the target 25 times out of 25 |
 | Hidden state does not change gas | `make test`: identical execution gas and FHE cost for identical public moves, on all 3 levels |
-| Skill beats luck | `make sim`: careful play wins 100 / 89 / 73% by level; play that ignores the clues 38 / 34 / 37%; random play 1–2%. `make skill` adds a player who only follows the yellow squares and the in-game hints (88 / 84 / 88%) and Getaway, where a random hunter catches 0–5% of routes and careful hunters 40–77%, depending on how the route was planned ([results](docs/results/skill-2026-12-11.json)) |
+| Skill beats luck | `make skill` (paired runs, the same hideouts and draws for every player type): random play catches 1–2%, play that ignores the clues 35–38%, a player who follows the yellow squares and hints 85–88%, a deduction bot 76–100% by level. In Getaway a random hunter catches 0–6% of routes and careful hunters 40–78% ([balance](docs/concept.md#rules-v3-all-three-levels-paired-runs-2026-12-11)) |
 | Every finished getaway followed its rules | `node examiner/getaway.mjs --all`: a second independent examiner, written from the [Getaway spec](docs/getaway-spec.md). It recomputes each chase ID, verifies the seat signature, and replays every audited record. On 2026-12-02: 48 chases, 0 failed checks (7 replayed from their signed records). `--self-test` forges each signed value in turn: 63 of 63 forged clues, hits and legality bits caught |
 | Getaway cannot be cheated or read | [25 attacks and 6 forbidden decryptions](docs/results/getaway-sepolia-2026-12-02.json) against the live contract, 0 got through: cloning a sealed route, stealing or front-running the seat, replayed and foreign proofs, tampered audits, moves out of reach. Rerun with `npx hardhat run scripts/getaway-sepolia.ts --network sepolia` |
 | Sealing costs the same whatever the route | [24 live seals](docs/results/getaway-seal-gas-sepolia-2026-12-02.json): 3 routes, under fresh seats and fresh encryptions |
@@ -61,11 +61,13 @@ A server can hide a moving target too. What it cannot offer is a hidden state th
 - **Every clue is private, and every clue is checked.** Your clue is decrypted for you alone. When the hunt ends, the whole record (spawn, every random draw, every clue, every position) is opened, checked against Zama's signatures, and re-run onchain.
 - **A friend can be the secret.** In Getaway, one player's plan is the hidden state: sealed in their browser, checked for legality without being read, answered turn by turn while they are offline.
 - **Built for people who do not use crypto:**
-  - a guided first hunt;
+  - a guided first hunt that teaches both actions, Step and Net, by playing them;
+  - short tips the first time you plan a getaway, hunt a friend or watch your own getaway;
   - one tap per turn;
   - yellow squares showing where it can still be;
   - a free guest pass instead of a wallet;
-  - a reveal that tells the story of the chase.
+  - a reveal that tells the story of the chase, and says who could see what;
+  - six languages (English, Vietnamese, Korean, Simplified Chinese, Spanish, French), picked from the browser and changeable at any time.
 
 ## Measured
 
@@ -82,7 +84,7 @@ A server can hide a moving target too. What it cannot offer is a hidden state th
   At today's fees a hunt costs about 0.00003 test ETH, paid by the game's gas drip ([ADR 002](docs/adr/002-gasless-play.md)).
 - **Getaway, on Sepolia:**
   - the link appears 1 s after "Seal", when the route was encrypted while the sender reviewed it;
-  - a turn takes a median 13 s;
+  - a turn takes a median 13 s (Dec 1); on Dec 11 the browser measured 3.0 s to the receipt and 6.2 s more to the clue, and in a 24-turn A/B, asking for the clue 1.2 s after the receipt brought it in a median 4.7 s after the receipt, against 5.7 s when asked at once ([speed.md](docs/speed.md));
   - from the last turn to the reveal takes 20–35 s.
 
   Gas:
@@ -121,6 +123,7 @@ Every finding is in [playtest.md](docs/playtest.md).
 - **Randomness:** the draws are proven to be used correctly, but not proven to be unbiased. The examiner reports their frequencies across hunts.
 - **Public by design:** the hunter's path, whether each step found it, and net results.
 - **Speed:** every turn waits for a Sepolia block (about 12 s), and a hunt has up to 8 turns.
+- **Translations:** the five non-English languages have not yet been reviewed by native speakers.
 - **Getaway's sender knows the route.** They can work out every clue the hunter hears, and could simply tell them. That is fine for a game between friends; scoring across players would need more ([design](docs/getaway-design.md#what-getaway-is-and-what-it-claims)).
 - **Not audited.** Testnet only.
 

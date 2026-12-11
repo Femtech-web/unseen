@@ -1,5 +1,49 @@
 # Speed: what a player waits for on Sepolia, and how we remove it
 
+## Getaway turns, measured in the browser (live Sepolia, 2026-12-11)
+
+The app now records every wait a player sits through (`engine/live/waits.ts`): each transaction, each gas top-up, the
+SDK start-up, and every relayer call with each attempt's length and ending (answered, refused, or cut off at 20 s).
+"Copy my results" and the Getaway playtest answers carry them, so testers' phones report where their time went.
+
+Three full chases on the production build (24 turns, two fresh browsers each):
+
+| Wait | Median | Notes |
+|---|---|---|
+| Turn transaction, send to receipt | 3.0 s | 1.7–14 s: a turn sometimes misses a block |
+| Receipt to the private clue | 6.2 s | 3.5–6.5 s; the hit proof runs alongside (6.0 s) |
+| A first-time hunter, link to "Start the hunt" | 14–26 s | Mostly the gas top-up (12 s) |
+| A first-time sender, "Seal" to link | 6–19 s | 19 s when the gas top-up was still under way |
+
+No relayer attempt hung or was cut off in these chases. The 78 s turn seen earlier the same day on the dev server did
+not recur; the records will show the next one.
+
+**The relayer polls.** A decryption is a relayer job, and the SDK asks for its result when the relayer says to
+(`Retry-After`, about 3 s apart). Asked for the moment the receipt arrives, the job often misses the first poll,
+because Zama's coprocessors are still computing the turn's ciphertexts, and the answer comes a poll later.
+[`decrypt-timing.ts`](../contracts/evm/scripts/experiments/decrypt-timing.ts) played 24 live turns that alternated
+asking at once and asking 1.2 s later, with the app's exact relayer calls
+([results](results/decrypt-timing-sepolia-2026-12-11.json)):
+
+| Asked | Clue, receipt to answer | Hit proof, receipt to answer |
+|---|---|---|
+| At once | median 5.7 s (3.5 or 5.7 s) | median 5.5 s |
+| 1.2 s later | median 4.7 s (4.65–4.91 s, 12 of 12) | median 4.5 s |
+
+A second run raced the receipt across both of the app's RPC nodes, exactly as the browser does, over 16 turns
+([results](results/decrypt-timing-sepolia-2026-12-11-raced.json)): asked at once, the clue came a median 5.3 s after
+the receipt; asked 1.2 s later, 4.4 s. Two of the eight delayed turns still missed the first poll (6.6 s).
+
+So both modes now wait 1.2 s before asking (`afterCompute` in `engine/live/fhe.ts`): about a second off a typical
+turn, not a guarantee. One full chase in the browser afterwards, while Sepolia was slow (turns took 13–21 s to
+land), showed no gain: its clues split between 4.6 and 7.3 s after the receipt. The wait records from playtests
+will show which holds. Asking sooner than the relayer says would only load Zama's service, so we do not.
+
+**Waits nobody needs to sit through.** Gas top-ups now start when the waiting is free: when a sender opens the
+planner, when a first-time player starts the guided hunt, and in the background while a friend reads the chase's
+rules (only their first turn waits for it). While a Getaway turn confirms, the hunter can mark where they will go
+next, as in Solo Hunt.
+
 ## Rules v3 (live Sepolia, 2026-11-29)
 
 v3 changes:

@@ -122,9 +122,10 @@ export function rich(key: MessageKey, vars?: Vars, tags?: Tags): ReactNode {
   return out;
 }
 
-/** Sentences one after another: Chinese runs them together, the others put a space between. */
-export const sentences = (...parts: readonly (string | false | null | undefined)[]): string =>
-  parts.filter(Boolean).join(getLocale() === 'zh-Hans' ? '' : ' ');
+/** What goes between two sentences: Chinese runs them together, the others put a space between. */
+export const gap = (): string => (getLocale() === 'zh-Hans' ? '' : ' ');
+
+export const sentences = (...parts: readonly (string | false | null | undefined)[]): string => parts.filter(Boolean).join(gap());
 
 /** Dates and times in the reader's language. */
 export const formatWhen = (date: Date, options: Intl.DateTimeFormatOptions): string => date.toLocaleString(getLocale(), options);

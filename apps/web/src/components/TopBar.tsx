@@ -4,6 +4,7 @@ import { GAME, docUrl } from '../config';
 import { LANGUAGE_NAMES, READY, rich, setLocale, t, useLocale, type Locale } from '../i18n';
 import { cn } from '../ui/cn';
 import { badge, button, iconButton, link } from '../ui/styles';
+import { setTheme, useTheme } from '../ui/theme';
 import { resetTips } from '../ui/tips';
 import { BAND } from '../words';
 
@@ -26,6 +27,27 @@ export function EyeIcon() {
       <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
       <circle cx="12" cy="12" r="3" />
     </svg>
+  );
+}
+
+/** Light or dark: the icon shows the theme a tap switches to. */
+export function ThemeToggle() {
+  useLocale();
+  const theme = useTheme();
+  const next = theme === 'dark' ? 'light' : 'dark';
+  return (
+    <button type="button" className={iconButton} aria-label={t(next === 'dark' ? 'common.toDark' : 'common.toLight')} onClick={() => setTheme(next)}>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        {next === 'dark' ? (
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+        ) : (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </>
+        )}
+      </svg>
+    </button>
   );
 }
 
@@ -64,7 +86,7 @@ function Help({ onClose, onReplayTour }: { onClose: () => void; onReplayTour: ((
   }, [onClose]);
   return (
     <div
-      className="fixed inset-0 z-20 flex items-end justify-center bg-ink/35"
+      className="fixed inset-0 z-20 flex items-end justify-center bg-shade/45"
       role="dialog"
       aria-modal="true"
       aria-labelledby="help-title"
@@ -133,6 +155,10 @@ function Help({ onClose, onReplayTour }: { onClose: () => void; onReplayTour: ((
               <LanguagePicker />
             </div>
           )}
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <span className="text-[15px] font-semibold">{t('common.theme')}</span>
+            <ThemeToggle />
+          </div>
           <a className={cn(link(), 'self-center')} href={docUrl('docs/trust-model.md')} target="_blank" rel="noreferrer">
             {t('help.fair')}
           </a>
@@ -163,7 +189,7 @@ export function TopBar(p: Props) {
   const mark = (
     <>
       <span
-        className="grid size-6.5 place-items-center rounded-lg bg-yellow after:size-2 after:rounded-full after:bg-ink after:content-['']"
+        className="grid size-6.5 place-items-center rounded-lg bg-yellow after:size-2 after:rounded-full after:bg-on-yellow after:content-['']"
         aria-hidden="true"
       />
       {GAME.name}
@@ -185,6 +211,7 @@ export function TopBar(p: Props) {
         {p.badge && <span className={cn(badge(p.badge.live), 'truncate')}>{p.badge.text}</span>}
         {p.children}
         {p.language && <LanguagePicker />}
+        {p.language && <ThemeToggle />}
         <button type="button" className={iconButton} aria-label={t('common.help')} onClick={() => setHelp(true)}>
           <span aria-hidden="true" className="font-bold">
             ?

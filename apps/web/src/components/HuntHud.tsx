@@ -2,7 +2,7 @@ import { has, netMask, type Action, type Cell, type Level, type Mask } from '@bl
 import { useEffect, useState } from 'react';
 import type { TurnOutcome } from '../engine/types';
 import type { Model } from '../hunt/useHunt';
-import { sentences, t, useLocale, type MessageKey, type Vars } from '../i18n';
+import { gap, sentences, t, useLocale, type MessageKey, type Vars } from '../i18n';
 import { cn } from '../ui/cn';
 import { clue, clueLine, clueWaiting, clueWord, elapsed, hint as hintClass, link, segment, segmentNote, segmented, shimmer } from '../ui/styles';
 import { bandOf } from '../words';
@@ -103,9 +103,9 @@ function describe(last: TurnOutcome, outcomes: readonly TurnOutcome[], level: Le
     <>
       <span className={clueWord(band.cls)}>{band.word}</span>
       <span className={clueLine}>
-        {trend && `${trend} `}
+        {trend && trend + gap()}
         <strong>{band.range}</strong>
-        {heard && ` ${t('clue.heard')}`}
+        {heard && gap() + t('clue.heard')}
       </span>
     </>
   );
@@ -200,14 +200,14 @@ export function ActionBar(p: ActionProps) {
 export function Coach({ step, total, text, onSkip, skipLabel }: { step?: number; total?: number; text: string; onSkip: () => void; skipLabel?: string | undefined }) {
   useLocale();
   return (
-    <div className="flex items-start gap-3 rounded-card bg-ink px-4 py-3.5 text-[15px] leading-[1.45] text-white" role="status" aria-live="polite">
+    <div className="flex items-start gap-3 rounded-card bg-ink px-4 py-3.5 text-[15px] leading-[1.45] text-bg" role="status" aria-live="polite">
       {step !== undefined && total !== undefined && (
-        <span className="mt-0.5 flex-none rounded-full bg-yellow px-2 py-0.5 text-[12px] font-bold text-ink">
+        <span className="mt-0.5 flex-none rounded-full bg-yellow px-2 py-0.5 text-[12px] font-bold text-on-yellow">
           {step}/{total}
         </span>
       )}
       <span>{text}</span>
-      <button type="button" className={cn(link('text-[#c9c9c2]'), 'ml-auto flex-none')} onClick={onSkip}>
+      <button type="button" className={cn(link('text-bg/70'), 'ml-auto flex-none')} onClick={onSkip}>
         {skipLabel ?? t('common.skip')}
       </button>
     </div>

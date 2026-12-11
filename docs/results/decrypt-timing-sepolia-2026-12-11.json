@@ -1,0 +1,554 @@
+{
+  "network": "sepolia",
+  "arena": "0xd443F20568719b44D112621E8c2144fAa51d828C",
+  "hunter": "0x1145d08542C074240Db201806E3c3202361fF990",
+  "summary": {
+    "delayMs": 1200,
+    "turns": 24,
+    "allCluesTrue": true,
+    "medianMs": {
+      "immediateClue": 5737,
+      "delayedClue": 4724,
+      "immediateProof": 5485,
+      "delayedProof": 4533
+    }
+  },
+  "turns": [
+    {
+      "chase": "11510738813002132615",
+      "turn": 1,
+      "delayed": true,
+      "txMs": 15178,
+      "clueMs": 4688,
+      "proofMs": 4420,
+      "clueAttempts": [
+        {
+          "ms": 3486,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 3216,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0xfe353fcbe5d1c14e44712f8dd1d9a7bba4ef35f30d595740a5c3ac9bae35ea7d"
+    },
+    {
+      "chase": "11510738813002132615",
+      "turn": 2,
+      "delayed": false,
+      "txMs": 7155,
+      "clueMs": 3624,
+      "proofMs": 5571,
+      "clueAttempts": [
+        {
+          "ms": 3624,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 5570,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x733c10f41d0c87818a2c391b1dbe7081ed3b57aac4c9b9bdecd798862edcea0d"
+    },
+    {
+      "chase": "11510738813002132615",
+      "turn": 3,
+      "delayed": true,
+      "txMs": 5949,
+      "clueMs": 4912,
+      "proofMs": 6697,
+      "clueAttempts": [
+        {
+          "ms": 3712,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 5495,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0xeb7fbee2c193da0ee41ca053eef4d46a23ef57acf6bc808b4c7792fead85114d"
+    },
+    {
+      "chase": "11510738813002132615",
+      "turn": 4,
+      "delayed": false,
+      "txMs": 6015,
+      "clueMs": 3569,
+      "proofMs": 3407,
+      "clueAttempts": [
+        {
+          "ms": 3569,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 3405,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0xf0c0ca0d7a43ac788e8dbe8bbaa09b1fef98ed4c15c45503268c36b15ec9ddbd"
+    },
+    {
+      "chase": "11510738813002132615",
+      "turn": 5,
+      "delayed": true,
+      "txMs": 6902,
+      "clueMs": 4778,
+      "proofMs": 6877,
+      "clueAttempts": [
+        {
+          "ms": 3576,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 5673,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0xc2c3afa04478d9e3f8dc633af928ff620ecd10cb3678fd01ecc8ac2bad1aa72e"
+    },
+    {
+      "chase": "11510738813002132615",
+      "turn": 6,
+      "delayed": false,
+      "txMs": 6031,
+      "clueMs": 5737,
+      "proofMs": 5618,
+      "clueAttempts": [
+        {
+          "ms": 5737,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 5617,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x8d615ca7ff41546030b48bef9ba7b739a0a292ac28b3a93aee539f2f2fd7cc04"
+    },
+    {
+      "chase": "11510738813002132615",
+      "turn": 7,
+      "delayed": true,
+      "txMs": 7137,
+      "clueMs": 4829,
+      "proofMs": 4568,
+      "clueAttempts": [
+        {
+          "ms": 3628,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 3365,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x560718adfad9427ef962a399e1219ecb4e21afa8b5b0b6486683e59723139aba"
+    },
+    {
+      "chase": "11510738813002132615",
+      "turn": 8,
+      "delayed": false,
+      "txMs": 5946,
+      "clueMs": 5843,
+      "proofMs": 5682,
+      "clueAttempts": [
+        {
+          "ms": 5843,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 5680,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x25c3f9caf5b276c107d34f7b094caac785a7fa78a38b85b8e93ee195babf85ca"
+    },
+    {
+      "chase": "3038343426429672403",
+      "turn": 1,
+      "delayed": true,
+      "txMs": 11786,
+      "clueMs": 4651,
+      "proofMs": 6579,
+      "clueAttempts": [
+        {
+          "ms": 3450,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 5374,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x1517a1e90ca09a145c5861703de093a0bd410b47f4f791ea98279c76a14a41ce"
+    },
+    {
+      "chase": "3038343426429672403",
+      "turn": 2,
+      "delayed": false,
+      "txMs": 5899,
+      "clueMs": 5740,
+      "proofMs": 5456,
+      "clueAttempts": [
+        {
+          "ms": 5740,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 5455,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x1e753eec65b9d5d8873cdda5cdbad870be0a564b2af5e3dd0d56ecd1f3acfc44"
+    },
+    {
+      "chase": "3038343426429672403",
+      "turn": 3,
+      "delayed": true,
+      "txMs": 5925,
+      "clueMs": 4706,
+      "proofMs": 4461,
+      "clueAttempts": [
+        {
+          "ms": 3505,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 3257,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x802e0ba460e0f1f0c65e4dc0e39557f346d4c2c815439703c19283c708dc77ae"
+    },
+    {
+      "chase": "3038343426429672403",
+      "turn": 4,
+      "delayed": false,
+      "txMs": 8360,
+      "clueMs": 5895,
+      "proofMs": 5491,
+      "clueAttempts": [
+        {
+          "ms": 5895,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 5490,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x2a9cdd06fb4101ac04fb3db94ddf741e5c9d1310bd441c9167ef9744bff56a8d"
+    },
+    {
+      "chase": "3038343426429672403",
+      "turn": 5,
+      "delayed": true,
+      "txMs": 4739,
+      "clueMs": 4724,
+      "proofMs": 4454,
+      "clueAttempts": [
+        {
+          "ms": 3523,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 3252,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0xba2220a1809a396b4df69f84acf4b9b5fe9d9df1bf521381853d3d9aa4ccf544"
+    },
+    {
+      "chase": "3038343426429672403",
+      "turn": 6,
+      "delayed": false,
+      "txMs": 7431,
+      "clueMs": 5787,
+      "proofMs": 5485,
+      "clueAttempts": [
+        {
+          "ms": 5787,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 5482,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x3c823a660ad829dfcfb2d5fdeaff0a1bac459fd636128533b3102dcc206373e6"
+    },
+    {
+      "chase": "3038343426429672403",
+      "turn": 7,
+      "delayed": true,
+      "txMs": 18093,
+      "clueMs": 4660,
+      "proofMs": 4533,
+      "clueAttempts": [
+        {
+          "ms": 3459,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 3325,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x68397fbdcb7e443830dbaf16392ee181315b61b0bb58af88753f635653f10128"
+    },
+    {
+      "chase": "3038343426429672403",
+      "turn": 8,
+      "delayed": false,
+      "txMs": 7256,
+      "clueMs": 5743,
+      "proofMs": 5441,
+      "clueAttempts": [
+        {
+          "ms": 5743,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 5440,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0xb5df9e7de71a7a03d93810866a955bad43b063518b2e43cd05f512636c89a39c"
+    },
+    {
+      "chase": "13479606794197576247",
+      "turn": 1,
+      "delayed": true,
+      "txMs": 10654,
+      "clueMs": 4691,
+      "proofMs": 4532,
+      "clueAttempts": [
+        {
+          "ms": 3489,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 3324,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x9f1c3aa5848e62d42f77d77d44c85c732ebcdf6348f6ba7aae1143d55285b6a1"
+    },
+    {
+      "chase": "13479606794197576247",
+      "turn": 2,
+      "delayed": false,
+      "txMs": 8011,
+      "clueMs": 4820,
+      "proofMs": 4450,
+      "clueAttempts": [
+        {
+          "ms": 792,
+          "end": "error"
+        },
+        {
+          "ms": 3228,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 555,
+          "end": "error"
+        },
+        {
+          "ms": 3092,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0xcfb63e253216921f73e535651e5cf490a6550fd3e669cbe50094cb95e4b79272"
+    },
+    {
+      "chase": "13479606794197576247",
+      "turn": 3,
+      "delayed": true,
+      "txMs": 7109,
+      "clueMs": 4716,
+      "proofMs": 4414,
+      "clueAttempts": [
+        {
+          "ms": 3514,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 3209,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0xa17ce50b939172dfa2df4f34a5fb518967296c6f61ae5092934d41c2b9dba101"
+    },
+    {
+      "chase": "13479606794197576247",
+      "turn": 4,
+      "delayed": false,
+      "txMs": 21329,
+      "clueMs": 3482,
+      "proofMs": 3365,
+      "clueAttempts": [
+        {
+          "ms": 3482,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 3362,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x5ef1c886c1213da67db1654e9a497f5867b89502b7ce2abf3f91f32dafa7f825"
+    },
+    {
+      "chase": "13479606794197576247",
+      "turn": 5,
+      "delayed": true,
+      "txMs": 6760,
+      "clueMs": 4729,
+      "proofMs": 4482,
+      "clueAttempts": [
+        {
+          "ms": 3528,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 3279,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x095a617bb00590b9b2b85e26df73b75fb36b66e3010f4989932fd503ef73bf47"
+    },
+    {
+      "chase": "13479606794197576247",
+      "turn": 6,
+      "delayed": false,
+      "txMs": 6853,
+      "clueMs": 5587,
+      "proofMs": 5551,
+      "clueAttempts": [
+        {
+          "ms": 5587,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 5550,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x479ca621d66bede00998c5680a6eff5038495a836e609d24ae0c4bc55c82389b"
+    },
+    {
+      "chase": "13479606794197576247",
+      "turn": 7,
+      "delayed": true,
+      "txMs": 18966,
+      "clueMs": 4815,
+      "proofMs": 4557,
+      "clueAttempts": [
+        {
+          "ms": 3614,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 3355,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0xac703e4d9cf52b3cfe9041b3b5145d5998a57b4d99b7e43ff4623e78ed609784"
+    },
+    {
+      "chase": "13479606794197576247",
+      "turn": 8,
+      "delayed": false,
+      "txMs": 7096,
+      "clueMs": 3592,
+      "proofMs": 3330,
+      "clueAttempts": [
+        {
+          "ms": 3592,
+          "end": "answer"
+        }
+      ],
+      "proofAttempts": [
+        {
+          "ms": 3328,
+          "end": "answer"
+        }
+      ],
+      "clueTrue": true,
+      "tx": "0x6f634943b3bfb568a88256b6c564ad1b3afa9200c2287ec036e3b91876355488"
+    }
+  ]
+}

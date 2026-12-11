@@ -1,4 +1,5 @@
 import type { Action, HuntStatus } from '@blackops/rules';
+import { onWait, type Wait } from './engine/live/waits';
 import type { EngineKind } from './engine/types';
 
 /** Everything a playtest needs to judge F6, kept in the tester's own browser until they export it. */
@@ -47,7 +48,11 @@ export interface Session {
   /** Hunts started from the end screen without being asked: the replay signal. */
   voluntaryReplays: number;
   tutorial?: { finished: boolean; skipped: boolean; ms?: number };
+  /** Every network wait, both modes, so pacing feedback comes with where the time went. */
+  waits?: Wait[];
 }
+
+const MAX_WAITS = 400;
 
 const KEY = 'unseen.playtest.v2';
 const uid = () => crypto.randomUUID().slice(0, 8);
@@ -83,6 +88,10 @@ class PlaytestRecorder {
   constructor() {
     this.sessions.push(this.session);
     this.flush();
+    onWait((wait) => {
+      const waits = (this.session.waits ??= []);
+      if (waits.length < MAX_WAITS) this.update(() => waits.push(wait));
+    });
   }
 
   startHunt(engine: EngineKind, guided: boolean, assist: boolean, voluntary: boolean, level: string): HuntLog {
@@ -107,6 +116,11 @@ class PlaytestRecorder {
   addFeedback(f: Omit<Feedback, 'at'>): void {
     this.session.feedback.push({ ...f, at: new Date().toISOString() });
     this.flush();
+  }
+
+  /** This visit's network waits. */
+  waits(): readonly Wait[] {
+    return this.session.waits ?? [];
   }
 
   exportJson(): string {
