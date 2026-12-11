@@ -61,13 +61,13 @@ In Getaway ([spec](getaway-spec.md), [design](getaway-design.md)), the secret is
 1. **Zama's threshold KMS.** Zama's documentation describes 13 MPC nodes run by different organizations, with no node holding the full key and decryption needing a threshold of them ([KMS overview](https://docs.zama.org/protocol/protocol/overview/kms)). If enough nodes collude, they can read anything, including the courier mid-hunt. We do not test this, and the Sepolia testnet's operator set may differ from mainnet's.
 2. **Coprocessors compute correctly.** Zama's design assumes an honest majority of coprocessors ([coprocessor overview](https://docs.zama.org/protocol/protocol/overview/coprocessor)). Coprocessors never hold the decryption key, so this assumption is about correctness, not secrecy.
    - A wrongly computed move or clue shows up in our audit as a mismatch.
-   - A biased random draw would still obey the rules, so the audit cannot catch it. Draw and spawn frequencies across all audited hunts are therefore published as a statistical check (planned: `docs/results/draws.json`).
+   - A biased random draw would still obey the rules, so the audit cannot catch it. Draw and spawn frequencies across all audited hunts are therefore published as a statistical check: the examiner's `randomness` report ([`examiner-2026-11-30.json`](results/examiner-2026-11-30.json); see [examiner.md](examiner.md) for the chi-square figures).
 3. **TFHE is secure.** It rests on lattice cryptography. We do not attack it.
 4. **The random seed is public.** It appears in the `FheRand` event. The value comes from TFHE's oblivious PRNG, so reading it needs the network key. We verified this from the coprocessor's source; we have not attacked it.
 5. **Our code.**
-   - `HuntArena` has no owner, no admin function and no upgrade path. It is not audited. Etherscan source verification is still to do before submission.
+   - `HuntArena` and `GetawayArena` have no owner, no admin function and no upgrade path. They are not audited. As of 2026-12-11 none of the three deployed contracts has its source verified on Etherscan or Sourcify; the matching source is in [`contracts/evm/contracts`](../contracts/evm/contracts).
    - The frontend shows you your own clues, so it sees what you see and nothing more.
-   - The planned gas relayer ([ADR 002](adr/002-gasless-play.md)) sees your public moves and pays for them; it holds no key that decrypts anything.
+   - The gas drip ([ADR 002](adr/002-gasless-play.md)) sends test ETH to a player's guest key when it runs low. It sees that address and nothing else, and holds no key that decrypts anything. Each guest key lives in its player's browser and signs their own moves.
 
 ## What we do not claim
 

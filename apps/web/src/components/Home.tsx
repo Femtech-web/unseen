@@ -1,11 +1,11 @@
 import { Belief, DISTRICT_ONE, LEVEL_ORDER, playTurn, startHunt, type Band, type Cell, type Level, type LevelId } from '@blackops/rules';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { GAME, REPO_URL, SEPOLIA, addressUrl } from '../config';
 import type { TurnOutcome } from '../engine/types';
-import { rich, t, useLocale, type MessageKey } from '../i18n';
+import { rich, sentences, t, useLocale, type MessageKey } from '../i18n';
 import { DEMO_STEPS, TUTORIAL_LEVEL, TUTORIAL_SCRIPT } from '../tutorial/script';
 import { cn } from '../ui/cn';
-import { button, fine, lede, link, notice, row, split, splitBoard, splitRest, splitTop, title } from '../ui/styles';
+import { button, fine, lede, link, notice, row, segment, segmented, split, splitBoard, splitRest, splitTop, title } from '../ui/styles';
 import { Board } from './Board';
 
 interface Frame {
@@ -73,13 +73,14 @@ function Demo() {
 }
 
 /** One way to play: its name, what it is, then its own controls. */
-function Mode({ name, line, children }: { name: string; line: string; children: React.ReactNode }) {
+type ModeId = 'solo' | 'getaway';
+const MODES: readonly ModeId[] = ['solo', 'getaway'];
+
+/** One way to play, shown under its tab: what it is, then its own controls. */
+function Mode({ id, line, children }: { id: ModeId; line: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-card border border-line p-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="m-0 text-[20px] font-bold tracking-[-0.02em]">{name}</h2>
-        <p className="m-0 text-[15px] leading-[1.45] text-ink-2">{line}</p>
-      </div>
+    <section id={`mode-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} className="flex flex-col gap-3 rounded-card border border-line p-4">
+      <p className="m-0 text-[15px] leading-[1.45] text-ink-2">{line}</p>
       {children}
     </section>
   );
@@ -92,6 +93,7 @@ interface Props {
   onResume: () => void;
   beaten: readonly LevelId[];
   best: Partial<Record<LevelId, number>>;
+  record: Partial<Record<LevelId, { played: number; caught: number }>>;
   level: Level;
   onLevel: (level: Level) => void;
   onGuide: () => void;
@@ -101,6 +103,15 @@ interface Props {
 
 export function Home(p: Props) {
   useLocale();
+  // Both modes are always in view as tabs, however short the screen; one card shows at a time.
+  const [mode, setMode] = useState<ModeId>('solo');
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const onTabKey = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const next = mode === 'solo' ? 'getaway' : 'solo';
+    setMode(next);
+    tabs.current[MODES.indexOf(next)]?.focus();
+  };
   return (
     <main className={cn(split, 'pt-2')}>
       <div className={splitTop}>
@@ -108,7 +119,7 @@ export function Home(p: Props) {
         <p className={lede}>{t('home.lede')}</p>
       </div>
       {/* Returning players go straight to the levels on a phone; a wide display has room for the demo beside them. */}
-      <div className={cn(splitBoard, p.guided && 'hidden lg:block')}>
+      <div className={cn(splitBoard, p.guided && 'hidden wide:block')}>
         <Demo />
       </div>
       <div className={cn(splitRest, 'gap-4.5')}>
@@ -122,69 +133,100 @@ export function Home(p: Props) {
           </div>
         )}
 
-        <Mode name={t('home.solo.name')} line={t('home.solo.line')}>
-          {!p.guided ? (
-            <>
-              <button type="button" className={button('yellow')} onClick={p.onGuide}>
-                {t('home.solo.learn')}
-              </button>
-              <button type="button" className={cn(link(), 'self-center')} onClick={p.onSkipGuide}>
-                {t('home.solo.skip')}
-              </button>
-            </>
-          ) : (
-            <>
-              <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('home.solo.levels')}>
-                {LEVEL_ORDER.map((level, i) => {
-                  const done = p.beaten.includes(level.id);
-                  const on = p.level.id === level.id;
-                  return (
-                    <button
-                      key={level.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      className={cn(
-                        'flex w-full items-start gap-3 rounded-[14px] border bg-bg p-3.5 text-left',
-                        on ? 'border-ink shadow-[0_0_0_1px_var(--color-ink)]' : 'border-line'
-                      )}
-                      onClick={() => p.onLevel(level)}
-                    >
-                      <span className={cn('grid size-7.5 flex-none place-items-center rounded-full text-[14px] font-bold', done ? 'bg-yellow text-on-yellow' : 'bg-paper')}>
-                        {done ? '✓' : i + 1}
-                      </span>
-                      <span className="flex flex-col gap-0.5">
-                        <b className="text-[15px]">{t(`level.${level.id}.name`)}</b>
-                        <span className="text-[13px] text-ink-2">{t(`level.${level.id}.short`)}</span>
-                        {on && <span className="pt-1 text-[13px] leading-[1.45] text-ink">{t(`level.${level.id}.tip`)}</span>}
-                        {p.best[level.id] !== undefined && (
-                          <span className="text-[12px] font-semibold text-yellow-ink">{t('home.solo.best', { count: p.best[level.id]! })}</span>
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <button type="button" className={button()} onClick={() => p.onPlay(false)}>
-                {t('home.solo.hunt')}
-              </button>
-              <div className={row}>
-                <button type="button" className={button('quiet')} onClick={() => p.onPlay(true)}>
-                  {t('home.solo.practice')}
-                </button>
-                <button type="button" className={button('quiet')} onClick={p.onGuide}>
-                  {t('home.solo.howTo')}
-                </button>
-              </div>
-            </>
-          )}
-        </Mode>
+        <div className={segmented} role="tablist" aria-label={t('home.modes')} onKeyDown={onTabKey}>
+          {MODES.map((m, k) => (
+            <button
+              key={m}
+              ref={(el) => {
+                tabs.current[k] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`tab-${m}`}
+              aria-selected={mode === m}
+              aria-controls={`mode-${m}`}
+              tabIndex={mode === m ? 0 : -1}
+              className={cn(segment(mode === m), 'text-[16px]')}
+              onClick={() => setMode(m)}
+            >
+              {t(`home.${m}.name`)}
+            </button>
+          ))}
+        </div>
 
-        <Mode name={t('home.getaway.name')} line={t('home.getaway.line')}>
-          <a href="/getaway" className={cn(button(p.guided ? 'yellow' : 'quiet'), 'text-center no-underline')}>
-            {t('home.getaway.plan')}
-          </a>
-        </Mode>
+        {mode === 'solo' && (
+          <Mode id="solo" line={t('home.solo.line')}>
+            {!p.guided ? (
+              <>
+                <button type="button" className={button('yellow')} onClick={p.onGuide}>
+                  {t('home.solo.learn')}
+                </button>
+                <button type="button" className={cn(link(), 'self-center')} onClick={p.onSkipGuide}>
+                  {t('home.solo.skip')}
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="flex flex-col gap-2" role="radiogroup" aria-label={t('home.solo.levels')}>
+                  {LEVEL_ORDER.map((level, i) => {
+                    const done = p.beaten.includes(level.id);
+                    const on = p.level.id === level.id;
+                    return (
+                      <button
+                        key={level.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        className={cn(
+                          'flex w-full items-start gap-3 rounded-[14px] border bg-bg p-3.5 text-left',
+                          on ? 'border-ink shadow-[0_0_0_1px_var(--color-ink)]' : 'border-line'
+                        )}
+                        onClick={() => p.onLevel(level)}
+                      >
+                        <span className={cn('grid size-7.5 flex-none place-items-center rounded-full text-[14px] font-bold', done ? 'bg-yellow text-on-yellow' : 'bg-paper')}>
+                          {done ? '✓' : i + 1}
+                        </span>
+                        <span className="flex flex-col gap-0.5">
+                          <b className="text-[15px]">{t(`level.${level.id}.name`)}</b>
+                          <span className="text-[13px] text-ink-2">{t(`level.${level.id}.short`)}</span>
+                          {on && <span className="pt-1 text-[13px] leading-[1.45] text-ink">{t(`level.${level.id}.tip`)}</span>}
+                          {p.record[level.id] && (
+                            <span className="text-[12px] font-semibold text-yellow-ink">
+                              {sentences(
+                                t('home.solo.record', { caught: p.record[level.id]!.caught, count: p.record[level.id]!.played }),
+                                p.best[level.id] !== undefined && t('home.solo.best', { count: p.best[level.id]! })
+                              )}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {Object.keys(p.record).length > 0 && <p className={cn(fine, 'text-left')}>{t('home.solo.recordNote')}</p>}
+                <button type="button" className={button()} onClick={() => p.onPlay(false)}>
+                  {t('home.solo.hunt')}
+                </button>
+                <div className={row}>
+                  <button type="button" className={button('quiet')} onClick={() => p.onPlay(true)}>
+                    {t('home.solo.practice')}
+                  </button>
+                  <button type="button" className={button('quiet')} onClick={p.onGuide}>
+                    {t('home.solo.howTo')}
+                  </button>
+                </div>
+              </>
+            )}
+          </Mode>
+        )}
+
+        {mode === 'getaway' && (
+          <Mode id="getaway" line={t('home.getaway.line')}>
+            <a href="/getaway" className={cn(button('yellow'), 'text-center no-underline')}>
+              {t('home.getaway.plan')}
+            </a>
+          </Mode>
+        )}
 
         <p className={fine}>
           {t('home.fine.pass')}

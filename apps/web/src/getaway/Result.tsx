@@ -116,8 +116,11 @@ export function Result({ id, info, role, other, planned, heard, rematchFor, onCh
     null
   );
   const consistent = recordConsistent(record, moves);
-  const onchain: Verdict | null =
-    audit ?? (info.verdict === 'none' ? null : info.verdict === 'consistent' ? { state: 'consistent', tx: '' } : { state: 'inconsistent', tx: '', word: 0 });
+  const fromChain: Verdict | null =
+    info.verdict === 'none' ? null : info.verdict === 'consistent' ? { state: 'consistent', tx: '' } : { state: 'inconsistent', tx: '', word: 0 };
+  // Our own verdict carries its transaction; otherwise the chain's wins over a failed or pending attempt of ours
+  // (another browser may have audited first, which makes our attempt revert).
+  const onchain: Verdict | null = audit?.state === 'consistent' || audit?.state === 'inconsistent' ? audit : (fromChain ?? audit);
   const winner = (role === 'hunter') === caught && role !== 'viewer';
 
   return (

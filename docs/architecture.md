@@ -53,5 +53,5 @@ A valid decryption proof only says which plaintext a handle holds. Rule-followin
 | Total gas | Calldata varies only with the zero bytes of public KMS signatures | Explained in test |
 | Reverts | No validity check reads hidden data (hidden values cannot branch Solidity) | By construction |
 | Random seed | Public in the `FheRand` event. The value comes from TFHE's oblivious PRNG (`generate_oblivious_pseudo_random_bounded`, coprocessor `tfhe_ops.rs`), so it is unreadable without the threshold key | Source-verified |
-| Relayer, coprocessor timing | Request metadata and latency | **Sepolia measurement pending**; open to the public in the [Peek challenge](peek-challenge.md) |
+| Relayer, coprocessor timing | Request metadata and latency | Latency measured on Sepolia ([speed.md](speed.md)); not yet analysed for any link to hidden values. The public [Peek challenge](peek-challenge.md) that would test this is planned, not built |
 | Player behaviour | A hunter's moves reveal what they learned | Irrelevant solo; part of play in multiplayer |

@@ -1,4 +1,4 @@
-# BLACKOPS — feasibility spike. Every command runs offline except bench-sepolia / deploy-sepolia.
+# Unseen (codename BLACKOPS). Every command runs offline except the *-sepolia ones.
 #   make test           rules unit tests + contracts on the FHEVM mock (parity, confidentiality, adversarial, cost)
 #   make sim            skill-vs-luck balance over simulated hunts → docs/results/balance-district-1.json
 #   make skill          reference players from random to careful, all three levels and Getaway → docs/results/skill-<date>.json

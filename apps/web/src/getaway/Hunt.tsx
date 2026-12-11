@@ -5,6 +5,7 @@ import { ActionBar, Coach, suggestion, useSeconds } from '../components/HuntHud'
 import { Peek, type PeekTarget } from '../components/Peek';
 import { EyeIcon } from '../components/TopBar';
 import { SEPOLIA } from '../config';
+import { relayerLoaded } from '../engine/live/fhe';
 import { ChaseSession, TURN_WINDOW, routeHandle, type ChaseInfo } from '../engine/live/getaway';
 import { NeedsGas } from '../engine/live/wallet';
 import type { TurnOutcome, TurnStage } from '../engine/types';
@@ -32,7 +33,7 @@ import {
   title,
   type Tone,
 } from '../ui/styles';
-import { dismissTip, tipSeen } from '../ui/tips';
+import { dismissTip, useTipSeen } from '../ui/tips';
 import { bandOf, cellName } from '../words';
 import { Check, Checks, LIST, NetPips, STRIP, TOOL, firstLine, friendName, named } from './parts';
 import { STEPS, map, possibleAfter } from './route';
@@ -79,7 +80,7 @@ export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [ending, setEnding] = useState<'idle' | 'confirm' | 'busy'>('idle');
   const [peek, setPeek] = useState(false);
-  const [coached, setCoached] = useState(() => tipSeen('hunt'));
+  const coached = useTipSeen('hunt');
   const [startedAt] = useState(() => performance.now());
   /** When the last turn landed: the next one is open for TURN_WINDOW after it. */
   const [lastAt, setLastAt] = useState(info.lastTurnAt * 1000);
@@ -217,7 +218,9 @@ export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
             )}
           </button>
         )}
-        {ready.state === 'busy' && <p className={hint(false)}>{t('getaway.hunt.pass')}</p>}
+        {ready.state === 'busy' && (
+          <p className={hint(false)}>{sentences(t('getaway.hunt.pass'), !relayerLoaded() && seconds >= 3 && t('getaway.hunt.loading'))}</p>
+        )}
         {peekPanel}
       </section>
     );
@@ -234,10 +237,7 @@ export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
           : { word: t('clue.missed'), line: sentences(t('getaway.hunt.notUnder'), t('getaway.hunt.moved')) };
   const deadline = lastAt ? new Date(lastAt + TURN_WINDOW * 1000) : null;
   const coach = coached || over ? null : !latest ? 1 : 2;
-  const finishCoaching = () => {
-    dismissTip('hunt');
-    setCoached(true);
-  };
+  const finishCoaching = () => dismissTip('hunt');
 
   return (
     <section className={split}>

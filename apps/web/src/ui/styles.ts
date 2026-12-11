@@ -2,21 +2,22 @@
 // stylesheet's order, not a class list's, decides between two that set the same thing.
 import { cn } from './cn';
 
-export const app = 'mx-auto flex min-h-dvh max-w-[520px] flex-col gap-3.5 px-4 pt-3 pb-7 lg:max-w-[1040px]';
+export const app = 'mx-auto flex min-h-dvh max-w-[520px] flex-col gap-3.5 px-4 pt-3 pb-7 wide:max-w-[1040px]';
 
 /** A screen of text keeps a readable column on wide displays. */
-export const narrow = 'w-full lg:mx-auto lg:max-w-[520px]';
+export const narrow = 'w-full wide:mx-auto wide:max-w-[520px]';
 
 /**
  * A screen with a board. On a phone its three parts stack in order: what is happening, the board, what to do. On a
  * wide display the board takes the left column and the other two stack beside it, so nothing needs scrolling.
  */
-export const split = 'flex flex-col gap-3.5 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-10';
-export const splitTop = 'flex flex-col gap-3.5 lg:col-start-2 lg:row-start-1';
-export const splitBoard = 'relative lg:col-start-1 lg:row-span-3 lg:row-start-1';
-export const splitRest = 'flex flex-col gap-3.5 lg:col-start-2 lg:row-start-2';
+export const split = 'flex flex-col gap-3.5 wide:grid wide:grid-cols-[minmax(0,1fr)_380px] wide:grid-rows-[auto_auto_1fr] wide:items-start wide:gap-x-10';
+export const splitTop = 'flex flex-col gap-3.5 wide:col-start-2 wide:row-start-1';
+/** Beside the controls the board is as large as the column allows and never taller than the window. */
+export const splitBoard = 'relative wide:col-start-1 wide:row-span-3 wide:row-start-1 wide:w-[min(100%,calc(100dvh-6.5rem))] wide:justify-self-center';
+export const splitRest = 'flex flex-col gap-3.5 wide:col-start-2 wide:row-start-2';
 /** A third part, for screens with more to say beside the board (a replay's controls, then the checks). */
-export const splitLast = 'flex flex-col gap-3.5 lg:col-start-2 lg:row-start-3';
+export const splitLast = 'flex flex-col gap-3.5 wide:col-start-2 wide:row-start-3';
 
 /** A screen that introduces something: a title, a lede, then what to do. */
 export const stack = 'flex flex-col gap-4.5 pt-2';

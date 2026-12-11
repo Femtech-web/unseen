@@ -48,7 +48,7 @@ import {
   stack,
   title,
 } from '../ui/styles';
-import { dismissTip, tipSeen } from '../ui/tips';
+import { dismissTip, showTip, useTipSeen } from '../ui/tips';
 import { Check, Checks, Headline, LIST, RouteMarks, SMALL, STRIP, ShareLink, TOOL, TxLink, firstLine, friendName, loadName, named, saveName } from './parts';
 import { HIDEOUTS, STEPS, map, nextSquares } from './route';
 
@@ -65,9 +65,11 @@ interface Draft {
 
 type Screen = { kind: 'home' } | { kind: 'plan'; forName: string | null } | { kind: 'share'; draft: Draft };
 
+/** `?for=Name` plans a getaway for someone; `?plan` (from Help) opens the planner. */
 function initial(): Screen {
-  const forName = new URLSearchParams(location.search).get('for')?.trim().slice(0, 24) || null;
-  return forName ? { kind: 'plan', forName } : { kind: 'home' };
+  const params = new URLSearchParams(location.search);
+  const forName = params.get('for')?.trim().slice(0, 24) || null;
+  return forName || params.has('plan') ? { kind: 'plan', forName } : { kind: 'home' };
 }
 
 export function Getaway() {
@@ -78,7 +80,15 @@ export function Getaway() {
   }, [screen.kind]);
   return (
     <main className={app}>
-      <TopBar badge={{ text: t('getaway.badge.challenge'), live: true }} language />
+      <TopBar
+        badge={{ text: t('getaway.badge.challenge'), live: true }}
+        language
+        help={screen.kind === 'home' ? 'home' : 'plan'}
+        onReplayPlan={() => {
+          showTip('plan');
+          if (screen.kind !== 'plan') setScreen({ kind: 'plan', forName: null });
+        }}
+      />
       {screen.kind === 'home' && <Home onPlan={() => setScreen({ kind: 'plan', forName: null })} />}
       {screen.kind === 'plan' && <Plan forName={screen.forName} onSent={(draft) => setScreen({ kind: 'share', draft })} />}
       {screen.kind === 'share' && <Share draft={screen.draft} onAnother={() => setScreen({ kind: 'plan', forName: screen.draft.forName })} />}
@@ -166,7 +176,7 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
   const [route, setRoute] = useState<Cell[]>([]);
   const [name, setName] = useState(loadName);
   const [sealing, setSealing] = useState<Sealing>({ stage: 'idle' });
-  const [touring, setTouring] = useState(() => !tipSeen('plan'));
+  const touring = !useTipSeen('plan');
   /** Encryption starts once all 8 squares are placed and is redone if the plan changes: sealing then takes a second. */
   const prepared = useRef<{ key: string; input: Promise<SealedInput> } | null>(null);
   const sender = useRef<Promise<Sender> | null>(null);
@@ -234,10 +244,7 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
   const busy = sealing.stage === 'encrypting' || sealing.stage === 'sending';
   /** The first plan is coached: the hideout, then turn 2, then the rest, then what sealing means. */
   const tourStep = route.length === 0 ? 1 : route.length === 1 ? 2 : done ? 4 : 3;
-  const skipTour = () => {
-    dismissTip('plan');
-    setTouring(false);
-  };
+  const skipTour = () => dismissTip('plan');
 
   return (
     <section className={split}>
@@ -291,6 +298,11 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
           </span>
         </div>
         {!done && !touring && <p className={hint(false)}>{t('getaway.plan.pace')}</p>}
+        {!touring && !busy && (
+          <button type="button" className={cn(linkClass(), 'self-center')} onClick={() => showTip('plan')}>
+            {t('getaway.plan.showTips')}
+          </button>
+        )}
         {done && (
           <>
             <label className={field}>

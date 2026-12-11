@@ -39,6 +39,13 @@ turn, not a guarantee. One full chase in the browser afterwards, while Sepolia w
 land), showed no gain: its clues split between 4.6 and 7.3 s after the receipt. The wait records from playtests
 will show which holds. Asking sooner than the relayer says would only load Zama's service, so we do not.
 
+**A first visit loads Zama's tools.** On production (2026-12-11, a fresh browser) the relayer SDK took 18–21 s to
+start: 13.2 s of it downloading the CRS (the public parameters for proving encrypted inputs) from Zama's S3 bucket,
+4.9 s the FHE WebAssembly module (1.1 MB), and about 2 s each for the key URL and the public key. Browsers cache all
+of it, so it is paid once. A friend opening a challenge pays it while reading the rules (ready 25.7 s after opening the
+link in the production chase); the hunter never encrypts, but the SDK fetches the CRS when it starts. The app now
+says what is loading instead of only counting seconds.
+
 **Waits nobody needs to sit through.** Gas top-ups now start when the waiting is free: when a sender opens the
 planner, when a first-time player starts the guided hunt, and in the background while a friend reads the chase's
 rules (only their first turn waits for it). While a Getaway turn confirms, the hunter can mark where they will go
@@ -58,7 +65,7 @@ Four bench hunts ([`sepolia-latency-2026-11-29T172901.json`](results/sepolia-lat
 | Net: send until the outcome is known | 18.0 s | | One sample. There is no settlement transaction any more |
 | End of hunt: finish, open the record, audit | 4–15 s, 6–34 s, 5–15 s | | One record took 100 s once (a relayer stall). The browser hunt took 32 s in total |
 
-In the browser the waits looked the same: sealed in 12–16 s, the clue 5 s later. One turn stalled for over 80 s, and the cause is not yet known; the client retries each relayer call after 20 s.
+In the browser the waits looked the same: sealed in 12–16 s, the clue 5 s later. One turn stalled for over 80 s, and the cause was not known then; the client retries each relayer call after 20 s. Since 2026-12-11 every relayer attempt is recorded (see the top of this page).
 
 ## Measured (live Sepolia, 2026-11-22, `make bench-sepolia`)
 

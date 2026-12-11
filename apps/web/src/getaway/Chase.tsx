@@ -25,7 +25,7 @@ import { guestWallet } from '../engine/live/wallet';
 import { sentences, t, useLocale, type MessageKey } from '../i18n';
 import { cn } from '../ui/cn';
 import { app, button, hint, lede, link, narrow, split, splitBoard, splitRest, splitTop, stack, title } from '../ui/styles';
-import { dismissTip, tipSeen } from '../ui/tips';
+import { dismissTip, useTipSeen } from '../ui/tips';
 import { cellName } from '../words';
 import { Hunt } from './Hunt';
 import { Check, Checks, Headline, NetPips, RouteMarks, STRIP, ShareLink, TOOL, firstLine, friendName, named, turnLine, type Role } from './parts';
@@ -123,7 +123,11 @@ export function Chase({ idText }: { idText: string }) {
   const role: Role = sent || same(info?.hider, me) ? 'hider' : seat && (seat.seatKey || same(info?.hunter, me)) ? 'hunter' : 'viewer';
   return (
     <main className={app}>
-      <TopBar badge={{ text: t(`getaway.badge.${role}`), live: true }} language />
+      <TopBar
+        badge={{ text: t(`getaway.badge.${role}`), live: true }}
+        language
+        help={info && (isEnded(info.status) || info.status === 'closed') ? 'result' : role === 'hunter' ? 'hunt' : 'watch'}
+      />
       {id === null ? (
         <Note title={t('getaway.note.broken')} line={t('getaway.note.brokenLine')} />
       ) : !info ? (
@@ -300,7 +304,7 @@ function Finishable({ id, info, caught, refresh }: { id: bigint; info: ChaseInfo
 function Watch({ id, info, sent, refresh }: { id: bigint; info: ChaseInfo; sent: SentChase | null; refresh: () => void }) {
   const moves = useMoves(id, info.turn);
   const { busy, error, run } = useAct(refresh);
-  const [tip, setTip] = useState(() => !tipSeen('watch'));
+  const tip = !useTipSeen('watch');
   const them = named(friendName(sent?.forName));
   const route = sent?.route ?? null;
   const results = route && moves.length === info.turn ? replay(route, moves) : [];
@@ -329,10 +333,7 @@ function Watch({ id, info, sent, refresh }: { id: bigint; info: ChaseInfo; sent:
         {tip && route && info.status === 'active' && (
           <Coach
             text={t('getaway.watch.tip', them)}
-            onSkip={() => {
-              dismissTip('watch');
-              setTip(false);
-            }}
+            onSkip={() => dismissTip('watch')}
             skipLabel={t('common.gotIt')}
           />
         )}

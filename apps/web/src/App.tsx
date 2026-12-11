@@ -26,10 +26,12 @@ interface Progress {
   level: LevelId;
   /** Fewest turns to a capture, per level, in live hunts. */
   best: Partial<Record<LevelId, number>>;
+  /** Live hunts finished and caught, per level. Kept in this browser; each hunt itself is on Ethereum. */
+  record: Partial<Record<LevelId, { played: number; caught: number }>>;
 }
 
 const PROGRESS_KEY = 'unseen.progress.v1';
-const FRESH: Progress = { guided: false, beaten: [], level: 'package', best: {} };
+const FRESH: Progress = { guided: false, beaten: [], level: 'package', best: {}, record: {} };
 
 function loadProgress(): Progress {
   try {
@@ -150,23 +152,30 @@ export function App() {
     setTip(null);
   };
 
-  // Results: the guided hunt unlocks the menu; a real capture marks the level beaten.
+  // Results: the guided hunt unlocks the menu. Only live hunts count towards a level's record: practice is practice.
   useEffect(() => {
-    if (model.status !== 'captured') return;
+    if (model.status !== 'captured' && model.status !== 'escaped') return;
     if (guided) {
-      playtest.tutorial(true, false, Math.round(performance.now() - tourStartedAt.current));
+      if (model.status === 'captured') playtest.tutorial(true, false, Math.round(performance.now() - tourStartedAt.current));
       setProgress((p) => ({ ...p, guided: true }));
-    } else {
-      const turns = model.outcomes.length;
-      const best = progress.best[model.level.id];
-      const improved = kind === 'live' && (best === undefined || turns < best);
-      setNewBest(improved);
-      setProgress((p) => ({
-        ...p,
-        beaten: p.beaten.includes(model.level.id) ? p.beaten : [...p.beaten, model.level.id],
-        best: improved ? { ...p.best, [model.level.id]: turns } : p.best,
-      }));
+      return;
     }
+    if (kind !== 'live') return;
+    const id = model.level.id;
+    const caught = model.status === 'captured';
+    const turns = model.outcomes.length;
+    const best = progress.best[id];
+    const improved = caught && (best === undefined || turns < best);
+    setNewBest(improved);
+    setProgress((p) => {
+      const was = p.record[id] ?? { played: 0, caught: 0 };
+      return {
+        ...p,
+        beaten: caught && !p.beaten.includes(id) ? [...p.beaten, id] : p.beaten,
+        best: improved ? { ...p.best, [id]: turns } : p.best,
+        record: { ...p.record, [id]: { played: was.played + 1, caught: was.caught + (caught ? 1 : 0) } },
+      };
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model.status]);
 
@@ -230,6 +239,7 @@ export function App() {
       <TopBar
         onHome={goHome}
         language={screen === 'home'}
+        help={screen === 'home' ? 'home' : over ? 'result' : 'solo'}
         onReplayTour={() => begin('guide', TUTORIAL_LEVEL)}
         badge={screen === 'hunt' ? { text: t(kind === 'live' ? 'common.live' : kind === 'guide' ? 'common.guided' : 'common.practice'), live: kind === 'live' } : null}
       >
@@ -245,6 +255,7 @@ export function App() {
           guided={progress.guided}
           beaten={progress.beaten}
           best={progress.best}
+          record={progress.record}
           level={level}
           onLevel={(l) => setProgress((p) => ({ ...p, level: l.id }))}
           onGuide={() => begin('guide', TUTORIAL_LEVEL)}

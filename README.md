@@ -10,7 +10,7 @@ Built on the Zama Protocol (FHEVM) for Sepolia, for the Zama Developer Program M
 
 **Play:** [unseen-seven-azure.vercel.app](https://unseen-seven-azure.vercel.app). No wallet, no faucet, no sign-up.
 
-**Contracts:** [`HuntArena`](https://sepolia.etherscan.io/address/0xdf6B3f81C81c6172d836050Ce8C39efb4681eD11) (Solo Hunt), [`GetawayArena`](https://sepolia.etherscan.io/address/0xd443F20568719b44D112621E8c2144fAa51d828C) (Getaway) and [`GlassArena`](https://sepolia.etherscan.io/address/0x7b291a44B4E803DF01a3F0dC7E65e17ad61Ec4bf) (Solo Hunt without encryption, for comparison).
+**Contracts:** [`HuntArena`](https://sepolia.etherscan.io/address/0xdf6B3f81C81c6172d836050Ce8C39efb4681eD11) (Solo Hunt), [`GetawayArena`](https://sepolia.etherscan.io/address/0xd443F20568719b44D112621E8c2144fAa51d828C) (Getaway) and [`GlassArena`](https://sepolia.etherscan.io/address/0x7b291a44B4E803DF01a3F0dC7E65e17ad61Ec4bf) (Solo Hunt without encryption, for comparison). Their source is in [`contracts/evm/contracts`](contracts/evm/contracts); it is not yet verified on Etherscan.
 
 **Video (3 min):** coming.
 
@@ -18,11 +18,11 @@ Built on the Zama Protocol (FHEVM) for Sepolia, for the Zama Developer Program M
 
 | | Do | See |
 |---|---|---|
-| 1 | Open the game, press **Play** | A guided first hunt that teaches the game in four taps. It is practice, played in your browser |
+| 1 | Open the game, press **Learn by playing** | A guided first hunt that teaches both actions, Step and Net, in four taps. It is practice, played in your browser. **?** opens help for the screen you are on at any time |
 | 2 | Press **Hunt on Ethereum** | A live hunt on Sepolia, paid for by a free guest pass. Your clue (hot, warm, cool, cold) is decrypted for you alone. On levels 2 and 3 the target moves under encrypted rules |
 | 3 | Press the **eye** during a live hunt | Try to read where it hides. Zama's network refuses, both in public and to a stranger's key |
 | 4 | Finish the hunt | The reveal: its real path told turn by turn, "every clue you heard was true", and the contract's onchain audit, with a link |
-| 5 | On the home screen, **Or challenge a friend** | Plan an escape and seal it: the link appears in about a second. Open it in a second browser, or send it to someone. The friend hunts you while your page watches. At the end the route opens and is checked three ways |
+| 5 | On the home screen, the **Getaway** tab, then **Plan a getaway** | Plan an escape and seal it: the link appears seconds later (the first visit also loads Zama's encryption tools). Open it in a second browser, or send it to someone. The friend hunts you while your page watches. At the end the route opens and is checked three ways |
 
 ## Judges: 30 minutes, to challenge it
 

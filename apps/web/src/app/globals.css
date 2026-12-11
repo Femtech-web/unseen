@@ -1,5 +1,15 @@
 @import 'tailwindcss';
 
+/* Room for the board beside the controls: a wide window, or a phone held sideways. */
+@custom-variant wide {
+  @media (min-width: 64rem) {
+    @slot;
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) and (orientation: landscape) {
+    @slot;
+  }
+}
+
 /* One accent (yellow: "where it can be"), ink for everything you act on, four clue colours. Nothing else. */
 @theme {
   --color-*: initial;

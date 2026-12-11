@@ -1,4 +1,4 @@
-import { CELLS, DISTRICT_ONE, SIZE, colOf, has, netMask, rowOf, type Action, type Cell, type Mask } from '@blackops/rules';
+import { DISTRICT_ONE, SIZE, colOf, has, netMask, rowOf, type Action, type Cell, type Mask } from '@blackops/rules';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { TurnOutcome } from '../engine/types';
 import { t, useLocale } from '../i18n';
@@ -74,6 +74,93 @@ export function Board(p: Props) {
     else if (key === 's' || e.key === 'Escape') p.onMode('scan');
   };
 
+  const cell = (c: Cell) => {
+    const street = has(DISTRICT_ONE.walk, c);
+    const reach = p.interactive && has(p.legal, c) && (p.ring === null || p.ring === c);
+    const maybe = p.possible?.has(c) ?? false;
+    const here = p.outcomes.filter((o) => o.dest === c).at(-1);
+    const visited = p.trail?.includes(c) ?? false;
+    const label = street
+      ? [
+          cellName(c),
+          c === p.hunter ? t('cell.you') : '',
+          c === p.courier ? t('cell.itWas') : '',
+          maybe ? t('cell.maybe') : '',
+          here
+            ? here.action === 'scan'
+              ? t('cell.heard', { word: bandOf(here.band!).word })
+              : t(here.hit ? 'cell.netLanded' : 'cell.netMissed')
+            : '',
+          reach ? t(p.mode === 'catch' ? 'cell.netHere' : 'cell.stepHere') : '',
+          c === p.ring ? t('cell.tapHere') : '',
+        ]
+          .filter(Boolean)
+          .join(', ')
+      : t('cell.building', { cell: cellName(c) });
+    return (
+      <button
+        key={c}
+        ref={(el) => {
+          refs.current[c] = el;
+        }}
+        type="button"
+        role="gridcell"
+        tabIndex={c === focus ? 0 : -1}
+        aria-label={label}
+        aria-disabled={!reach}
+        // One class per property: the stylesheet, not this list, decides between two that clash.
+        className={cn(
+          'relative grid place-items-center border-0 p-0 -outline-offset-2 transition-colors duration-250',
+          !street ? 'rounded-sm bg-block' : maybe ? 'rounded-[7px] bg-yellow-soft' : 'rounded-[7px] bg-bg',
+          maybe && p.thinking && 'animate-breathe',
+          reach ? 'cursor-pointer' : 'cursor-default',
+          has(net, c) ? (netEmpty ? NET_EMPTY : NET) : c === p.planned ? PLANNED : reach && REACH,
+          reach && c !== p.hunter && REACH_DOT,
+          c === p.ring && RING,
+          p.caught && c === p.courier && CAUGHT
+        )}
+        onMouseEnter={() => setHover(c)}
+        onFocus={() => setFocus(c)}
+        onClick={() => {
+          setFocus(c);
+          if (reach) p.onActivate(c);
+        }}
+      >
+        {visited && c !== p.courier && (
+          <span className="absolute size-[24%] rounded-[30%] border-[1.5px] border-ink bg-yellow opacity-75" aria-hidden="true" />
+        )}
+        {here &&
+          (here.action === 'scan' ? (
+            <span
+              className={cn(
+                'absolute right-[12%] bottom-[12%] size-[26%] rounded-full',
+                STAMP[bandOf(here.band!).cls as keyof typeof STAMP],
+                here === latest && 'animate-pop'
+              )}
+              aria-hidden="true"
+            />
+          ) : (
+            <span className={cn('absolute text-[13px] font-extrabold', here.hit ? 'text-ok' : 'text-ink-3')} aria-hidden="true">
+              {here.hit ? '✓' : '✕'}
+            </span>
+          ))}
+        {c === p.hunter && (
+          <span
+            className="z-2 [grid-area:1/1] size-[46%] rounded-full bg-ink shadow-[0_0_0_3px_var(--color-bg)] transition-transform duration-200"
+            aria-hidden="true"
+          />
+        )}
+        {/* Same slot as the hunter: on a find you stand on it, and it is drawn over you rather than stacked below. */}
+        {c === p.courier && (
+          <span
+            className="z-3 [grid-area:1/1] size-[52%] animate-pop-fast rounded-[30%] border-[2.5px] border-ink bg-yellow"
+            aria-hidden="true"
+          />
+        )}
+      </button>
+    );
+  };
+
   return (
     <div
       className="relative grid aspect-square w-full touch-manipulation grid-cols-8 gap-1 rounded-card bg-paper p-1.5 select-none"
@@ -82,92 +169,12 @@ export function Board(p: Props) {
       onKeyDown={onKey}
       onMouseLeave={() => setHover(null)}
     >
-      {Array.from({ length: CELLS }, (_, c) => {
-        const street = has(DISTRICT_ONE.walk, c);
-        const reach = p.interactive && has(p.legal, c) && (p.ring === null || p.ring === c);
-        const maybe = p.possible?.has(c) ?? false;
-        const here = p.outcomes.filter((o) => o.dest === c).at(-1);
-        const visited = p.trail?.includes(c) ?? false;
-        const label = street
-          ? [
-              cellName(c),
-              c === p.hunter ? t('cell.you') : '',
-              c === p.courier ? t('cell.itWas') : '',
-              maybe ? t('cell.maybe') : '',
-              here
-                ? here.action === 'scan'
-                  ? t('cell.heard', { word: bandOf(here.band!).word })
-                  : t(here.hit ? 'cell.netLanded' : 'cell.netMissed')
-                : '',
-              reach ? t(p.mode === 'catch' ? 'cell.netHere' : 'cell.stepHere') : '',
-              c === p.ring ? t('cell.tapHere') : '',
-            ]
-              .filter(Boolean)
-              .join(', ')
-          : t('cell.building', { cell: cellName(c) });
-        return (
-          <button
-            key={c}
-            ref={(el) => {
-              refs.current[c] = el;
-            }}
-            type="button"
-            role="gridcell"
-            tabIndex={c === focus ? 0 : -1}
-            aria-label={label}
-            aria-disabled={!reach}
-            // One class per property: the stylesheet, not this list, decides between two that clash.
-            className={cn(
-              'relative grid place-items-center border-0 p-0 -outline-offset-2 transition-colors duration-250',
-              !street ? 'rounded-sm bg-block' : maybe ? 'rounded-[7px] bg-yellow-soft' : 'rounded-[7px] bg-bg',
-              maybe && p.thinking && 'animate-breathe',
-              reach ? 'cursor-pointer' : 'cursor-default',
-              has(net, c) ? (netEmpty ? NET_EMPTY : NET) : c === p.planned ? PLANNED : reach && REACH,
-              reach && c !== p.hunter && REACH_DOT,
-              c === p.ring && RING,
-              p.caught && c === p.courier && CAUGHT
-            )}
-            onMouseEnter={() => setHover(c)}
-            onFocus={() => setFocus(c)}
-            onClick={() => {
-              setFocus(c);
-              if (reach) p.onActivate(c);
-            }}
-          >
-            {visited && c !== p.courier && (
-              <span className="absolute size-[24%] rounded-[30%] border-[1.5px] border-ink bg-yellow opacity-75" aria-hidden="true" />
-            )}
-            {here &&
-              (here.action === 'scan' ? (
-                <span
-                  className={cn(
-                    'absolute right-[12%] bottom-[12%] size-[26%] rounded-full',
-                    STAMP[bandOf(here.band!).cls as keyof typeof STAMP],
-                    here === latest && 'animate-pop'
-                  )}
-                  aria-hidden="true"
-                />
-              ) : (
-                <span className={cn('absolute text-[13px] font-extrabold', here.hit ? 'text-ok' : 'text-ink-3')} aria-hidden="true">
-                  {here.hit ? '✓' : '✕'}
-                </span>
-              ))}
-            {c === p.hunter && (
-              <span
-                className="z-2 [grid-area:1/1] size-[46%] rounded-full bg-ink shadow-[0_0_0_3px_var(--color-bg)] transition-transform duration-200"
-                aria-hidden="true"
-              />
-            )}
-            {/* Same slot as the hunter: on a find you stand on it, and it is drawn over you rather than stacked below. */}
-            {c === p.courier && (
-              <span
-                className="z-3 [grid-area:1/1] size-[52%] animate-pop-fast rounded-[30%] border-[2.5px] border-ink bg-yellow"
-                aria-hidden="true"
-              />
-            )}
-          </button>
-        );
-      })}
+      {Array.from({ length: SIZE }, (_, r) => (
+        // Rows exist for assistive technology only: the cells sit in the board's 8-column grid.
+        <div key={r} role="row" className="contents">
+          {Array.from({ length: SIZE }, (_, k) => cell(r * SIZE + k))}
+        </div>
+      ))}
     </div>
   );
 }

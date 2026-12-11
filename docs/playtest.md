@@ -11,21 +11,38 @@ Rounds before 2026-11-29 used the plaintext prototype, which simulated Sepolia's
 pnpm --filter @blackops/web dev    # http://localhost:5178
 ```
 
-## Round 2 (5 new testers, at least 3 outside crypto, on phones)
+## Round 2: fresh players on phones (protocol, 2026-12-11)
 
-Send only the link and the message from round 1. Give no explanation.
+People who have never seen Unseen, on their own phones, with no explanation. Watch them in person or ask for a screen
+recording; polite ratings matter less than what they do.
 
-What we learn without asking:
-- the guided hunt is in the play data (`tutorial.finished`, `skipped`, `ms`);
-- whether the first live hunt was won;
-- the time to the first move;
-- whether they played again unprompted;
-- the crypto question, which is now in the in-game form.
+**Send only this:** "Try this little game and tell me honestly what you think: https://unseen-seven-azure.vercel.app"
 
-Pass, on top of the F6 rule:
-- 4/5 finish the guided hunt unaided;
-- 4/5 can say what the game is in one sentence;
-- the first live hunt is won 30–70% of the time.
+**Solo Hunt (each person, about 10 minutes)**
+
+1. Say nothing. Note the **first moment of confusion**: the first tap that did nothing, or a pause over 5 seconds.
+2. Note whether they **finish the guided hunt** without help.
+3. After their first live hunt, ask one question: **"What is the difference between Step and Net?"** (the in-game
+   form asks it too).
+4. Note whether they **start another hunt without being asked**.
+5. Ask: **"Did the waiting make you want to stop?"** Note if they looked away or switched apps during a turn.
+6. Ask them to tap **Copy my results** at the bottom and paste it to you. It holds every turn's thinking time, every
+   network wait (where the time went), whether the guided hunt was finished, voluntary replays and the feedback form.
+
+**Getaway (two people in different places)**
+
+1. Send person A the link and: "Hide from B." Note whether A plans, seals and shares **without help**.
+2. B gets only A's message and link. Note whether B **starts hunting without help** and finishes the chase.
+3. Both answer the questions at the end and tap **Copy my answers** (the network waits come with them).
+
+**Record one row per person**
+
+| Person | Phone | Crypto user? | First confusion | Finished the guided hunt | Step vs Net, in their words | Played again unasked | Waiting comment | Fun (1–5) |
+|---|---|---|---|---|---|---|---|---|
+
+**Pass (round 2):** 4 of 5 finish the guided hunt unaided; 4 of 5 explain Step versus Net correctly; at least half
+play again unasked; every Getaway pair creates, shares, plays and finishes a chase without help. The first live hunt
+should be won 30–70% of the time. Internal testing by the team does not count.
 
 ## Human sessions (you, then anyone you can get)
 

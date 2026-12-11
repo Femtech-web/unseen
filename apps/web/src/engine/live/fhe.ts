@@ -11,6 +11,10 @@ const ATTEMPT_TIMEOUT_MS = 20_000;
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 let instance: Promise<Instance> | null = null;
+let started = false;
+
+/** Whether the SDK has finished loading in this page. The first load in a browser downloads Zama's keys (~20 s). */
+export const relayerLoaded = (): boolean => started;
 
 /** Zama's relayer SDK, loaded once and only when a live hunt needs it. */
 export function relayer(): Promise<Instance> {
@@ -18,7 +22,9 @@ export function relayer(): Promise<Instance> {
     const sdk = await import('@zama-fhe/relayer-sdk/web');
     // Cross-origin isolated pages (next.config.ts) prove encrypted inputs on every core; others fall back to one.
     await sdk.initSDK(self.crossOriginIsolated ? { thread: navigator.hardwareConcurrency } : undefined);
-    return sdk.createInstance({ ...sdk.SepoliaConfig, network: SEPOLIA.rpcUrls[0] });
+    const created = await sdk.createInstance({ ...sdk.SepoliaConfig, network: SEPOLIA.rpcUrls[0] });
+    started = true;
+    return created;
   }).catch((error: unknown) => {
     instance = null;
     throw error;
