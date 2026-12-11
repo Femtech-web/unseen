@@ -2,18 +2,21 @@ import { DISTRICT_ONE, LEVELS, LEVEL_ORDER, has, netMask, type Action, type Cell
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Board } from './components/Board';
 import { Home } from './components/Home';
-import { ActionBar, Clue, Coach } from './components/HuntHud';
-import { Peek } from './components/Peek';
+import { ActionBar, Clue, Coach, suggestion } from './components/HuntHud';
+import { Peek, type PeekTarget } from './components/Peek';
 import { Reveal } from './components/Reveal';
-import { GAME } from './config';
-import { LiveEngine, type SavedHunt } from './engine/live/arena';
+import { EyeIcon, TopBar } from './components/TopBar';
+import { SEPOLIA } from './config';
+import { LiveEngine, targetHandle, type SavedHunt } from './engine/live/arena';
 import { relayer } from './engine/live/fhe';
 import { PracticeEngine } from './engine/practice';
 import { useHunt } from './hunt/useHunt';
+import { rich, t, useLocale } from './i18n';
 import { downloadPlaytest, playtest } from './playtest';
-import { TUTORIAL_LEVEL, TUTORIAL_SCRIPT, TUTORIAL_STEPS } from './tutorial/script';
+import { TUTORIAL_LEVEL, TUTORIAL_LINES, TUTORIAL_SCRIPT, TUTORIAL_STEPS } from './tutorial/script';
 import { cn } from './ui/cn';
-import { app, badge, button, clueLine, iconButton, link, mono, notice, panel, row, verdict } from './ui/styles';
+import { app, button, clueLine, iconButton, link, mono, notice, panel, row, verdict } from './ui/styles';
+import { dismissTip, tipSeen } from './ui/tips';
 
 type Kind = 'guide' | 'practice' | 'live';
 
@@ -39,16 +42,11 @@ function loadProgress(): Progress {
 
 const live = new LiveEngine();
 
-function EyeIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
-}
+/** The levels that bring a new rule, each introduced once at the start of its first hunt. */
+const NEW_RULE: Partial<Record<LevelId, 'lookout' | 'courier'>> = { lookout: 'lookout', courier: 'courier' };
 
 export function App() {
+  useLocale();
   const [progress, setProgress] = useState<Progress>(loadProgress);
   const [screen, setScreen] = useState<'home' | 'hunt'>('home');
   const [kind, setKind] = useState<Kind>('guide');
@@ -61,6 +59,7 @@ export function App() {
   const [copied, setCopied] = useState(false);
   const [unfinished, setUnfinished] = useState<SavedHunt | null>(null);
   const [newBest, setNewBest] = useState(false);
+  const [tip, setTip] = useState<'lookout' | 'courier' | null>(null);
   const tourStartedAt = useRef(0);
   const level = LEVELS[progress.level];
   const hunt = useHunt(level);
@@ -85,6 +84,14 @@ export function App() {
     if (progress.guided) void relayer().catch(() => undefined);
   }, [progress.guided]);
 
+  // Help elsewhere links here to replay the guided hunt.
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('tour') !== '1') return;
+    history.replaceState(null, '', location.pathname);
+    begin('guide', TUTORIAL_LEVEL);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Every turn starts as a step: throwing a net is always a deliberate second choice.
   useEffect(() => {
     setMode('scan');
@@ -105,6 +112,8 @@ export function App() {
     setReplaying(false);
     setScreen('hunt');
     setFocusSignal((n) => n + 1);
+    const rule = next === 'guide' ? undefined : NEW_RULE[lvl.id];
+    setTip(rule && !tipSeen(rule) ? rule : null);
     if (next === 'guide') tourStartedAt.current = performance.now();
     const engine = next === 'live' ? live : new PracticeEngine(next === 'guide' ? { script: TUTORIAL_SCRIPT, beatMs: 550 } : { beatMs: 650 });
     void hunt.start(engine, next === 'guide' ? TUTORIAL_LEVEL : lvl, { guided: next === 'guide', assist: true, voluntary });
@@ -114,6 +123,7 @@ export function App() {
     setKind('live');
     setMode('scan');
     setPeek(false);
+    setTip(null);
     setReplayStep(0);
     setReplaying(false);
     setScreen('hunt');
@@ -132,6 +142,11 @@ export function App() {
   const goHome = () => {
     hunt.reset(level);
     setScreen('home');
+  };
+
+  const closeTip = () => {
+    if (tip) dismissTip(tip);
+    setTip(null);
   };
 
   // Results: the guided hunt unlocks the menu; a real capture marks the level beaten.
@@ -155,7 +170,7 @@ export function App() {
   }, [model.status]);
 
   // The guided hunt ends on the find itself; real hunts replay where it really was.
-  const reveal = guided ? null : model.ending?.reveal ?? null;
+  const reveal = guided ? null : (model.ending?.reveal ?? null);
   const trail = useMemo(() => (reveal ? [DISTRICT_ONE.spawns[reveal.spawnIndex]!, ...reveal.records.map((r) => r.targetAfter)] : null), [reveal]);
   useEffect(() => {
     if (!reveal) return;
@@ -170,57 +185,59 @@ export function App() {
       setReplaying(false);
       return;
     }
-    const t = setTimeout(() => setReplayStep((s) => s + 1), 800);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setReplayStep((s) => s + 1), 800);
+    return () => clearTimeout(timer);
   }, [replaying, replayStep, trail]);
 
   const over = model.phase === 'over';
+  const huntId = model.session?.engine === 'live' ? model.session.huntId : null;
+  const peekTarget = useMemo<PeekTarget | null>(
+    () => (huntId === null ? null : { kind: 'hunt', contract: SEPOLIA.arena, load: () => targetHandle(huntId) }),
+    [huntId]
+  );
   const possible = useMemo(() => (over || model.phase === 'idle' ? null : new Set(model.belief.support())), [model.belief, model.phase, over]);
-  const tourStep = guided && model.phase === 'choose' ? TUTORIAL_STEPS[model.outcomes.length] ?? null : null;
+  const tourStep = guided && model.phase === 'choose' ? (TUTORIAL_STEPS[model.outcomes.length] ?? null) : null;
+  /** The tour waits for the net to be picked before it rings the square to throw it on. */
+  const pickNet = tourStep?.pick !== undefined && mode !== 'catch';
+  const coachLine = tourStep
+    ? TUTORIAL_STEPS.slice(0, model.outcomes.length).reduce((n, s) => n + (s.pick ? 2 : 1), 0) + (tourStep.pick && !pickNet ? 2 : 1)
+    : 0;
   const last = model.outcomes.at(-1);
+  /** Where it was found: under your feet, or for a net, once the record says which of the 5 squares. */
+  const foundAt =
+    model.status === 'captured' ? (model.ending?.reveal?.records.at(-1)?.targetBefore ?? (last?.action === 'scan' ? last.dest : null)) : null;
   const hot = last?.action === 'scan' && last.band === 3 && !last.hit;
+  const tipNow = model.phase === 'choose' ? suggestion(possible, hunt.legal, model.view.netsLeft) : null;
 
   const step = trail ? Math.min(replayStep, trail.length - 1) : 0;
-  const shownHunter = trail ? (step === 0 ? DISTRICT_ONE.hunterStart : model.outcomes[step - 1]!.dest) : model.pending?.dest ?? model.view.hunter;
+  const shownHunter = trail ? (step === 0 ? DISTRICT_ONE.hunterStart : model.outcomes[step - 1]!.dest) : (model.pending?.dest ?? model.view.hunter);
   const shownOutcomes = trail ? model.outcomes.filter((o) => o.turn <= step) : model.outcomes;
 
   const activate = (cell: Cell) => {
     if (model.phase === 'pending') return hunt.plan(cell);
     if (model.phase !== 'choose') return;
-    if (tourStep && cell !== tourStep.cell) return;
+    if (tourStep && (cell !== tourStep.cell || pickNet)) return;
     if (mode === 'catch' && possible && ![...possible].some((c) => has(netMask(cell), c)) && warned !== cell) return setWarned(cell);
     void hunt.act(tourStep?.action ?? mode, cell);
   };
 
   const nextLevel = LEVEL_ORDER[LEVEL_ORDER.indexOf(model.level) + 1];
-  const thing = model.level.name;
+  const levelName = t(`level.${model.level.id}.name`);
 
   return (
     <div className={app}>
-      <header className="flex min-h-11 items-center justify-between gap-3">
-        <button
-          type="button"
-          className="flex items-center gap-2.5 border-0 bg-transparent p-0 text-[17px] font-bold tracking-[-0.01em]"
-          onClick={goHome}
-          aria-label={`${GAME.name}, menu`}
-        >
-          <span
-            className="grid size-6.5 place-items-center rounded-lg bg-yellow after:size-2 after:rounded-full after:bg-ink after:content-['']"
-            aria-hidden="true"
-          />
-          {GAME.name}
-        </button>
-        {screen === 'hunt' && (
-          <div className="flex items-center gap-2">
-            <span className={badge(kind === 'live')}>{kind === 'live' ? 'Live on Sepolia' : kind === 'guide' ? 'Guided hunt' : 'Practice'}</span>
-            {!guided && (
-              <button type="button" className={iconButton} aria-label="Try to peek" onClick={() => setPeek(true)}>
-                <EyeIcon />
-              </button>
-            )}
-          </div>
+      <TopBar
+        onHome={goHome}
+        language={screen === 'home'}
+        onReplayTour={() => begin('guide', TUTORIAL_LEVEL)}
+        badge={screen === 'hunt' ? { text: t(kind === 'live' ? 'common.live' : kind === 'guide' ? 'common.guided' : 'common.practice'), live: kind === 'live' } : null}
+      >
+        {screen === 'hunt' && !guided && (
+          <button type="button" className={iconButton} aria-label={t('hunt.peek')} onClick={() => setPeek(true)}>
+            <EyeIcon />
+          </button>
         )}
-      </header>
+      </TopBar>
 
       {screen === 'home' ? (
         <Home
@@ -231,23 +248,21 @@ export function App() {
           onLevel={(l) => setProgress((p) => ({ ...p, level: l.id }))}
           onGuide={() => begin('guide', TUTORIAL_LEVEL)}
           onSkipGuide={skipGuide}
-          unfinished={unfinished ? { turn: unfinished.outcomes.length, level: LEVELS[unfinished.level].name } : null}
+          unfinished={unfinished ? { turn: unfinished.outcomes.length, level: unfinished.level } : null}
           onResume={() => unfinished && resumeLive(unfinished)}
           onPlay={(practice) => begin(practice ? 'practice' : 'live', level)}
         />
       ) : (
         <main className={panel}>
           <div className="flex items-center justify-between text-[13px] text-ink-2">
-            <span>{guided ? 'Learn by playing' : thing}</span>
-            <span>
-              Turn <b className="text-ink tabular-nums">{Math.min(model.view.turn + (over ? 0 : 1), model.level.maxTurns)}</b>/{model.level.maxTurns}
-              {!guided && (
-                <span className="ml-3 inline-flex items-center gap-1.25" aria-label={`${model.view.netsLeft} nets left`}>
-                  {Array.from({ length: model.level.nets }, (_, i) => (
-                    <span key={i} className={cn('size-2.25 rounded-full border-[1.5px] border-ink', i < model.view.netsLeft && 'bg-ink')} />
-                  ))}
-                </span>
-              )}
+            <span>{guided ? t('hunt.learn') : levelName}</span>
+            <span className="[&_b]:text-ink [&_b]:tabular-nums">
+              {rich('hunt.turn', { turn: Math.min(model.view.turn + (over ? 0 : 1), model.level.maxTurns), total: model.level.maxTurns })}
+              <span className="ml-3 inline-flex items-center gap-1.25" aria-label={t('hunt.netsLeft', { count: model.view.netsLeft })}>
+                {Array.from({ length: model.level.nets }, (_, i) => (
+                  <span key={i} className={cn('size-2.25 rounded-full border-[1.5px] border-ink', i < model.view.netsLeft && 'bg-ink')} />
+                ))}
+              </span>
             </span>
           </div>
 
@@ -261,28 +276,28 @@ export function App() {
             possible={possible}
             outcomes={shownOutcomes}
             trail={trail ? trail.slice(0, step + 1) : null}
-            courier={trail ? trail[step] ?? null : model.status === 'captured' && last?.action === 'scan' ? last.dest : null}
+            courier={trail ? (trail[step] ?? null) : foundAt}
             caught={model.status === 'captured' && (!trail || step === trail.length - 1)}
-            ring={tourStep?.cell ?? null}
-            interactive={(model.phase === 'choose' || model.phase === 'pending') && !peek}
+            ring={tourStep && !pickNet ? tourStep.cell : null}
+            interactive={(model.phase === 'choose' || model.phase === 'pending') && !peek && !pickNet}
             thinking={model.phase === 'pending' || model.phase === 'starting' || model.phase === 'stalled'}
             focusSignal={focusSignal}
-            label="The city. Arrow keys look around, Enter acts on a square, N picks the net, S picks stepping."
+            label={t('hunt.board')}
             onActivate={activate}
-            onMode={(m) => !guided && setMode(m === 'catch' && model.view.netsLeft === 0 ? 'scan' : m)}
+            onMode={(m) => (!guided || tourStep?.pick) && setMode(m === 'catch' && model.view.netsLeft === 0 ? 'scan' : m)}
           />
 
           {model.phase === 'stalled' && (
             <div className={notice} role="alert">
-              <b>Sepolia is slow to answer.</b>
-              <span>Your move is safe: trying again picks up this same turn, it never plays it twice.</span>
+              <b>{t('hunt.stalled.title')}</b>
+              <span>{t('hunt.stalled.line')}</span>
               {model.problem && <span className={mono}>{model.problem.message}</span>}
               <div className={row}>
                 <button type="button" className={button()} onClick={() => void hunt.retry()}>
-                  Try again
+                  {t('common.tryAgain')}
                 </button>
                 <button type="button" className={button('quiet')} onClick={goHome}>
-                  Menu
+                  {t('common.menu')}
                 </button>
               </div>
             </div>
@@ -290,20 +305,20 @@ export function App() {
 
           {model.phase === 'failed' && model.problem && (
             <div className={notice} role="alert">
-              <b>That did not go through.</b>
+              <b>{t('hunt.failed.title')}</b>
               <span>{model.problem.message}</span>
               {model.problem.fundAddress && (
                 <span>
-                  You can also send a little Sepolia ETH to your guest pass: <span className={mono}>{model.problem.fundAddress}</span>
+                  {t('hunt.failed.fund')} <span className={mono}>{model.problem.fundAddress}</span>
                 </span>
               )}
               <div className={row}>
                 <button type="button" className={button()} onClick={() => begin(kind, model.level)}>
-                  Start again
+                  {t('hunt.failed.again')}
                 </button>
                 {kind === 'live' && (
                   <button type="button" className={button('quiet')} onClick={() => begin('practice', model.level)}>
-                    Practice instead
+                    {t('hunt.failed.practice')}
                   </button>
                 )}
               </div>
@@ -312,18 +327,15 @@ export function App() {
 
           {over && guided && model.status === 'captured' ? (
             <section className={panel}>
-              <h2 className={verdict}>Found it! That's the game.</h2>
-              <p className={clueLine}>
-                Follow the yellow, listen for hot or cold, and step onto it. When you can't tell which square, throw a net: it covers 5.
-              </p>
-              <p className={clueLine}>
-                Now a real one, hidden on Ethereum. Nobody can see it, not even us, and afterwards the chain proves every clue was true.
-              </p>
+              <h2 className={verdict}>{t('tour.done.title')}</h2>
+              <p className={clueLine}>{rich('tour.done.step')}</p>
+              <p className={clueLine}>{rich('tour.done.net')}</p>
+              <p className={clueLine}>{t('tour.done.real')}</p>
               <button type="button" className={button('yellow')} onClick={() => begin('live', LEVELS.package)}>
-                Hunt on Ethereum
+                {t('tour.done.hunt')}
               </button>
               <button type="button" className={button('quiet')} onClick={() => begin('practice', LEVELS.package)}>
-                Practice first
+                {t('tour.done.practice')}
               </button>
             </section>
           ) : over ? (
@@ -357,21 +369,40 @@ export function App() {
               newBest={newBest}
             />
           ) : guided && tourStep ? (
-            <Coach step={model.outcomes.length + 1} total={TUTORIAL_STEPS.length} text={tourStep.say} onSkip={skipGuide} />
+            <>
+              <Coach step={coachLine} total={TUTORIAL_LINES} text={t(pickNet ? tourStep.pick! : tourStep.say)} onSkip={skipGuide} />
+              {tourStep.pick && (
+                <ActionBar
+                  mode={mode}
+                  netsLeft={model.view.netsLeft}
+                  phase={model.phase}
+                  hot={false}
+                  warning={false}
+                  tip={null}
+                  pickNet={pickNet}
+                  onMode={setMode}
+                />
+              )}
+            </>
           ) : (
             model.phase !== 'failed' && (
-              <ActionBar
-                mode={mode}
-                netsLeft={model.view.netsLeft}
-                phase={model.phase}
-                hot={hot}
-                warning={warned !== null}
-                stepOnly={guided}
-                onMode={(m) => {
-                  setWarned(null);
-                  setMode(m);
-                }}
-              />
+              <>
+                {tip && <Coach text={t(`coach.${tip}`)} onSkip={closeTip} skipLabel={t('common.gotIt')} />}
+                {!guided && (
+                  <ActionBar
+                    mode={mode}
+                    netsLeft={model.view.netsLeft}
+                    phase={model.phase}
+                    hot={hot}
+                    warning={warned !== null}
+                    tip={tipNow}
+                    onMode={(m) => {
+                      setWarned(null);
+                      setMode(m);
+                    }}
+                  />
+                )}
+              </>
             )
           )}
         </main>
@@ -390,11 +421,11 @@ export function App() {
             }
           }}
         >
-          {copied ? 'Copied: paste it in your message' : 'Copy my results'}
+          {t(copied ? 'footer.copied' : 'footer.copy')}
         </button>
       </footer>
 
-      {peek && <Peek session={model.session} onClose={() => setPeek(false)} />}
+      {peek && <Peek target={peekTarget} onClose={() => setPeek(false)} />}
     </div>
   );
 }

@@ -1,57 +1,64 @@
 import { manhattan } from '@blackops/rules';
 import { useEffect, useState } from 'react';
 import { useSeconds } from '../components/HuntHud';
+import { WhoKnew } from '../components/Reveal';
 import { SEPOLIA, addressUrl } from '../config';
 import { auditChase, idText, openRecord, readMoves, type ChaseInfo, type ChaseRecord } from '../engine/live/getaway';
 import type { TurnOutcome, Verdict } from '../engine/types';
+import { t, useLocale, type MessageKey } from '../i18n';
 import { cn } from '../ui/cn';
 import { button, clue as clueClass, clueLine, clueWaiting, clueWord, elapsed, link, panel, shimmer } from '../ui/styles';
-import { Check, Checks, Questions, Replay, SMALL, cap, firstLine, verdictTone, type Role } from './parts';
+import { Check, Checks, Questions, Replay, SMALL, firstLine, named, verdictTone, type Role } from './parts';
 import { recordConsistent, replay, type Move } from './route';
 
 interface Props {
   id: bigint;
   info: ChaseInfo;
   role: Role;
-  names: { hider: string; hunter: string };
+  /** The other player's name (unused by a viewer). */
+  other: string;
   /** The sender's own plan, to check the opened route against. */
   planned: readonly number[] | null;
   /** The clues this browser heard, to check against the opened record. */
   heard: readonly TurnOutcome[] | null;
-  /** Who a rematch or a return challenge is for. */
+  /** The name a rematch or a return challenge is for, if one was given. */
   rematchFor: string | null;
   onChange: () => void;
 }
 
-function headline(role: Role, info: ChaseInfo, names: Props['names']): string {
-  const n = info.turn;
-  if (role === 'hunter')
-    return {
-      caught: `You caught ${names.hider} on turn ${n}!`,
-      escaped: `${cap(names.hider)} got away.`,
-      gaveUp: `You gave up after turn ${n}.`,
-      timedOut: `Time ran out after turn ${n}.`,
-    }[info.status as 'caught']!;
-  if (role === 'hider')
-    return {
-      caught: `${cap(names.hunter)} caught you on turn ${n}.`,
-      escaped: `You got away from ${names.hunter}!`,
-      gaveUp: `${cap(names.hunter)} gave up after turn ${n}.`,
-      timedOut: `${cap(names.hunter)} ran out of time after turn ${n}.`,
-    }[info.status as 'caught']!;
-  return {
-    caught: `Caught on turn ${n}.`,
-    escaped: 'The hider got away.',
-    gaveUp: `The hunter gave up after turn ${n}.`,
-    timedOut: `The hunter ran out of time after turn ${n}.`,
-  }[info.status as 'caught']!;
+type Ending = 'caught' | 'escaped' | 'gaveUp' | 'timedOut';
+
+const KNEW: Record<Role, readonly MessageKey[]> = {
+  hunter: ['knew.getaway.hunter.hider', 'knew.getaway.hunter.you', 'knew.getaway.hunter.contract', 'knew.getaway.hunter.public', 'knew.getaway.now'],
+  hider: ['knew.getaway.hider.you', 'knew.getaway.hider.hunter', 'knew.getaway.hider.contract', 'knew.getaway.hider.public', 'knew.getaway.now'],
+  viewer: ['knew.getaway.viewer.hider', 'knew.getaway.viewer.hunter', 'knew.getaway.viewer.contract', 'knew.getaway.viewer.public', 'knew.getaway.now'],
+};
+
+/** Passes the chase's public page on: no seat key, so whoever opens it can only watch the replay. */
+function ShareResult({ id }: { id: bigint }) {
+  const [copied, setCopied] = useState(false);
+  const url = `${location.origin}/getaway/${idText(id)}`;
+  const text = t('getaway.result.shareText');
+  const share = () =>
+    typeof navigator.share === 'function'
+      ? navigator.share({ text, url }).catch(() => undefined)
+      : navigator.clipboard
+          .writeText(`${text} ${url}`)
+          .then(() => setCopied(true))
+          .catch(() => undefined);
+  return (
+    <button type="button" className={button('quiet')} onClick={share}>
+      {t(copied ? 'getaway.result.copied' : 'getaway.result.share')}
+    </button>
+  );
 }
 
 const sameClues = (heard: readonly TurnOutcome[], record: ChaseRecord) =>
   heard.every((o, t) => record.hits[t] === o.hit && (o.action !== 'scan' || record.results[t] === o.band));
 
 /** The end of a chase: the opened route, replayed against the hunter's moves and checked three ways. */
-export function Result({ id, info, role, names, planned, heard, rematchFor, onChange }: Props) {
+export function Result({ id, info, role, other, planned, heard, rematchFor, onChange }: Props) {
+  useLocale();
   const [opened, setOpened] = useState<{ record: ChaseRecord; moves: Move[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -70,19 +77,32 @@ export function Result({ id, info, role, names, planned, heard, rematchFor, onCh
     };
   }, [id, info.turn, attempt]);
 
+  const runAudit = (record: ChaseRecord) => {
+    setAudit({ state: 'checking' });
+    void auditChase(id, record).then((v) => {
+      setAudit(v);
+      onChange();
+    });
+  };
+  // The hunter's browser recorded the ending, so it also asks the contract to check it: nobody has to press a button.
+  useEffect(() => {
+    if (opened && role === 'hunter' && info.verdict === 'none' && !audit) runAudit(opened.record);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opened]);
+
   if (!opened)
     return (
       <section className={panel}>
         <div className={clueClass} role="status" aria-live="polite">
-          <span className={clueWaiting}>{error ? 'The route did not open' : 'Opening the sealed route…'}</span>
+          <span className={clueWaiting}>{t(error ? 'getaway.result.openFailed' : 'getaway.result.opening')}</span>
           <span className={clueLine}>
-            {error ?? 'Zama’s decryption network opens it, with a proof anyone can check.'} {!error && <span className={elapsed}>{seconds} s</span>}
+            {error ?? t('getaway.result.openingLine')} {!error && <span className={elapsed}>{t('common.seconds', { count: seconds })}</span>}
           </span>
           {!error && <div className={shimmer} />}
         </div>
         {error && (
           <button type="button" className={button()} onClick={() => setAttempt(attempt + 1)}>
-            Try again
+            {t('common.tryAgain')}
           </button>
         )}
       </section>
@@ -98,76 +118,69 @@ export function Result({ id, info, role, names, planned, heard, rematchFor, onCh
   const consistent = recordConsistent(record, moves);
   const onchain: Verdict | null =
     audit ?? (info.verdict === 'none' ? null : info.verdict === 'consistent' ? { state: 'consistent', tx: '' } : { state: 'inconsistent', tx: '', word: 0 });
-  const runAudit = () => {
-    setAudit({ state: 'checking' });
-    void auditChase(id, record).then((v) => {
-      setAudit(v);
-      onChange();
-    });
-  };
   const winner = (role === 'hunter') === caught && role !== 'viewer';
 
   return (
     <section className={panel}>
       <div className={clueClass}>
-        <div className={clueWord(winner ? 'found' : undefined, SMALL)}>{headline(role, info, names)}</div>
+        <div className={clueWord(winner ? 'found' : undefined, SMALL)}>
+          {t(`getaway.result.${role}.${info.status as Ending}`, { ...named(other), turn: info.turn })}
+        </div>
         {!caught && closest && (
-          <div className={clueLine}>
-            Closest call: turn {closest.turn}, {manhattan(closest.target, closest.dest)} square{manhattan(closest.target, closest.dest) === 1 ? '' : 's'} apart.
-          </div>
+          <div className={clueLine}>{t('getaway.result.closest', { turn: closest.turn, count: manhattan(closest.target, closest.dest) })}</div>
         )}
       </div>
-      <Replay role={role} names={names} route={record.route} results={results} caught={caught} />
+      <Replay role={role} other={other} route={record.route} results={results} caught={caught} />
       <Checks>
         <Check tone={consistent ? 'ok' : 'bad'}>
-          {consistent
-            ? 'This browser replayed the opened route: every answer the contract gave follows the rules.'
-            : 'This browser replayed the opened route and an answer does not follow the rules.'}
+          {t(consistent ? 'getaway.result.consistent' : 'getaway.result.inconsistent')}
         </Check>
         {heard && heard.length > 0 && (
           <Check tone={sameClues(heard, record) ? 'ok' : 'bad'}>
-            {sameClues(heard, record) ? 'Every clue you heard matches the sealed route.' : 'A clue you heard does not match the sealed route.'}
+            {t(sameClues(heard, record) ? 'getaway.result.heard' : 'getaway.result.heardMismatch')}
           </Check>
         )}
         {planned && (
           <Check tone={planned.every((c, k) => record.route[k] === c) ? 'ok' : 'bad'}>
-            {planned.every((c, k) => record.route[k] === c) ? 'The opened route is the one you planned.' : 'The opened route is not the one you planned.'}
+            {t(planned.every((c, k) => record.route[k] === c) ? 'getaway.result.planned' : 'getaway.result.notPlanned')}
           </Check>
         )}
         <Check tone={verdictTone(onchain)}>
           {!onchain
-            ? 'Not yet checked on Ethereum.'
+            ? t('getaway.result.unchecked')
             : onchain.state === 'checking'
-              ? 'The contract is replaying the record on Ethereum…'
+              ? t('getaway.result.checking')
               : onchain.state === 'consistent'
-                ? 'Checked on Ethereum: the contract verified the decryption proof and replayed every turn.'
+                ? t('getaway.result.checked')
                 : onchain.state === 'inconsistent'
-                  ? 'Checked on Ethereum: the record does not follow the rules.'
-                  : `The check did not go through: ${onchain.state === 'failed' ? firstLine(onchain.error) : ''}`}
+                  ? t('getaway.result.checkedBad')
+                  : t('getaway.result.checkFailed', { error: onchain.state === 'failed' ? firstLine(onchain.error) : '' })}
         </Check>
       </Checks>
       {(!onchain || onchain.state === 'failed') && (
-        <button type="button" className={button('quiet')} onClick={runAudit}>
-          Check it on Ethereum
+        <button type="button" className={button('quiet')} onClick={() => runAudit(record)}>
+          {t('getaway.result.check')}
         </button>
       )}
+      <WhoKnew lines={KNEW[role]} vars={named(other)} />
       {role === 'hunter' && (
-        <a className={cn(button(), 'text-center no-underline')} href={`/getaway?for=${encodeURIComponent(names.hider)}`}>
-          Now you hide: plan one for {names.hider}
+        <a className={cn(button('yellow'), 'text-center no-underline')} href={`/getaway${rematchFor ? `?for=${encodeURIComponent(rematchFor)}` : ''}`}>
+          {t('getaway.result.swap', { name: other })}
         </a>
       )}
       {role === 'hider' && (
-        <a className={cn(button(), 'text-center no-underline')} href={`/getaway${rematchFor ? `?for=${encodeURIComponent(rematchFor)}` : ''}`}>
-          Rematch: plan another getaway
+        <a className={cn(button('yellow'), 'text-center no-underline')} href={`/getaway${rematchFor ? `?for=${encodeURIComponent(rematchFor)}` : ''}`}>
+          {t('getaway.result.rematch')}
         </a>
       )}
       {role === 'viewer' && (
-        <a className={cn(button(), 'text-center no-underline')} href="/getaway">
-          Plan your own getaway
+        <a className={cn(button('yellow'), 'text-center no-underline')} href="/getaway">
+          {t('getaway.planOwn')}
         </a>
       )}
+      {role !== 'viewer' && <ShareResult id={id} />}
       <a className={cn(link(), 'self-center')} href={addressUrl(SEPOLIA.getaway)} target="_blank" rel="noreferrer">
-        Every move is on Etherscan
+        {t('getaway.result.etherscan')}
       </a>
       {role !== 'viewer' && <Questions role={role} report={{ chase: idText(id), status: info.status, turns: info.turn, consistent }} />}
     </section>

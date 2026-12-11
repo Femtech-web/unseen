@@ -12,6 +12,7 @@ import {
 } from '@blackops/rules';
 import { Interface, type TransactionReceipt } from 'ethers';
 import { SEPOLIA } from '../../config';
+import type { MessageKey } from '../../i18n';
 import type { HuntEngine, HuntSession, Reveal, RevealStage, TurnOutcome, TurnStage, Verdict } from '../types';
 import { Sender, race } from './chain';
 import { clearValue, openPublic, readClue, relayer, type Opened } from './fhe';
@@ -46,10 +47,13 @@ function event(receipt: TransactionReceipt, name: string) {
   throw new Error(`${name} missing from ${receipt.hash}`);
 }
 
-async function view(fn: 'huntOf' | 'turnOf', args: unknown[]) {
+async function view(fn: 'huntOf' | 'turnOf' | 'targetHandle', args: unknown[]) {
   const raw = await race((p) => p.call({ to: SEPOLIA.arena, data: arena.encodeFunctionData(fn, args) }));
   return arena.decodeFunctionResult(fn, raw);
 }
+
+/** The encrypted square the target is on now: a handle anyone can read, a value nobody can. */
+export const targetHandle = async (huntId: bigint): Promise<string> => (await view('targetHandle', [huntId]))[0] as string;
 
 /** A live hunt as this browser remembers it, so a reload can pick it up where it was. */
 export interface SavedHunt {
@@ -74,12 +78,12 @@ function save(hunt: SavedHunt | null): void {
 export class LiveEngine implements HuntEngine {
   readonly kind = 'live';
 
-  async start(level: Level, onProgress: (message: string) => void): Promise<HuntSession> {
+  async start(level: Level, onProgress: (message: MessageKey) => void): Promise<HuntSession> {
     const sender = new Sender(guestWallet());
-    onProgress('Getting your guest pass ready');
+    onProgress('progress.pass');
     await ensureGas(sender, HUNT_GAS);
     void relayer().catch(() => undefined);
-    onProgress('Hiding it on Ethereum');
+    onProgress('progress.hiding');
     const receipt = await sender.send(SEPOLIA.arena, arena.encodeFunctionData('startHunt', [level.code]), GAS.startHunt);
     const session = new LiveSession(level, sender, event(receipt, 'HuntStarted').huntId as bigint, receipt.hash, []);
     session.persist();

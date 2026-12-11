@@ -1,6 +1,7 @@
 import { CELLS, DISTRICT_ONE, SIZE, colOf, has, netMask, rowOf, type Action, type Cell, type Mask } from '@blackops/rules';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { TurnOutcome } from '../engine/types';
+import { t, useLocale } from '../i18n';
 import { cn } from '../ui/cn';
 import { bandOf, cellName } from '../words';
 
@@ -42,6 +43,7 @@ interface Props {
 }
 
 export function Board(p: Props) {
+  useLocale();
   const [focus, setFocus] = useState<Cell>(p.hunter);
   const [hover, setHover] = useState<Cell | null>(null);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -89,16 +91,20 @@ export function Board(p: Props) {
         const label = street
           ? [
               cellName(c),
-              c === p.hunter ? 'you' : '',
-              c === p.courier ? 'it was here' : '',
-              maybe ? 'it may be here' : '',
-              here ? (here.action === 'scan' ? `you heard ${bandOf(here.band!).word}` : here.hit ? 'your net landed' : 'your net missed') : '',
-              reach ? (p.mode === 'catch' ? 'throw the net here' : 'step here') : '',
-              c === p.ring ? 'tap here' : '',
+              c === p.hunter ? t('cell.you') : '',
+              c === p.courier ? t('cell.itWas') : '',
+              maybe ? t('cell.maybe') : '',
+              here
+                ? here.action === 'scan'
+                  ? t('cell.heard', { word: bandOf(here.band!).word })
+                  : t(here.hit ? 'cell.netLanded' : 'cell.netMissed')
+                : '',
+              reach ? t(p.mode === 'catch' ? 'cell.netHere' : 'cell.stepHere') : '',
+              c === p.ring ? t('cell.tapHere') : '',
             ]
               .filter(Boolean)
               .join(', ')
-          : `${cellName(c)}, building`;
+          : t('cell.building', { cell: cellName(c) });
         return (
           <button
             key={c}

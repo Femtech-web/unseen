@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
-import { SEPOLIA, addressUrl, txUrl } from '../config';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { SEPOLIA, addressUrl, docUrl, txUrl } from '../config';
 import type { Model } from '../hunt/useHunt';
+import { rich, t, useLocale, type MessageKey } from '../i18n';
 import { cn } from '../ui/cn';
 import { button, clueLine, iconButton, link, panel, row, verdict as verdictClass } from '../ui/styles';
-import { LEVEL_COPY, chaseLine, closestCall } from '../words';
+import { chaseLine, closestCall } from '../words';
 import { Feedback } from './Feedback';
 
 interface Props {
@@ -33,7 +34,7 @@ const ICON: Record<CheckTone, string> = {
   idle: 'bg-paper text-ink-3',
 };
 
-export function Check({ tone, children }: { tone: CheckTone; children: React.ReactNode }) {
+export function Check({ tone, children }: { tone: CheckTone; children: ReactNode }) {
   return (
     <li className="flex items-start gap-2.5 text-[15px] leading-[1.4]">
       <span className={cn('grid size-5.5 flex-none place-items-center rounded-full text-[12px] font-extrabold', ICON[tone])} aria-hidden="true">
@@ -44,7 +45,31 @@ export function Check({ tone, children }: { tone: CheckTone; children: React.Rea
   );
 }
 
+/** Who could see what during a game, in plain words: one line per party. */
+export function WhoKnew({ lines, vars }: { lines: readonly MessageKey[]; vars?: Record<string, string> }) {
+  useLocale();
+  return (
+    <section className="flex flex-col gap-2 rounded-card bg-paper p-4" aria-labelledby="who-knew">
+      <h3 id="who-knew" className="m-0 text-[15px] font-bold">
+        {t('knew.title')}
+      </h3>
+      <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[14px] leading-[1.45] text-ink-2 [&_b]:text-ink">
+        {lines.map((key) => (
+          <li key={key}>{rich(key, vars)}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const external = (href: string) => (chunk: string) => (
+  <a href={href} target="_blank" rel="noreferrer">
+    {chunk}
+  </a>
+);
+
 export function Reveal(p: Props) {
+  useLocale();
   const { model } = p;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
@@ -52,14 +77,13 @@ export function Reveal(p: Props) {
   const reveal = ending?.reveal ?? null;
   const live = model.session?.engine === 'live';
   const last = model.outcomes.at(-1);
-  const thing = LEVEL_COPY[model.level.id].thing;
+  const turn = model.outcomes.length;
   const verdict =
-    model.status === 'captured' ? `${last?.action === 'catch' ? 'Caught' : 'Found'} it on turn ${model.outcomes.length}!` : `The ${thing} got away.`;
+    model.status === 'captured' ? t(last?.action === 'catch' ? 'reveal.caught' : 'reveal.found', { turn }) : t(`reveal.escaped.${model.level.id}`);
 
   const closest = reveal ? closestCall(reveal.records) : null;
   const opening = !ending || ending.stage !== 'done';
-  const openLabel =
-    ending?.stage === 'closing' ? 'Closing the hunt on Ethereum' : ending?.stage === 'opening' ? 'Opening the sealed record' : 'Replaying it';
+  const openLabel = t(ending?.stage === 'closing' ? 'reveal.closing' : ending?.stage === 'opening' ? 'reveal.opening' : 'reveal.replaying');
 
   return (
     <section className={panel} aria-labelledby="verdict">
@@ -67,23 +91,21 @@ export function Reveal(p: Props) {
         {verdict}
       </h2>
       {p.newBest && (
-        <p className="m-0 self-start rounded-full bg-yellow-soft px-3 py-1 text-[14px] font-[650] text-yellow-ink">Your best on {model.level.name} so far.</p>
-      )}
-      {reveal && model.status !== 'captured' && closest && (
-        <p className={clueLine}>
-          Closest call: turn {closest.turn}, {closest.away} square{closest.away === 1 ? '' : 's'} away. Step through the replay to see it.
+        <p className="m-0 self-start rounded-full bg-yellow-soft px-3 py-1 text-[14px] font-[650] text-yellow-ink">
+          {t('reveal.best', { level: t(`level.${model.level.id}.name`) })}
         </p>
       )}
+      {reveal && model.status !== 'captured' && closest && <p className={clueLine}>{t('reveal.closest', { turn: closest.turn, count: closest.away })}</p>}
 
       {reveal && (
         <div className="flex items-center gap-2.5 text-[14px] text-ink-2">
-          <button type="button" className={iconButton} aria-label="Previous turn" onClick={() => p.onStep(-1)}>
+          <button type="button" className={iconButton} aria-label={t('replay.prev')} onClick={() => p.onStep(-1)}>
             ‹
           </button>
-          <button type="button" className={iconButton} aria-label={p.replaying ? 'Pause' : 'Play the replay'} onClick={p.onReplayToggle}>
+          <button type="button" className={iconButton} aria-label={t(p.replaying ? 'replay.pause' : 'replay.play')} onClick={p.onReplayToggle}>
             {p.replaying ? '❚❚' : '▶'}
           </button>
-          <button type="button" className={iconButton} aria-label="Next turn" onClick={() => p.onStep(1)}>
+          <button type="button" className={iconButton} aria-label={t('replay.next')} onClick={() => p.onStep(1)}>
             ›
           </button>
           <span className="flex-1 leading-[1.4] text-ink" aria-live="polite">
@@ -95,12 +117,12 @@ export function Reveal(p: Props) {
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {live && (
           <Check tone={opening ? (ending?.error ? 'bad' : 'busy') : 'ok'}>
-            {opening ? `${openLabel}…` : 'The sealed record is open: where it really was, every turn.'}
+            {opening ? `${openLabel}…` : t('reveal.open')}
             {ending?.error && (
               <>
                 <small className={NOTE}>{ending.error}</small>
                 <button type="button" className={link()} onClick={p.onRetry}>
-                  Try again
+                  {t('common.tryAgain')}
                 </button>
               </>
             )}
@@ -108,8 +130,8 @@ export function Reveal(p: Props) {
         )}
         {reveal && live && (
           <Check tone={reveal.cluesTrue && reveal.replayConsistent ? 'ok' : 'bad'}>
-            {reveal.cluesTrue && reveal.replayConsistent ? 'Every clue you heard was true.' : 'Something in the record does not match the rules.'}
-            <small className={NOTE}>Checked in this browser against the opened record.</small>
+            {t(reveal.cluesTrue && reveal.replayConsistent ? 'reveal.cluesTrue' : 'reveal.mismatch')}
+            <small className={NOTE}>{t('reveal.checkedHere')}</small>
           </Check>
         )}
         {reveal && live && ending?.verdict && (
@@ -118,102 +140,57 @@ export function Reveal(p: Props) {
               ending.verdict.state === 'consistent'
                 ? 'ok'
                 : ending.verdict.state === 'checking'
-                ? 'busy'
-                : ending.verdict.state === 'inconsistent'
-                ? 'bad'
-                : 'idle'
+                  ? 'busy'
+                  : ending.verdict.state === 'inconsistent'
+                    ? 'bad'
+                    : 'idle'
             }
           >
-            {ending.verdict.state === 'checking' && 'The contract is re-running the rules over the record…'}
-            {ending.verdict.state === 'consistent' && (
-              <>
-                Checked onchain: every move and clue followed the rules.{' '}
-                <a href={txUrl(ending.verdict.tx)} target="_blank" rel="noreferrer">
-                  See the proof
-                </a>
-              </>
-            )}
-            {ending.verdict.state === 'inconsistent' && (
-              <>
-                The contract found a mismatch.{' '}
-                <a href={txUrl(ending.verdict.tx)} target="_blank" rel="noreferrer">
-                  See it
-                </a>
-              </>
-            )}
+            {ending.verdict.state === 'checking' && t('reveal.auditing')}
+            {ending.verdict.state === 'consistent' && rich('reveal.audited', undefined, { tx: external(txUrl(ending.verdict.tx)) })}
+            {ending.verdict.state === 'inconsistent' && rich('reveal.auditMismatch', undefined, { tx: external(txUrl(ending.verdict.tx)) })}
             {ending.verdict.state === 'failed' && (
               <>
-                Could not run the onchain check yet. Anyone can run it later.
+                {t('reveal.auditFailed')}
                 <small className={NOTE}>{ending.verdict.error}</small>
               </>
             )}
           </Check>
         )}
-        {!live && reveal && (
-          <Check tone="idle">Practice hunt: it lived in this page. On Ethereum nobody can see it, and every hunt is checked onchain.</Check>
-        )}
+        {!live && reveal && <Check tone="idle">{t('reveal.practice')}</Check>}
       </ul>
+
+      {live && reveal && <WhoKnew lines={['knew.solo.you', 'knew.solo.contract', 'knew.solo.public', 'knew.solo.now']} />}
 
       {p.onNext && (
         <button type="button" className={button('yellow')} onClick={p.onNext}>
-          Next level
+          {t('reveal.next')}
         </button>
       )}
       <div className={row}>
         <button type="button" className={button(p.onNext ? 'quiet' : 'ink')} onClick={p.onAgain}>
-          Play again
+          {t('reveal.again')}
         </button>
         <button type="button" className={button('quiet')} onClick={p.onHome}>
-          Menu
+          {t('common.menu')}
         </button>
       </div>
 
       {live && model.session && (
         <details className="border-t border-line pt-3 text-[14px]">
-          <summary className="cursor-pointer font-semibold">See the evidence</summary>
+          <summary className="cursor-pointer font-semibold">{t('evidence.title')}</summary>
           <ol className="mt-2.5 mb-0 flex list-decimal flex-col gap-1.5 pl-4.5 text-ink-2">
-            <li>
-              Hunt #{String(model.session.huntId)} on{' '}
-              <a href={addressUrl(SEPOLIA.arena)} target="_blank" rel="noreferrer">
-                HuntArena
-              </a>
-              . Its hiding place came from encrypted onchain randomness.
-            </li>
-            {model.session.startTx && (
-              <li>
-                <a href={txUrl(model.session.startTx)} target="_blank" rel="noreferrer">
-                  Start
-                </a>
-                : hidden as a ciphertext only the contract may use.
-              </li>
-            )}
+            <li>{rich('evidence.hunt', { id: String(model.session.huntId) }, { a: external(addressUrl(SEPOLIA.arena)) })}</li>
+            {model.session.startTx && <li>{rich('evidence.start', undefined, { tx: external(txUrl(model.session.startTx)) })}</li>}
             {model.outcomes.map((o) =>
               o.tx ? (
-                <li key={o.turn}>
-                  <a href={txUrl(o.tx)} target="_blank" rel="noreferrer">
-                    Turn {o.turn}
-                  </a>
-                  : {o.action === 'scan' ? 'your clue was readable by you alone' : 'your net was settled with a KMS proof'}.
-                </li>
+                <li key={o.turn}>{rich(o.action === 'scan' ? 'evidence.turnScan' : 'evidence.turnNet', { turn: o.turn }, { tx: external(txUrl(o.tx)) })}</li>
               ) : null
             )}
-            {reveal?.finishTx && (
-              <li>
-                <a href={txUrl(reveal.finishTx)} target="_blank" rel="noreferrer">
-                  Finish
-                </a>
-                : the hunt closed and its whole record became public.
-              </li>
-            )}
-            {ending?.verdict?.state === 'consistent' && (
-              <li>
-                <a href={txUrl(ending.verdict.tx)} target="_blank" rel="noreferrer">
-                  Audit
-                </a>
-                : Zama's KMS signatures checked, then the rules replayed onchain.
-              </li>
-            )}
+            {reveal?.finishTx && <li>{rich('evidence.finish', undefined, { tx: external(txUrl(reveal.finishTx)) })}</li>}
+            {ending?.verdict?.state === 'consistent' && <li>{rich('evidence.audit', undefined, { tx: external(txUrl(ending.verdict.tx)) })}</li>}
           </ol>
+          <p className="mt-2.5 mb-0 text-ink-2">{rich('evidence.trust', undefined, { a: external(docUrl('docs/trust-model.md')) })}</p>
         </details>
       )}
 

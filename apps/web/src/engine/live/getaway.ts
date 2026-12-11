@@ -1,4 +1,4 @@
-import { ACTION_CODE, type Action, type Band, type Cell } from '@blackops/rules';
+import { ACTION_CODE, RULES, type Action, type Band, type Cell } from '@blackops/rules';
 import { AbiCoder, Interface, Wallet, decodeBase64, encodeBase64, getBytes, hexlify, keccak256, type TransactionReceipt } from 'ethers';
 import { SEPOLIA } from '../../config';
 import type { TurnOutcome, TurnStage, Verdict } from '../types';
@@ -15,6 +15,7 @@ export const getaway = new Interface([
   'function chaseOf(uint64 chaseId) view returns (tuple(address hider, address seat, address hunter, uint64 sealedAt, uint64 lastTurnAt, uint8 hunterAt, uint8 turn, uint8 netsUsed, uint8 status, uint8 verdict, bool opened, bytes32 legal))',
   'function turnOf(uint64 chaseId, uint256 index) view returns (uint8 hunter, uint8 action, bytes32 result, bytes32 hit)',
   'function recordHandles(uint64 chaseId) view returns (bytes32[])',
+  'function routeHandles(uint64 chaseId) view returns (bytes32[8])',
   'event ChaseSealed(uint64 indexed chaseId, address indexed hider, address seat, bytes32 legal)',
   'event TurnPlayed(uint64 indexed chaseId, uint8 turn, uint8 hunter, uint8 action, bytes32 result, bytes32 hit)',
   'event RecordOpened(uint64 indexed chaseId, uint8 turns, bytes32[] record)',
@@ -84,9 +85,15 @@ export function readFragment(hash: string): { seatKey: string | null; name: stri
 
 // ───────────────────────────── reads ─────────────────────────────
 
-async function view(fn: 'chaseOf' | 'turnOf' | 'recordHandles', args: unknown[]) {
+async function view(fn: 'chaseOf' | 'turnOf' | 'recordHandles' | 'routeHandles', args: unknown[]) {
   const raw = await race((p) => p.call({ to: SEPOLIA.getaway, data: getaway.encodeFunctionData(fn, args) }));
   return getaway.decodeFunctionResult(fn, raw);
+}
+
+/** The encrypted square the hider holds on `turn` (0-based): public as a handle, readable by nobody while the chase runs. */
+export async function routeHandle(id: bigint, turn: number): Promise<string> {
+  const [handles] = await view('routeHandles', [id]);
+  return (handles as string[])[Math.min(turn, RULES.maxTurns - 1)]!;
 }
 
 export async function readChase(id: bigint): Promise<ChaseInfo> {
@@ -314,7 +321,7 @@ function saveHunt(id: bigint, save: HuntSave): void {
 /** Keeps the seat key from the link, so the address bar can drop it. */
 export function keepSeat(id: bigint, seatKey: string | null, name: string | null): HuntSave {
   const saved = savedHunt(id);
-  const next = { seatKey: seatKey ?? saved?.seatKey ?? null, name: name ?? saved?.name ?? 'your friend', outcomes: saved?.outcomes ?? [] };
+  const next = { seatKey: seatKey ?? saved?.seatKey ?? null, name: name ?? saved?.name ?? '', outcomes: saved?.outcomes ?? [] };
   saveHunt(id, next);
   return next;
 }

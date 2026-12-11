@@ -7,7 +7,8 @@
     "dev": "next dev --webpack --port 5178",
     "build": "next build --webpack",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:locales": "node scripts/check-locales.mjs"
   },
   "dependencies": {
     "@blackops/rules": "workspace:*",

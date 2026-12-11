@@ -15,6 +15,7 @@ import {
 import { useCallback, useRef, useState } from 'react';
 import { NeedsGas } from '../engine/live/wallet';
 import type { HuntEngine, HuntSession, Reveal, RevealStage, TurnOutcome, TurnStage, Verdict } from '../engine/types';
+import { t, type MessageKey } from '../i18n';
 import { playtest, type HuntLog } from '../playtest';
 
 /** `stalled`: a turn went out but did not come back; retrying continues that same turn. */
@@ -46,7 +47,7 @@ export interface Model {
   readonly pending: Pending | null;
   /** Picked while a turn confirms: the next turn opens with it ready. */
   readonly planned: Cell | null;
-  readonly progress: string | null;
+  readonly progress: MessageKey | null;
   readonly problem: { message: string; fundAddress?: string } | null;
   readonly ending: Ending | null;
   readonly turnReadyAt: number;
@@ -131,7 +132,7 @@ export function useHunt(initial: Level) {
         playtest.update(() => (abandoned.outcome = 'abandoned'));
       }
       log.current = playtest.startHunt(engine.kind, opts.guided ?? false, opts.assist, opts.voluntary ?? false, level.id);
-      update(() => ({ ...blank(level), phase: 'starting', progress: engine.kind === 'live' ? 'Starting' : null, turnReadyAt: performance.now() }));
+      update(() => ({ ...blank(level), phase: 'starting', progress: engine.kind === 'live' ? 'progress.starting' : null, turnReadyAt: performance.now() }));
       try {
         const session = await engine.start(level, (progress) => generation.current === gen && update((m) => ({ ...m, progress })));
         if (generation.current !== gen) return;
@@ -141,7 +142,7 @@ export function useHunt(initial: Level) {
         if (generation.current !== gen) return;
         const problem =
           error instanceof NeedsGas
-            ? { message: `Your free guest pass could not get its test ETH: ${error.reason} Try again in a moment, or practice meanwhile.`, fundAddress: error.address }
+            ? { message: t('hunt.problem.gas', { reason: error.reason }), fundAddress: error.address }
             : { message: messageOf(error) };
         update((m) => ({ ...m, phase: 'failed', progress: null, problem }));
       }

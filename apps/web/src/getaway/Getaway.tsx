@@ -2,7 +2,8 @@ import { type Cell, type Mask } from '@blackops/rules';
 import { Wallet, type TransactionReceipt } from 'ethers';
 import { useEffect, useRef, useState } from 'react';
 import { Board } from '../components/Board';
-import { useSeconds } from '../components/HuntHud';
+import { Coach, useSeconds } from '../components/HuntHud';
+import { TopBar } from '../components/TopBar';
 import { docUrl } from '../config';
 import { Sender } from '../engine/live/chain';
 import { relayer } from '../engine/live/fhe';
@@ -23,9 +24,11 @@ import {
   type SentChase,
 } from '../engine/live/getaway';
 import { NeedsGas, guestWallet } from '../engine/live/wallet';
+import { rich, t, useLocale, type MessageKey } from '../i18n';
 import { cn } from '../ui/cn';
 import { app, button, clue as clueClass, clueLine, clueWord, elapsed, field, fine, hint, input, lede, link as linkClass, panel, stack, title } from '../ui/styles';
-import { Check, Checks, Header, Headline, LIST, RouteMarks, SMALL, STRIP, ShareLink, TOOL, TxLink, firstLine, loadName, saveName } from './parts';
+import { dismissTip, tipSeen } from '../ui/tips';
+import { Check, Checks, Headline, LIST, RouteMarks, SMALL, STRIP, ShareLink, TOOL, TxLink, firstLine, friendName, loadName, named, saveName } from './parts';
 import { HIDEOUTS, STEPS, map, nextSquares } from './route';
 
 interface Draft {
@@ -41,21 +44,20 @@ interface Draft {
 
 type Screen = { kind: 'home' } | { kind: 'plan'; forName: string | null } | { kind: 'share'; draft: Draft };
 
-const MESSAGE = "I'm hiding somewhere in the city. You have 8 turns to catch me:";
-
 function initial(): Screen {
   const forName = new URLSearchParams(location.search).get('for')?.trim().slice(0, 24) || null;
   return forName ? { kind: 'plan', forName } : { kind: 'home' };
 }
 
 export function Getaway() {
+  useLocale();
   const [screen, setScreen] = useState<Screen>(initial);
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [screen.kind]);
   return (
     <main className={app}>
-      <Header tag="Challenge a friend" />
+      <TopBar badge={{ text: t('getaway.badge.challenge'), live: true }} language />
       {screen.kind === 'home' && <Home onPlan={() => setScreen({ kind: 'plan', forName: null })} />}
       {screen.kind === 'plan' && <Plan forName={screen.forName} onSent={(draft) => setScreen({ kind: 'share', draft })} />}
       {screen.kind === 'share' && <Share draft={screen.draft} onAnother={() => setScreen({ kind: 'plan', forName: screen.draft.forName })} />}
@@ -64,29 +66,24 @@ export function Getaway() {
 }
 
 function statusLine(sent: SentChase, info: ChaseInfo | null): string {
-  const them = sent.forName ?? 'your friend';
+  const them = named(friendName(sent.forName));
   if (!info) return '…';
   switch (info.status) {
     case 'none':
-      return Date.now() - sent.at > 10 * 60_000 ? 'Never sealed' : 'Sealing…';
+      return t(Date.now() - sent.at > 10 * 60_000 ? 'getaway.status.neverSealed' : 'getaway.status.sealing');
     case 'sealed':
-      return `Waiting for ${them} to start`;
+      return t('getaway.status.waiting', them);
     case 'active':
-      return `${them[0]!.toUpperCase()}${them.slice(1)} is on turn ${Math.min(info.turn + 1, STEPS)} of ${STEPS}`;
-    case 'caught':
-      return `Caught on turn ${info.turn}`;
-    case 'escaped':
-      return 'You got away';
-    case 'gaveUp':
-      return `They gave up after turn ${info.turn}`;
-    case 'timedOut':
-      return 'They ran out of time';
+      return t('getaway.status.turn', { ...them, turn: Math.min(info.turn + 1, STEPS), total: STEPS });
     case 'closed':
-      return 'Withdrawn';
+      return t('getaway.status.closed');
+    default:
+      return t(`getaway.status.${info.status}`, { turn: info.turn });
   }
 }
 
 function Home({ onPlan }: { onPlan: () => void }) {
+  useLocale();
   const [sent] = useState(sentChases);
   const [infos, setInfos] = useState<Record<string, ChaseInfo>>({});
   useEffect(() => {
@@ -99,19 +96,19 @@ function Home({ onPlan }: { onPlan: () => void }) {
 
   return (
     <section className={stack}>
-      <h1 className={title}>Hide from a friend.</h1>
-      <p className={lede}>Plan an escape through the city, eight moves ahead, and send a link. Your friend gets eight turns to catch you, with only hot and cold to go on.</p>
+      <h1 className={title}>{t('getaway.home.title')}</h1>
+      <p className={lede}>{t('getaway.home.lede')}</p>
       <ol className={cn(LIST, 'list-decimal')}>
-        <li>Pick a hideout, then where you'll be on each turn.</li>
-        <li>Your route is sealed on Ethereum. Send the link, then close the app if you like.</li>
-        <li>Your friend hunts you. Watch the chase as it happens.</li>
+        <li>{t('getaway.home.step1')}</li>
+        <li>{t('getaway.home.step2')}</li>
+        <li>{t('getaway.home.step3')}</li>
       </ol>
       <button type="button" className={button('yellow')} onClick={onPlan}>
-        Plan a getaway
+        {t('getaway.home.plan')}
       </button>
       {sent.length > 0 && (
         <div className="flex flex-col gap-2">
-          <strong className="text-[15px]">Your getaways</strong>
+          <strong className="text-[15px]">{t('getaway.home.yours')}</strong>
           {sent.slice(0, 8).map((s) => (
             <a
               key={s.id}
@@ -119,7 +116,7 @@ function Home({ onPlan }: { onPlan: () => void }) {
               className="flex items-center justify-between gap-3 rounded-[14px] border border-line bg-bg p-3.5 text-[15px] text-ink no-underline"
             >
               <span className="flex flex-col gap-0.5">
-                <b>{s.forName ? `For ${s.forName}` : 'For a friend'}</b>
+                <b>{s.forName ? t('getaway.home.for', { name: s.forName }) : t('getaway.home.forFriend')}</b>
                 <span className="text-[13px] text-ink-2">{statusLine(s, infos[s.id] ?? null)}</span>
               </span>
               <span className="text-ink-3" aria-hidden="true">
@@ -130,12 +127,11 @@ function Home({ onPlan }: { onPlan: () => void }) {
         </div>
       )}
       <p className={fine}>
-        Your route is encrypted in this browser and sealed on Ethereum. The contract answers your friend's clues from it, and nobody else can read it until
-        the chase ends, not even us. You know your own route, of course.
+        {t('getaway.home.fine')}
         <br />
-        Live on the Sepolia test network, with a free guest pass. ·{' '}
+        {t('getaway.home.pass')} ·{' '}
         <a href={docUrl('docs/getaway-design.md')} target="_blank" rel="noreferrer">
-          how it works
+          {t('getaway.home.how')}
         </a>
       </p>
     </section>
@@ -145,9 +141,11 @@ function Home({ onPlan }: { onPlan: () => void }) {
 type Sealing = { stage: 'idle' } | { stage: 'encrypting' | 'sending'; since: number } | { stage: 'failed'; error: string; address?: string };
 
 function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Draft) => void }) {
+  useLocale();
   const [route, setRoute] = useState<Cell[]>([]);
   const [name, setName] = useState(loadName);
   const [sealing, setSealing] = useState<Sealing>({ stage: 'idle' });
+  const [touring, setTouring] = useState(() => !tipSeen('plan'));
   /** Encryption starts once all 8 squares are placed and is redone if the plan changes: sealing then takes a second. */
   const prepared = useRef<{ key: string; input: Promise<SealedInput> } | null>(null);
   const sender = useRef<Promise<Sender> | null>(null);
@@ -187,6 +185,7 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
   const seal = async () => {
     const hider = name.trim();
     saveName(hider);
+    dismissTip('plan');
     setSealing({ stage: 'encrypting', since: performance.now() });
     try {
       const key = route.join('.');
@@ -211,21 +210,32 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
   };
 
   const prompt =
-    route.length === 0
-      ? 'Pick your hideout: tap one of the dotted squares.'
-      : done
-        ? 'Your getaway is planned.'
-        : `Turn ${route.length + 1}: where will you be? Tap a dotted square, or your own square to wait there.`;
+    route.length === 0 ? t('getaway.plan.hideout') : done ? t('getaway.plan.done') : t('getaway.plan.turn', { turn: route.length + 1 });
   const busy = sealing.stage === 'encrypting' || sealing.stage === 'sending';
+  /** The first plan is coached: the hideout, then turn 2, then the rest, then what sealing means. */
+  const tourStep = route.length === 0 ? 1 : route.length === 1 ? 2 : done ? 4 : 3;
+  const skipTour = () => {
+    dismissTip('plan');
+    setTouring(false);
+  };
 
   return (
     <section className={panel}>
       <div className={clueClass}>
-        <div className={clueWord(undefined, SMALL)}>{forName ? `A getaway for ${forName}` : 'Plan your getaway'}</div>
+        <div className={clueWord(undefined, SMALL)}>{forName ? t('getaway.plan.titleFor', { name: forName }) : t('getaway.plan.title')}</div>
         <div className={clueLine} aria-live="polite">
           {prompt}
         </div>
       </div>
+      {touring && !busy && (
+        <Coach
+          step={tourStep}
+          total={4}
+          text={t(`getaway.plan.tour${tourStep}` as MessageKey)}
+          onSkip={skipTour}
+          skipLabel={tourStep === 4 ? t('common.gotIt') : undefined}
+        />
+      )}
       <div className="relative">
         <Board
           hunter={head ?? -1}
@@ -240,39 +250,44 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
           interactive={!done}
           thinking={false}
           focusSignal={0}
-          label="Plan your route"
+          label={t('getaway.plan.board')}
           onActivate={tap}
           onMode={() => undefined}
         />
         <RouteMarks route={route} />
       </div>
       <div className={STRIP}>
-        <span>
-          <b className="text-ink tabular-nums">{route.length}</b> of {STEPS} planned
-        </span>
+        <span className="[&_b]:text-ink [&_b]:tabular-nums">{rich('getaway.plan.count', { count: route.length, total: STEPS })}</span>
         <span className="flex flex-none gap-3.5 whitespace-nowrap">
           <button type="button" className={cn(linkClass(), TOOL)} disabled={!route.length || busy} onClick={() => setRoute(route.slice(0, -1))}>
-            Undo
+            {t('getaway.plan.undo')}
           </button>
           <button type="button" className={cn(linkClass(), TOOL)} disabled={!route.length || busy} onClick={() => setRoute([])}>
-            Start over
+            {t('getaway.plan.restart')}
           </button>
         </span>
       </div>
-      {!done && <p className={hint(false)}>Your friend starts in the bottom-left corner and moves up to 2 streets a turn. You move 1.</p>}
+      {!done && !touring && <p className={hint(false)}>{t('getaway.plan.pace')}</p>}
       {done && (
         <>
           <label className={field}>
-            <span>Your name, so your friend knows who they're chasing</span>
-            <input className={input} value={name} maxLength={24} placeholder="Your name" disabled={busy} onChange={(e) => setName(e.target.value)} />
+            <span>{t('getaway.plan.name')}</span>
+            <input
+              className={input}
+              value={name}
+              maxLength={24}
+              placeholder={t('getaway.plan.namePlaceholder')}
+              disabled={busy}
+              onChange={(e) => setName(e.target.value)}
+            />
           </label>
           <button type="button" className={button('yellow')} disabled={busy} onClick={seal}>
-            {busy ? (sealing.stage === 'encrypting' ? 'Encrypting your route…' : 'Sealing it on Ethereum…') : 'Seal it and get the link'}
+            {t(busy ? (sealing.stage === 'encrypting' ? 'getaway.plan.encrypting' : 'getaway.plan.sending') : 'getaway.plan.seal')}
           </button>
           {busy && (
             <p className={hint(false)}>
-              {sealing.stage === 'encrypting' ? 'Your route is encrypted here, in this browser.' : 'The link appears the moment it is sent.'}{' '}
-              <span className={elapsed}>{seconds} s</span>
+              {t(sealing.stage === 'encrypting' ? 'getaway.plan.encryptingNote' : 'getaway.plan.sendingNote')}{' '}
+              <span className={elapsed}>{t('common.seconds', { count: seconds })}</span>
             </p>
           )}
           {sealing.stage === 'failed' && (
@@ -290,6 +305,7 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
 type Step = 'busy' | 'ok' | 'bad';
 
 function Share({ draft: initialDraft, onAnother }: { draft: Draft; onAnother: () => void }) {
+  useLocale();
   const [draft, setDraft] = useState(initialDraft);
   const [sealed, setSealed] = useState<Step>('busy');
   const [checked, setChecked] = useState<Step | 'idle'>('idle');
@@ -320,30 +336,31 @@ function Share({ draft: initialDraft, onAnother }: { draft: Draft; onAnother: ()
 
   return (
     <section className={panel}>
-      <Headline word={`Send it to ${draft.forName ?? 'a friend'}`} line="They get 8 turns to catch you. You can watch every move." />
-      <ShareLink link={link} message={MESSAGE} />
+      <Headline
+        word={draft.forName ? t('getaway.share.title', { name: draft.forName }) : t('getaway.share.titleFriend')}
+        line={t('getaway.share.line')}
+      />
+      <ShareLink link={link} message={t('getaway.message')} />
       <Checks>
-        <Check tone="ok">
-          Sent to Ethereum. <TxLink hash={draft.sealTx}>transaction</TxLink>
-        </Check>
+        <Check tone="ok">{rich('getaway.share.sent', undefined, { tx: (chunk) => <TxLink hash={draft.sealTx}>{chunk}</TxLink> })}</Check>
         <Check tone={sealed === 'ok' ? 'ok' : sealed === 'bad' ? 'bad' : 'busy'}>
-          {sealed === 'bad' ? `The seal did not go through: ${error}` : 'Sealed on Ethereum. Nobody else can read your route, not even us.'}
+          {sealed === 'bad' ? t('getaway.share.sealFailed', { error: error ?? '' }) : t('getaway.share.sealed')}
         </Check>
         <Check tone={checked === 'idle' ? 'idle' : checked === 'ok' ? 'ok' : checked === 'bad' ? 'bad' : 'busy'}>
-          {checked === 'bad' ? 'This route breaks the rules. Plan another one.' : 'Checked: your route follows the rules. The contract checked it without reading it.'}
+          {t(checked === 'bad' ? 'getaway.share.illegal' : 'getaway.share.legal')}
         </Check>
       </Checks>
       {sealed === 'bad' && !error?.includes('reverted') && (
         <button type="button" className={button()} onClick={() => setDraft({ ...draft, receipt: draft.sender.confirm(draft.sealTx) })}>
-          Check again
+          {t('getaway.share.checkAgain')}
         </button>
       )}
-      <p className={hint(false)}>You can close this page now: your friend's clues come from your sealed route, not from you.</p>
+      <p className={hint(false)}>{t('getaway.share.closeNow')}</p>
       <a className={cn(button('quiet'), 'text-center no-underline')} href={`/getaway/${idText(draft.id)}`}>
-        Watch the chase
+        {t('getaway.share.watch')}
       </a>
       <button type="button" className={cn(linkClass(), 'self-center')} onClick={onAnother}>
-        Plan another
+        {t('getaway.share.another')}
       </button>
     </section>
   );

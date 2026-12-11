@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "sim": "tsx sim/balance.ts",
+    "skill": "tsx sim/skill.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

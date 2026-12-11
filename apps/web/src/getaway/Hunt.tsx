@@ -1,32 +1,19 @@
 import { RULES, has, legalDestinations, netMask, type Action, type Cell } from '@blackops/rules';
 import { useEffect, useMemo, useState } from 'react';
 import { Board } from '../components/Board';
-import { useSeconds } from '../components/HuntHud';
-import { ChaseSession, TURN_WINDOW, type ChaseInfo } from '../engine/live/getaway';
+import { ActionBar, Coach, suggestion, useSeconds } from '../components/HuntHud';
+import { Peek, type PeekTarget } from '../components/Peek';
+import { EyeIcon } from '../components/TopBar';
+import { SEPOLIA } from '../config';
+import { ChaseSession, TURN_WINDOW, routeHandle, type ChaseInfo } from '../engine/live/getaway';
 import { NeedsGas } from '../engine/live/wallet';
 import type { TurnOutcome, TurnStage } from '../engine/types';
+import { formatWhen, rich, sentences, t, useLocale, type MessageKey } from '../i18n';
 import { cn } from '../ui/cn';
-import {
-  button,
-  clue as clueClass,
-  clueLine,
-  clueWaiting,
-  clueWord,
-  elapsed,
-  hint,
-  lede,
-  link,
-  mono,
-  segment,
-  segmentNote,
-  segmented,
-  shimmer,
-  stack,
-  title,
-  type Tone,
-} from '../ui/styles';
+import { button, clue as clueClass, clueLine, clueWaiting, clueWord, elapsed, hint, iconButton, lede, link, mono, shimmer, stack, title, type Tone } from '../ui/styles';
+import { dismissTip, tipSeen } from '../ui/tips';
 import { bandOf, cellName } from '../words';
-import { Check, Checks, LIST, NetPips, STRIP, TOOL, cap, firstLine } from './parts';
+import { Check, Checks, LIST, NetPips, STRIP, TOOL, firstLine, friendName, named } from './parts';
 import { STEPS, map, possibleAfter } from './route';
 
 type Ready = { state: 'busy' } | { state: 'ok' } | { state: 'illegal' } | { state: 'failed'; error: string; address?: string };
@@ -41,6 +28,7 @@ interface Pending {
 interface Props {
   id: bigint;
   info: ChaseInfo;
+  /** The name the hider gave, if any. */
   name: string;
   seatKey: string | null;
   saved: readonly TurnOutcome[];
@@ -48,8 +36,15 @@ interface Props {
   onEnded: () => void;
 }
 
-/** The friend's side: the rules while the chase gets ready, then up to 8 live turns against the sealed route. */
+const PENDING: Record<TurnStage, MessageKey> = {
+  sending: 'clue.sending',
+  sealing: 'getaway.hunt.landing',
+  listening: 'clue.listening',
+};
+
+/** The friend's side: what the seal guarantees while the chase gets ready, then up to 8 live turns against the sealed route. */
 export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
+  useLocale();
   const [session] = useState(() => new ChaseSession(id, name, seatKey, saved));
   const [ready, setReady] = useState<Ready>({ state: 'busy' });
   const [attempt, setAttempt] = useState(0);
@@ -60,6 +55,8 @@ export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
   const [warned, setWarned] = useState<Cell | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ending, setEnding] = useState<'idle' | 'confirm' | 'busy'>('idle');
+  const [peek, setPeek] = useState(false);
+  const [coached, setCoached] = useState(() => tipSeen('hunt'));
   const [startedAt] = useState(() => performance.now());
   /** When the last turn landed: the next one is open for TURN_WINDOW after it. */
   const [lastAt, setLastAt] = useState(info.lastTurnAt * 1000);
@@ -71,6 +68,14 @@ export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
   const hunter = latest?.dest ?? map.hunterStart;
   const netsLeft = RULES.nets - outcomes.filter((o) => o.action === 'catch').length;
   const possible = useMemo(() => possibleAfter(outcomes), [outcomes]);
+  const legal = over ? 0n : legalDestinations(map, hunter);
+  const shown = friendName(name);
+  const vars = named(shown);
+  const turn = outcomes.length;
+  const peekTarget = useMemo<PeekTarget>(
+    () => ({ kind: 'route', contract: SEPOLIA.getaway, name: shown, load: () => routeHandle(id, turn) }),
+    [id, shown, turn]
+  );
 
   const end = () => {
     setEnding('busy');
@@ -80,7 +85,7 @@ export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
       .then(onEnded)
       .catch((e: unknown) => {
         setEnding('idle');
-        setError(`The result was not recorded: ${firstLine(e)}`);
+        setError(t('getaway.hunt.notRecorded', { error: firstLine(e) }));
       });
   };
 
@@ -134,103 +139,110 @@ export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
       })
       .catch((e: unknown) => {
         setPending(null);
-        setError(`That turn did not go through: ${firstLine(e)} Tap ${cellName(dest)} again to try again.`);
+        setError(t('getaway.hunt.turnFailed', { error: firstLine(e), cell: cellName(dest) }));
       });
   };
+
+  const peekPanel = peek && <Peek target={peekTarget} onClose={() => setPeek(false)} />;
 
   if (!begun) {
     const stuck = ready.state === 'failed' || ready.state === 'illegal';
     return (
       <section className={stack}>
-        <h1 className={title}>{cap(name)} is hiding.</h1>
-        <p className={lede}>They planned 8 moves ahead and sealed them on Ethereum, so they can't change them now. Catch them within 8 turns.</p>
-        <ul className={cn(LIST, 'list-disc')}>
-          <li>
-            They start at one of the 8 hideouts, the <b>yellow</b> squares. Each turn they wait or move one street.
-          </li>
-          <li>
-            Each turn you move up to 2 streets, then <b>Step &amp; listen</b> (hot, warm, cool or cold: how close they are) or <b>Throw a net</b> (5 squares,
-            3 nets).
-          </li>
-          <li>Step right onto them, or net them, and you win. You have a day for each turn.</li>
-        </ul>
+        <h1 className={title}>{t('getaway.hunt.title', vars)}</h1>
+        <p className={lede}>{t('getaway.hunt.lede', vars)}</p>
         <Checks>
-          <Check tone="ok">
-            {cap(name)}'s route is sealed on Ethereum. Only {name} knows it, and your clues come from it.
-          </Check>
+          <Check tone="ok">{rich('getaway.hunt.sealed')}</Check>
+          <Check tone="ok">{rich('getaway.hunt.fixed', vars)}</Check>
+          <Check tone="ok">{rich('getaway.hunt.hidden')}</Check>
+          <Check tone="ok">{rich('getaway.hunt.offline', vars)}</Check>
           <Check tone={ready.state === 'ok' ? 'ok' : ready.state === 'busy' ? 'busy' : 'bad'}>
             {ready.state === 'illegal'
-              ? "This route breaks the rules, so the chase can't start. Ask them to plan again."
+              ? t('getaway.hunt.illegal')
               : ready.state === 'failed'
-                ? `Not ready: ${ready.error}`
-                : 'The contract checked the route follows the rules, without reading it.'}
+                ? t('getaway.hunt.notReady', { error: ready.error })
+                : t('getaway.hunt.legal')}
             {ready.state === 'failed' && ready.address && <span className={cn(mono, 'block')}>{ready.address}</span>}
           </Check>
         </Checks>
+        <button type="button" className={cn(link(), 'flex items-center gap-1.5 self-start')} onClick={() => setPeek(true)}>
+          <EyeIcon />
+          {t('getaway.hunt.peek')}
+        </button>
+        <strong className="text-[15px]">{t('getaway.hunt.rules')}</strong>
+        <ul className={cn(LIST, 'list-disc')}>
+          <li>{rich('getaway.hunt.ruleHideouts')}</li>
+          <li>{rich('getaway.hunt.ruleTurn')}</li>
+          <li>{t('getaway.hunt.ruleWin')}</li>
+        </ul>
         {ready.state === 'failed' ? (
           <button type="button" className={button()} onClick={() => setAttempt(attempt + 1)}>
-            Try again
+            {t('common.tryAgain')}
           </button>
         ) : (
           <button type="button" className={button('yellow')} disabled={ready.state !== 'ok'} onClick={() => setBegun(true)}>
             {ready.state === 'busy' ? (
               <>
-                Getting the chase ready… <span className="tabular-nums opacity-60">{seconds} s</span>
+                {t('getaway.hunt.getting')} <span className="tabular-nums opacity-60">{t('common.seconds', { count: seconds })}</span>
               </>
             ) : stuck ? (
-              'This chase cannot start'
+              t('getaway.hunt.cannot')
             ) : (
-              'Start the hunt'
+              t('getaway.hunt.start')
             )}
           </button>
         )}
-        {ready.state === 'busy' && <p className={hint(false)}>Your free guest pass pays for every turn. No wallet, no sign-up.</p>}
+        {ready.state === 'busy' && <p className={hint(false)}>{t('getaway.hunt.pass')}</p>}
+        {peekPanel}
       </section>
     );
   }
 
-  const clue = pending
+  const clue: { word: string; tone?: Tone; line: string } | null = pending
     ? null
     : !latest
-      ? { word: 'Where to?', line: 'The yellow squares are where they could be. Move toward them and listen.' }
+      ? { word: t('getaway.hunt.where'), line: t('getaway.hunt.whereLine') }
       : latest.hit
-        ? { word: latest.action === 'catch' ? 'Netted!' : 'Caught!', tone: 'found' as Tone, line: `Turn ${latest.turn}.` }
+        ? { word: t(latest.action === 'catch' ? 'getaway.hunt.netted' : 'getaway.hunt.caught'), tone: 'found', line: t('getaway.hunt.onTurn', { turn: latest.turn }) }
         : latest.action === 'scan'
-          ? { word: bandOf(latest.band!).word, tone: bandOf(latest.band!).cls as Tone, line: `They were ${bandOf(latest.band!).range}. Then they made their next move.` }
-          : { word: 'Missed', line: 'Not under the net. Then they made their next move.' };
+          ? { word: bandOf(latest.band!).word, tone: bandOf(latest.band!).cls, line: sentences(t(`getaway.hunt.band.${latest.band!}`), t('getaway.hunt.moved')) }
+          : { word: t('clue.missed'), line: sentences(t('getaway.hunt.notUnder'), t('getaway.hunt.moved')) };
   const deadline = lastAt ? new Date(lastAt + TURN_WINDOW * 1000) : null;
+  const coach = coached || over ? null : !latest ? 1 : 2;
+  const finishCoaching = () => {
+    dismissTip('hunt');
+    setCoached(true);
+  };
 
   return (
     <section className="flex flex-col gap-3.5">
       <div className={STRIP}>
-        <span>
-          Turn <b className="text-ink tabular-nums">{Math.min(outcomes.length + 1, STEPS)}</b> of {STEPS}
+        <span className="[&_b]:text-ink [&_b]:tabular-nums">{rich('hunt.turn', { turn: Math.min(turn + 1, STEPS), total: STEPS })}</span>
+        <span className="flex items-center gap-3">
+          <NetPips left={netsLeft} />
+          {!over && (
+            <button type="button" className={iconButton} aria-label={t('getaway.hunt.peek')} onClick={() => setPeek(true)}>
+              <EyeIcon />
+            </button>
+          )}
         </span>
-        <NetPips left={netsLeft} />
       </div>
       <div className={clueClass} role="status" aria-live="polite">
         {pending ? (
           <>
-            <span className={clueWaiting}>
-              {pending.stage === 'sending'
-                ? 'Sending your move'
-                : pending.stage === 'sealing'
-                  ? 'Your move lands on Ethereum'
-                  : pending.action === 'scan'
-                    ? 'Listening for your clue'
-                    : 'Checking your net'}
-              …
-            </span>
+            <span className={clueWaiting}>{t(pending.stage === 'listening' && pending.action === 'catch' ? 'clue.checkingNet' : PENDING[pending.stage])}…</span>
             <span className={clueLine}>
-              {pending.action === 'scan' ? 'Only you will hear the answer.' : 'Everyone sees whether a net lands.'}{' '}
-              <span className={elapsed}>{turnSeconds} s</span>
+              {t(pending.action === 'scan' ? 'clue.onlyYou' : 'clue.netPublic')}{' '}
+              <span className={elapsed}>{t('common.seconds', { count: turnSeconds })}</span>
             </span>
             <div className={shimmer} />
           </>
         ) : ending === 'busy' ? (
           <>
-            <span className={clueWord(latest?.hit ? 'found' : undefined)}>{latest?.hit ? clue!.word : over ? 'That was turn 8' : 'Giving up'}</span>
-            <span className={clueLine}>Recording the result and opening the sealed route…</span>
+            <span className={clueWord(latest?.hit ? 'found' : undefined)}>
+              {latest?.hit ? clue!.word : t(over ? 'getaway.hunt.lastTurn' : 'getaway.hunt.givingUp')}
+            </span>
+            <span className={clueLine}>{t('getaway.hunt.recording')}</span>
             <div className={shimmer} />
           </>
         ) : (
@@ -240,9 +252,18 @@ export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
           </>
         )}
       </div>
+      {coach && (
+        <Coach
+          step={coach}
+          total={2}
+          text={t(coach === 1 ? 'getaway.hunt.coach1' : 'getaway.hunt.coach2', vars)}
+          onSkip={finishCoaching}
+          skipLabel={coach === 2 ? t('common.gotIt') : undefined}
+        />
+      )}
       <Board
         hunter={pending?.dest ?? hunter}
-        legal={over ? 0n : legalDestinations(map, hunter)}
+        legal={legal}
         planned={pending?.dest ?? null}
         mode={mode}
         possible={latest?.hit ? null : possible}
@@ -251,58 +272,40 @@ export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
         courier={latest?.hit && latest.action === 'scan' ? latest.dest : null}
         caught={latest?.hit ?? false}
         ring={null}
-        interactive={!pending && !over && ending !== 'busy'}
+        interactive={!pending && !over && ending !== 'busy' && !peek}
         thinking={pending !== null}
         focusSignal={0}
-        label={`Hunt ${name}`}
+        label={t('getaway.hunt.board', vars)}
         onActivate={act}
         onMode={setMode}
       />
       {!over && (
-        <div className="flex flex-col gap-2.5">
-          <div className={segmented} role="radiogroup" aria-label="When you tap a square">
-            <button type="button" role="radio" aria-checked={mode === 'scan'} className={segment(mode === 'scan')} onClick={() => setMode('scan')}>
-              Step &amp; listen
-              <small className={segmentNote}>hot or cold</small>
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={mode === 'catch'}
-              className={segment(mode === 'catch')}
-              disabled={netsLeft === 0}
-              onClick={() => setMode('catch')}
-            >
-              Throw net
-              <small className={segmentNote}>{netsLeft} left</small>
-            </button>
-          </div>
-          <p className={hint(warned !== null || error !== null)} aria-live="polite">
-            {error ??
-              (warned !== null
-                ? 'They cannot be under that net. Tap it again to throw anyway.'
-                : pending
-                  ? 'Your clue comes from their sealed route. Nobody else can hear it.'
-                  : mode === 'catch'
-                    ? 'Tap a dotted square to throw the net there (it covers the squares around it).'
-                    : 'Tap a dotted square to step there and listen.')}
-          </p>
-        </div>
+        <ActionBar
+          mode={mode}
+          netsLeft={netsLeft}
+          phase={pending ? 'pending' : 'choose'}
+          hot={latest?.action === 'scan' && latest.band === 3}
+          warning={warned !== null || error !== null}
+          tip={suggestion(possible, legal, netsLeft)}
+          line={error ?? (warned !== null ? t('getaway.hunt.emptyNet') : pending ? t('getaway.hunt.waiting') : null)}
+          onMode={setMode}
+        />
       )}
       {over && error && <p className={hint(true)}>{error}</p>}
       {over && ending === 'idle' && (
         <button type="button" className={button()} onClick={end}>
-          Record the result
+          {t('getaway.hunt.record')}
         </button>
       )}
       {!over && outcomes.length > 0 && !pending && ending !== 'busy' && (
         <div className={STRIP}>
-          <span>{deadline && `Your next turn is open until ${deadline.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}.`}</span>
+          <span>{deadline && t('getaway.hunt.deadline', { when: formatWhen(deadline, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) })}</span>
           <button type="button" className={cn(link(), TOOL, 'flex-none')} onClick={() => (ending === 'confirm' ? end() : setEnding('confirm'))}>
-            {ending === 'confirm' ? 'Tap again to give up' : 'Give up'}
+            {t(ending === 'confirm' ? 'getaway.hunt.giveUpConfirm' : 'getaway.hunt.giveUp')}
           </button>
         </div>
       )}
+      {peekPanel}
     </section>
   );
 }

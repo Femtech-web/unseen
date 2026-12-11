@@ -1,4 +1,5 @@
 import type { Action, Band, Cell, Level, TurnRecord } from '@blackops/rules';
+import type { MessageKey } from '../i18n';
 
 export type EngineKind = 'practice' | 'live';
 
@@ -52,5 +53,5 @@ export interface HuntSession {
 
 export interface HuntEngine {
   readonly kind: EngineKind;
-  start(level: Level, onProgress: (message: string) => void): Promise<HuntSession>;
+  start(level: Level, onProgress: (message: MessageKey) => void): Promise<HuntSession>;
 }

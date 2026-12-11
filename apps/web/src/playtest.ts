@@ -33,6 +33,8 @@ export interface Feedback {
   clarity: number;
   pace: number;
   crypto?: 'never' | 'a little' | 'a lot';
+  /** In the player's own words: what Step and Net each do. */
+  difference?: string;
   note: string;
 }
 

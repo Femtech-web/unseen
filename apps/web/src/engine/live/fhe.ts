@@ -1,4 +1,4 @@
-import { Wallet } from 'ethers';
+import { Wallet, type BaseWallet } from 'ethers';
 import { SEPOLIA } from '../../config';
 
 type Sdk = typeof import('@zama-fhe/relayer-sdk/web');
@@ -105,25 +105,27 @@ export function clearValue(opened: Opened, handle: string): bigint {
   return typeof value === 'boolean' ? (value ? 1n : 0n) : BigInt(value as bigint | number | string);
 }
 
-/** Asks for a user decryption as a brand-new stranger key. The KMS checks the ACL and must refuse. */
-export async function strangerRead(handle: string): Promise<unknown> {
-  const stranger = Wallet.createRandom();
+/**
+ * Asks for a user decryption of `handle` as `wallet` (a brand-new stranger by default), once, with no retries. The
+ * KMS checks the contract's ACL, so for anyone the contract has not allowed it must refuse.
+ */
+export async function askToRead(handle: string, contract: string, wallet: BaseWallet = Wallet.createRandom()): Promise<unknown> {
   const fhe = await relayer();
   const { publicKey, privateKey } = fhe.generateKeypair();
   const start = Math.floor(Date.now() / 1000);
-  const typed = fhe.createEIP712(publicKey, [SEPOLIA.arena], start, 1);
-  const signature = await stranger.signTypedData(
+  const typed = fhe.createEIP712(publicKey, [contract], start, 1);
+  const signature = await wallet.signTypedData(
     typed.domain,
     { UserDecryptRequestVerification: [...typed.types.UserDecryptRequestVerification] },
     typed.message
   );
   return fhe.userDecrypt(
-    [{ handle, contractAddress: SEPOLIA.arena }],
+    [{ handle, contractAddress: contract }],
     privateKey,
     publicKey,
     signature.replace(/^0x/, ''),
-    [SEPOLIA.arena],
-    stranger.address,
+    [contract],
+    wallet.address,
     start,
     1
   );

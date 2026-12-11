@@ -2,11 +2,12 @@ import { RULES, colOf, manhattan, rowOf, type Cell } from '@blackops/rules';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Board } from '../components/Board';
 import { Check, type CheckTone } from '../components/Reveal';
-import { GAME, txUrl } from '../config';
+import { txUrl } from '../config';
 import type { Verdict } from '../engine/types';
+import { sentences, t, useLocale, type MessageKey } from '../i18n';
 import { cn } from '../ui/cn';
-import { badge, button, clue as clueClass, clueLine, clueWord, input, link, row } from '../ui/styles';
-import { bandOf } from '../words';
+import { button, clue as clueClass, clueLine, clueWord, input, link, row } from '../ui/styles';
+import { bandOf, directionKey } from '../words';
 import { map, type TurnResult } from './route';
 
 export const SMALL = 'text-[24px]';
@@ -18,25 +19,9 @@ const QUESTION = 'text-[14px] text-ink-2';
 const NARROW =
   'flex-[0_0_52px] rounded-[14px] border-0 bg-paper py-[15px] text-[16px] font-[650] text-ink disabled:cursor-default disabled:opacity-50';
 
-/** The same header as Solo Hunt: the game's name leads home, the badge says where this chase lives. */
-export function Header({ tag, live = true }: { tag: string; live?: boolean }) {
-  return (
-    <header className="flex min-h-11 items-center justify-between gap-3">
-      <a href="/" className="flex items-center gap-2.5 text-[17px] font-bold tracking-[-0.01em] text-ink no-underline" aria-label={`${GAME.name}, menu`}>
-        <span
-          className="grid size-6.5 place-items-center rounded-lg bg-yellow after:size-2 after:rounded-full after:bg-ink after:content-['']"
-          aria-hidden="true"
-        />
-        {GAME.name}
-      </a>
-      <span className={badge(live)}>{tag}</span>
-    </header>
-  );
-}
-
 export function NetPips({ left }: { left: number }) {
   return (
-    <span className="inline-flex items-center gap-1.25" aria-label={`${left} nets left`}>
+    <span className="inline-flex items-center gap-1.25" role="img" aria-label={t('hunt.netsLeft', { count: left })}>
       {Array.from({ length: RULES.nets }, (_, k) => (
         <span key={k} className={cn('size-2.25 rounded-full border-[1.5px] border-ink', k < left && 'bg-ink')} />
       ))}
@@ -66,7 +51,7 @@ export function RouteMarks({ route, start = true }: { route: readonly Cell[]; st
           className="self-center justify-self-center text-[10px] font-semibold text-ink-3"
           style={{ gridRow: rowOf(map.hunterStart) + 1, gridColumn: colOf(map.hunterStart) + 1 }}
         >
-          friend
+          {t('getaway.plan.friendMark')}
         </span>
       )}
       {[...at].map(([c, turns]) => (
@@ -83,6 +68,7 @@ export function RouteMarks({ route, start = true }: { route: readonly Cell[]; st
 }
 
 export function ShareLink({ link: url, message, onShared }: { link: string; message: string; onShared?: () => void }) {
+  useLocale();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -101,7 +87,7 @@ export function ShareLink({ link: url, message, onShared }: { link: string; mess
         readOnly
         value={url}
         onFocus={(e) => e.target.select()}
-        aria-label="Link"
+        aria-label={t('getaway.share.link')}
       />
       <div className={row}>
         {canShare && (
@@ -115,11 +101,11 @@ export function ShareLink({ link: url, message, onShared }: { link: string; mess
                 .catch(() => undefined)
             }
           >
-            Share…
+            {t('getaway.share.share')}
           </button>
         )}
         <button type="button" className={button(canShare ? 'quiet' : 'yellow')} onClick={copy}>
-          {copied ? 'Copied' : 'Copy'}
+          {t(copied ? 'getaway.share.copied' : 'getaway.share.copy')}
         </button>
       </div>
     </div>
@@ -137,45 +123,53 @@ export const TxLink = ({ hash, children }: { hash: string; children: ReactNode }
   </a>
 );
 
-const direction = (from: Cell, to: Cell) => {
-  const dr = rowOf(to) - rowOf(from);
-  const dc = colOf(to) - colOf(from);
-  return dr < 0 ? 'up' : dr > 0 ? 'down' : dc < 0 ? 'left' : 'right';
-};
-
+/** Who this browser is in a chase. Every line about the chase is written from that side. */
 export type Role = 'hunter' | 'hider' | 'viewer';
 
-function chaseLine(role: Role, names: { hider: string; hunter: string }, route: readonly Cell[], results: readonly TurnResult[], step: number): string {
-  const hunterSide = role === 'hunter';
-  const hiderSide = role === 'hider';
-  const them = hiderSide ? 'you' : names.hider;
-  const who = hunterSide ? 'you' : names.hunter;
-  if (step === 0) return hiderSide ? 'Your hideout.' : `Where ${names.hider} started.`;
-  const r = results[step - 1]!;
+/** A name for messages, also capitalised for the ones that open with it. */
+export const named = (name: string) => ({ name, Name: cap(name) });
+
+/** The name a friend gave, or "your friend". */
+export const friendName = (name: string | null | undefined): string => name?.trim() || t('getaway.yourFriend');
+
+/** One turn as `role` saw it; `other` is the other player's name (unused by a viewer). */
+export function turnLine(role: Role, other: string, r: TurnResult): string {
+  const vars = { ...named(other), turn: r.turn };
+  if (r.hit) return t(`getaway.replay.${role}.${r.action === 'scan' ? 'stepFound' : 'netFound'}`, vars);
   const away = manhattan(r.target, r.dest);
-  const squares = `${away} square${away === 1 ? '' : 's'}`;
-  if (r.hit) return r.action === 'scan' ? `Turn ${r.turn}: ${who} stepped right onto ${them}.` : `Turn ${r.turn}: ${who} netted ${them}.`;
-  const did = r.action === 'scan' ? `${who} heard ${bandOf(r.band!).word}, ${squares} away` : `${who} threw a net and missed by ${squares}`;
+  return r.action === 'scan'
+    ? t(`getaway.replay.${role}.scan`, { ...vars, word: bandOf(r.band!).word, count: away })
+    : t(`getaway.replay.${role}.net`, { ...vars, count: away });
+}
+
+function chaseLine(role: Role, other: string, route: readonly Cell[], results: readonly TurnResult[], step: number): string {
+  if (step === 0) return t(`getaway.replay.${role}.start`, named(other));
+  const r = results[step - 1]!;
   const next = route[step];
-  const mover = hiderSide ? 'you' : hunterSide ? 'they' : names.hider;
-  const then = next === undefined || step >= results.length ? '' : next === r.target ? ` Then ${mover} waited.` : ` Then ${mover} moved ${direction(r.target, next)}.`;
-  return `Turn ${r.turn}: ${did}.${then}`;
+  const then =
+    r.hit || next === undefined || step >= results.length
+      ? null
+      : next === r.target
+        ? t(`getaway.replay.${role}.waited`, named(other))
+        : t(`getaway.replay.${role}.moved`, { ...named(other), dir: t(directionKey(r.target, next)) });
+  return sentences(turnLine(role, other, r), then);
 }
 
 /** The chase replayed from the opened record: where the hider really was, turn by turn. */
 export function Replay({
   role,
-  names,
+  other,
   route,
   results,
   caught,
 }: {
   role: Role;
-  names: { hider: string; hunter: string };
+  other: string;
   route: readonly Cell[];
   results: readonly TurnResult[];
   caught: boolean;
 }) {
+  useLocale();
   const [step, setStep] = useState(results.length);
   const [playing, setPlaying] = useState(false);
   useEffect(() => setStep(results.length), [results.length]);
@@ -211,21 +205,21 @@ export function Replay({
         interactive={false}
         thinking={false}
         focusSignal={0}
-        label="The chase"
+        label={t('getaway.board.chase')}
         onActivate={() => undefined}
         onMode={() => undefined}
       />
       <p className="m-0 leading-[1.4] text-ink" aria-live="polite">
-        {chaseLine(role, names, route, results, step)}
+        {chaseLine(role, other, route, results, step)}
       </p>
       <div className="flex items-center gap-2.5">
         <button type="button" className={button('quiet')} onClick={toggle}>
-          {playing ? 'Pause' : 'Play the chase'}
+          {t(playing ? 'replay.pause' : 'replay.play')}
         </button>
-        <button type="button" className={NARROW} disabled={step === 0} onClick={() => setStep(step - 1)} aria-label="Previous turn">
+        <button type="button" className={NARROW} disabled={step === 0} onClick={() => setStep(step - 1)} aria-label={t('replay.prev')}>
           ‹
         </button>
-        <button type="button" className={NARROW} disabled={step >= results.length} onClick={() => setStep(step + 1)} aria-label="Next turn">
+        <button type="button" className={NARROW} disabled={step >= results.length} onClick={() => setStep(step + 1)} aria-label={t('replay.next')}>
           ›
         </button>
       </div>
@@ -245,49 +239,80 @@ export function Headline({ word, line, tone }: { word: string; line?: string | n
 export const verdictTone = (v: Verdict | null): CheckTone =>
   !v ? 'idle' : v.state === 'consistent' ? 'ok' : v.state === 'checking' ? 'busy' : v.state === 'practice' ? 'idle' : 'bad';
 
-/** The playtest's three questions, copied back to whoever sent the link. */
+type Choice = readonly (readonly [id: string, label: string])[];
+
+const yesNo = (middle: MessageKey): Choice => [
+  ['yes', t('getaway.q.yes')],
+  [middle === 'getaway.q.maybe' ? 'maybe' : 'unsure', t(middle)],
+  ['no', t('getaway.q.no')],
+];
+
+/** The playtest's questions, copied back to whoever sent the link. Answers are kept as ids, in any language. */
 export function Questions({ role, report }: { role: Role; report: Record<string, unknown> }) {
-  const [fun, setFun] = useState('');
-  const [better, setBetter] = useState('');
-  const [again, setAgain] = useState('');
+  useLocale();
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const [note, setNote] = useState('');
   const [copied, setCopied] = useState(false);
-  const choice = (value: string, set: (v: string) => void, options: string[], label: string) => (
-    <div className="flex gap-1.5 rounded-[14px] bg-paper p-1" role="group" aria-label={label}>
-      {options.map((o) => (
-        <button
-          key={o}
-          type="button"
-          aria-pressed={value === o}
-          className={cn('flex-1 rounded-[11px] border-0 px-1 py-2.5 text-[14px] font-[650]', value === o ? 'bg-bg shadow-card' : 'bg-transparent')}
-          onClick={() => set(o)}
-        >
-          {o}
-        </button>
-      ))}
-    </div>
+  const ask = (id: string, question: MessageKey, options: Choice) => (
+    <>
+      <span className={QUESTION} id={`q-${id}`}>
+        {t(question)}
+      </span>
+      <div className="flex gap-1.5 rounded-[14px] bg-paper p-1" role="group" aria-labelledby={`q-${id}`}>
+        {options.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={answers[id] === value}
+            className={cn('flex-1 rounded-[11px] border-0 px-1 py-2.5 text-[14px] font-[650]', answers[id] === value ? 'bg-bg shadow-card' : 'bg-transparent')}
+            onClick={() => setAnswers({ ...answers, [id]: value })}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </>
   );
   return (
     <div className="flex flex-col gap-3 border-t border-line pt-3.5">
-      <strong>Three quick questions for the playtest</strong>
-      <span className={QUESTION}>How fun was that? (1 to 5)</span>
-      {choice(fun, setFun, ['1', '2', '3', '4', '5'], 'Fun, 1 to 5')}
-      <span className={QUESTION}>Which was more fun?</span>
-      {choice(better, setBetter, ['Hiding', 'Hunting', 'Same', 'Tried one'], 'Which was more fun')}
-      <span className={QUESTION}>Would you send one to someone else?</span>
-      {choice(again, setAgain, ['Yes', 'Maybe', 'No'], 'Would you send one')}
-      <textarea className={cn(input, 'mt-1.5')} rows={2} placeholder="Best or worst moment (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+      <strong>{t('getaway.q.title')}</strong>
+      {ask(
+        'fun',
+        'getaway.q.fun',
+        ['1', '2', '3', '4', '5'].map((n) => [n, n] as const)
+      )}
+      {ask('decide', 'getaway.q.decide', [
+        ['decisions', t('getaway.q.decisions')],
+        ['both', t('getaway.q.both')],
+        ['guesses', t('getaway.q.guesses')],
+      ])}
+      {ask('changed', 'getaway.q.changed', yesNo('getaway.q.notSure'))}
+      {ask('better', 'getaway.q.better', [
+        ['hiding', t('getaway.q.hiding')],
+        ['hunting', t('getaway.q.hunting')],
+        ['same', t('getaway.q.same')],
+        ['one', t('getaway.q.triedOne')],
+      ])}
+      {ask('again', 'getaway.q.again', yesNo('getaway.q.maybe'))}
+      <textarea
+        className={cn(input, 'mt-1.5')}
+        rows={2}
+        placeholder={t('getaway.q.note')}
+        aria-label={t('getaway.q.note')}
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+      />
       <button
         type="button"
         className={button('quiet')}
         onClick={() =>
           navigator.clipboard
-            .writeText(JSON.stringify({ getaway: 'live-1', role, ...report, answers: { fun, better, again, note } }))
+            .writeText(JSON.stringify({ getaway: 'live-2', role, ...report, answers: { ...answers, note } }))
             .then(() => setCopied(true))
             .catch(() => setCopied(false))
         }
       >
-        {copied ? 'Copied: paste it back to whoever sent you this' : 'Copy my answers'}
+        {t(copied ? 'getaway.q.copied' : 'getaway.q.copy')}
       </button>
     </div>
   );

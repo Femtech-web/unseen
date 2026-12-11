@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
+import { t, useLocale, type MessageKey } from '../i18n';
 import { playtest, type Feedback as Answers } from '../playtest';
 import { button, fine, link } from '../ui/styles';
 
 type Crypto = NonNullable<Answers['crypto']>;
+
+const CRYPTO: readonly (readonly [Crypto, MessageKey])[] = [
+  ['never', 'feedback.crypto.never'],
+  ['a little', 'feedback.crypto.little'],
+  ['a lot', 'feedback.crypto.lot'],
+];
+const TEXTAREA = 'mt-1.5 w-full rounded-control border border-line p-2.5 text-[15px]';
 
 const SCALE = 'm-0 flex flex-wrap items-center gap-1.5 border-0 p-0';
 const LEGEND = 'mb-1.5 w-full text-[14px] font-semibold';
@@ -39,12 +47,14 @@ function Scale(p: { label: string; value: number; set: (n: number) => void; low:
 
 /** Thirty seconds of playtest feedback, kept with the play data in this browser. */
 export function Feedback() {
+  useLocale();
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const [fun, setFun] = useState(0);
   const [clarity, setClarity] = useState(0);
   const [pace, setPace] = useState(0);
   const [crypto, setCrypto] = useState<Crypto | null>(null);
+  const [difference, setDifference] = useState('');
   const [note, setNote] = useState('');
   const thanks = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
@@ -54,13 +64,13 @@ export function Feedback() {
   if (sent)
     return (
       <p className={fine} ref={thanks} tabIndex={-1} role="status">
-        Thanks! Saved with your play data.
+        {t('feedback.thanks')}
       </p>
     );
   if (!open)
     return (
       <button type="button" className={link()} onClick={() => setOpen(true)}>
-        Tell us how it felt (30 s)
+        {t('feedback.open')}
       </button>
     );
   const ready = fun > 0 && clarity > 0 && pace > 0 && crypto !== null;
@@ -70,33 +80,32 @@ export function Feedback() {
       onSubmit={(e) => {
         e.preventDefault();
         if (!crypto) return;
-        playtest.addFeedback({ fun, clarity, pace, crypto, note });
+        playtest.addFeedback({ fun, clarity, pace, crypto, difference, note });
         setSent(true);
       }}
     >
-      <Scale label="How fun was it?" value={fun} set={setFun} low="dull" high="loved it" />
-      <Scale label="Was it clear what to do?" value={clarity} set={setClarity} low="confused" high="obvious" />
-      <Scale label="How did the waiting feel?" value={pace} set={setPace} low="too slow" high="fine" />
+      <Scale label={t('feedback.fun')} value={fun} set={setFun} low={t('feedback.fun.low')} high={t('feedback.fun.high')} />
+      <Scale label={t('feedback.clarity')} value={clarity} set={setClarity} low={t('feedback.clarity.low')} high={t('feedback.clarity.high')} />
+      <Scale label={t('feedback.pace')} value={pace} set={setPace} low={t('feedback.pace.low')} high={t('feedback.pace.high')} />
       <fieldset className={SCALE}>
-        <legend className={LEGEND}>Do you use crypto?</legend>
-        {(['never', 'a little', 'a lot'] as const).map((c) => (
+        <legend className={LEGEND}>{t('feedback.crypto')}</legend>
+        {CRYPTO.map(([c, label]) => (
           <label key={c} className="cursor-pointer">
             <input type="radio" className={RADIO} name="crypto" checked={crypto === c} onChange={() => setCrypto(c)} />
-            <span className={PILL}>{c}</span>
+            <span className={PILL}>{t(label)}</span>
           </label>
         ))}
       </fieldset>
       <label>
-        What confused or delighted you?
-        <textarea
-          className="mt-1.5 w-full rounded-control border border-line p-2.5 text-[15px]"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          rows={2}
-        />
+        {t('feedback.difference')}
+        <textarea className={TEXTAREA} value={difference} onChange={(e) => setDifference(e.target.value)} rows={2} />
+      </label>
+      <label>
+        {t('feedback.note')}
+        <textarea className={TEXTAREA} value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
       </label>
       <button type="submit" className={button()} disabled={!ready}>
-        Save
+        {t('feedback.save')}
       </button>
     </form>
   );

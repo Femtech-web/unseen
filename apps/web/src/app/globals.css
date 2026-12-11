@@ -22,7 +22,9 @@
   --radius-card: 16px;
   --radius-control: 10px;
   --shadow-card: 0 1px 2px rgb(17 17 16 / 0.04), 0 10px 30px rgb(17 17 16 / 0.07);
-  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans:
+    'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Apple SD Gothic Neo',
+    'Malgun Gothic', 'Noto Sans CJK SC', 'Noto Sans CJK KR', sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
   --animate-breathe: breathe 1.6s ease-in-out infinite;
@@ -89,6 +91,11 @@
 
   body {
     background: var(--color-bg);
+  }
+
+  /* Korean breaks between words, not inside them. */
+  :lang(ko) {
+    word-break: keep-all;
   }
 
   :focus-visible {

@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
-import { SEPOLIA, addressUrl, docUrl } from '../config';
-import { arena } from '../engine/live/arena';
-import { race } from '../engine/live/chain';
-import { openPublic, strangerRead } from '../engine/live/fhe';
-import type { HuntSession } from '../engine/types';
+import { addressUrl, docUrl } from '../config';
+import { askToRead, openPublic } from '../engine/live/fhe';
+import { guestWallet } from '../engine/live/wallet';
+import { rich, t, useLocale } from '../i18n';
 import { cn } from '../ui/cn';
 import { button, mono, result } from '../ui/styles';
 
-type Attempt = { state: 'idle' } | { state: 'trying' } | { state: 'refused'; why: string } | { state: 'read'; value: string };
+type Attempt =
+  | { state: 'idle' }
+  | { state: 'trying' }
+  | { state: 'refused' | 'unanswered'; why: string }
+  | { state: 'read'; value: string };
+
+/** Only the access-control answer counts as a refusal: a network error proves nothing either way. */
+const REFUSAL = /not allowed|not authori[sz]ed/i;
 
 function useAttempt(run: () => Promise<unknown>): [Attempt, () => void] {
   const [attempt, setAttempt] = useState<Attempt>({ state: 'idle' });
@@ -15,7 +21,10 @@ function useAttempt(run: () => Promise<unknown>): [Attempt, () => void] {
     setAttempt({ state: 'trying' });
     run().then(
       (value) => setAttempt({ state: 'read', value: JSON.stringify(value, (_, v: unknown) => (typeof v === 'bigint' ? v.toString() : v)) }),
-      (error: unknown) => setAttempt({ state: 'refused', why: error instanceof Error ? error.message : String(error) })
+      (error: unknown) => {
+        const why = error instanceof Error ? error.message : String(error);
+        setAttempt({ state: REFUSAL.test(why) ? 'refused' : 'unanswered', why });
+      }
     );
   };
   return [attempt, go];
@@ -23,12 +32,21 @@ function useAttempt(run: () => Promise<unknown>): [Attempt, () => void] {
 
 const TEXT = 'm-0 text-[15px] leading-normal text-ink-2';
 
-function Outcome({ attempt }: { attempt: Attempt }) {
-  if (attempt.state === 'trying') return <div className={result(false)}>Asking Zama's decryption network…</div>;
-  if (attempt.state === 'refused')
+/** What a peek is aimed at: a Solo Hunt's hiding place, or the friend's square this turn in a Getaway. */
+export interface PeekTarget {
+  readonly kind: 'hunt' | 'route';
+  readonly contract: string;
+  readonly load: () => Promise<string>;
+  /** The friend being hunted, for a route. */
+  readonly name?: string;
+}
+
+function Outcome({ attempt, route, name }: { attempt: Attempt; route: boolean; name: string }) {
+  if (attempt.state === 'trying') return <div className={result(false)}>{t('peek.asking')}</div>;
+  if (attempt.state === 'refused' || attempt.state === 'unanswered')
     return (
-      <div className={result(true)}>
-        <b>Refused.</b> The network only opens what the contract allows, and it allows nobody while the hunt runs.
+      <div className={result(attempt.state === 'refused')}>
+        {attempt.state === 'unanswered' ? rich('peek.unanswered') : rich(route ? 'peek.route.refused' : 'peek.refused', { name })}
         <span className={mono}>
           <br />
           {attempt.why.slice(0, 180)}
@@ -38,30 +56,42 @@ function Outcome({ attempt }: { attempt: Attempt }) {
   if (attempt.state === 'read')
     return (
       <div className={result(false)}>
-        <b>It answered:</b> <span className={mono}>{attempt.value}</span>
+        {rich('peek.answered')} <span className={mono}>{attempt.value}</span>
       </div>
     );
   return null;
 }
 
-/** The skeptic's panel: the courier's square is right there on Ethereum. Try to read it. */
-export function Peek({ session, onClose }: { session: HuntSession | null; onClose: () => void }) {
-  const live = session?.engine === 'live' && session.huntId !== null;
+/**
+ * The skeptic's panel: the secret is right there on Ethereum, as a handle anyone can see. Try to read it, for real:
+ * in public, then with a key. In a Getaway the key is the hunter's own, the one person the route is hidden from.
+ */
+export function Peek({ target, onClose }: { target: PeekTarget | null; onClose: () => void }) {
+  useLocale();
+  const route = target?.kind === 'route';
+  const name = route ? (target.name ?? '') : '';
   const [handle, setHandle] = useState<string | null>(null);
   useEffect(() => {
-    if (!live) return;
-    void race((p) => p.call({ to: SEPOLIA.arena, data: arena.encodeFunctionData('targetHandle', [session.huntId]) })).then((raw) =>
-      setHandle(arena.decodeFunctionResult('targetHandle', raw)[0] as string)
-    );
-  }, [live, session]);
-  const [publicTry, tryPublic] = useAttempt(() => openPublic([handle!], 20_000));
-  const [strangerTry, tryStranger] = useAttempt(() => strangerRead(handle!));
+    if (!target) return;
+    void target.load().then(setHandle);
+  }, [target]);
+  const [publicTry, tryPublic] = useAttempt(() => openPublic([handle!], 0));
+  const [keyTry, tryKey] = useAttempt(() => askToRead(handle!, target!.contract, route ? guestWallet() : undefined));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+
+  const contractLink = (chunk: string) =>
+    target ? (
+      <a href={addressUrl(target.contract)} target="_blank" rel="noreferrer">
+        {chunk}
+      </a>
+    ) : (
+      chunk
+    );
 
   return (
     <div
@@ -73,46 +103,37 @@ export function Peek({ session, onClose }: { session: HuntSession | null; onClos
     >
       <div className="flex max-h-[88dvh] w-full max-w-[520px] flex-col gap-3.5 overflow-auto rounded-t-[22px] bg-bg px-4 pt-5 pb-7">
         <h2 id="peek-title" className="m-0 text-[22px] font-bold tracking-[-0.02em]">
-          Try to peek
+          {route ? t('peek.route.title', { name }) : t('peek.title')}
         </h2>
-        {!live ? (
-          <p className={TEXT}>This is a practice hunt: it lives in this page, so there is nothing to protect. Start a hunt on Ethereum to try this for real.</p>
+        {!target ? (
+          <p className={TEXT}>{t('peek.practice')}</p>
         ) : (
           <>
-            <p className={TEXT}>
-              Where it hides right now is stored on Ethereum, in{' '}
-              <a href={addressUrl(SEPOLIA.arena)} target="_blank" rel="noreferrer">
-                the game's contract
-              </a>
-              , as encrypted data. Anyone can see this:
-            </p>
-            <div className={cn('rounded-control bg-paper px-3.5 py-3 leading-[1.45]', mono)}>{handle ?? 'Reading…'}</div>
-            <p className={TEXT}>Only the contract may compute with it. Try to get the square out of it:</p>
+            <p className={TEXT}>{rich(route ? 'peek.route.stored' : 'peek.stored', { name }, { a: contractLink })}</p>
+            <div className={cn('rounded-control bg-paper px-3.5 py-3 leading-[1.45]', mono)}>{handle ?? t('peek.reading')}</div>
+            <p className={TEXT}>{t(route ? 'peek.route.tryIt' : 'peek.tryIt', { name })}</p>
             <button type="button" className={button('quiet')} disabled={!handle || publicTry.state === 'trying'} onClick={tryPublic}>
-              Ask for it in public
+              {t('peek.public')}
             </button>
-            <Outcome attempt={publicTry} />
-            <button type="button" className={button('quiet')} disabled={!handle || strangerTry.state === 'trying'} onClick={tryStranger}>
-              Ask as a stranger with your own key
+            <Outcome attempt={publicTry} route={route} name={name} />
+            <button type="button" className={button('quiet')} disabled={!handle || keyTry.state === 'trying'} onClick={tryKey}>
+              {t(route ? 'peek.route.you' : 'peek.stranger')}
             </button>
-            <Outcome attempt={strangerTry} />
-            <p className={TEXT}>
-              On a normal blockchain this would be a lookup: our test bot reads the unencrypted version of this game and catches it 25 times out of
-              25. Here the record opens only when the hunt ends, so everyone can check it.
-            </p>
+            <Outcome attempt={keyTry} route={route} name={name} />
+            <p className={TEXT}>{t(route ? 'peek.route.glass' : 'peek.glass', { name })}</p>
           </>
         )}
         <p className={TEXT}>
           <a href={docUrl('docs/trust-model.md')} target="_blank" rel="noreferrer">
-            What this does and does not prove
+            {t('peek.proves')}
           </a>
           {' · '}
           <a href={docUrl('docs/examiner.md')} target="_blank" rel="noreferrer">
-            Check any hunt yourself
+            {t('peek.examine')}
           </a>
         </p>
         <button type="button" className={button()} onClick={onClose}>
-          Back to the hunt
+          {t(route ? 'peek.route.back' : 'peek.back')}
         </button>
       </div>
     </div>

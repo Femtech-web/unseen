@@ -1,6 +1,7 @@
 # BLACKOPS — feasibility spike. Every command runs offline except bench-sepolia / deploy-sepolia.
 #   make test           rules unit tests + contracts on the FHEVM mock (parity, confidentiality, adversarial, cost)
 #   make sim            skill-vs-luck balance over simulated hunts → docs/results/balance-district-1.json
+#   make skill          reference players from random to careful, all three levels and Getaway → docs/results/skill-<date>.json
 #   make key            generate the Sepolia deployer key into .secrets/ (prints the address to fund)
 #   make deploy-sepolia deploy HuntArena + GlassArena → deployments/sepolia.json
 #   make bench-sepolia  play live hunts and time every wait → docs/results/sepolia-latency-*.json
@@ -8,7 +9,7 @@
 SHELL := /bin/bash
 HUNTS ?= 5
 
-.PHONY: install build format test test-rules test-contracts sim key deploy-sepolia bench-sepolia examine attack-sepolia
+.PHONY: install build format test test-rules test-contracts sim skill key deploy-sepolia bench-sepolia examine attack-sepolia
 
 install:
 	pnpm install
@@ -30,6 +31,9 @@ test-contracts:
 
 sim:
 	pnpm --filter @blackops/scripts sim --hunts 3000 --seed 1 --out ../docs/results/balance-district-1.json
+
+skill:
+	pnpm --filter @blackops/scripts skill --hunts 2000 --seed 1 --out ../docs/results/skill-$$(date +%F).json
 
 key:
 	node scripts/keys/gen-key.mjs .secrets/sepolia-deployer.key

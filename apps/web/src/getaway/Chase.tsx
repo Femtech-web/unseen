@@ -1,7 +1,9 @@
-import { RULES, manhattan, type Cell } from '@blackops/rules';
+import { RULES, type Cell } from '@blackops/rules';
 import { computeAddress } from 'ethers';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Board } from '../components/Board';
+import { Coach } from '../components/HuntHud';
+import { TopBar } from '../components/TopBar';
 import {
   JOIN_WINDOW,
   TURN_WINDOW,
@@ -20,18 +22,19 @@ import {
   type SentChase,
 } from '../engine/live/getaway';
 import { guestWallet } from '../engine/live/wallet';
+import { sentences, t, useLocale, type MessageKey } from '../i18n';
 import { cn } from '../ui/cn';
 import { app, button, hint, lede, link, panel, stack, title } from '../ui/styles';
-import { bandOf, cellName } from '../words';
+import { dismissTip, tipSeen } from '../ui/tips';
+import { cellName } from '../words';
 import { Hunt } from './Hunt';
-import { Check, Checks, Header, Headline, NetPips, RouteMarks, STRIP, ShareLink, TOOL, cap, firstLine, type Role } from './parts';
+import { Check, Checks, Headline, NetPips, RouteMarks, STRIP, ShareLink, TOOL, firstLine, friendName, named, turnLine, type Role } from './parts';
 import { Result } from './Result';
-import { STEPS, map, replay, type Move, type TurnResult } from './route';
+import { STEPS, map, replay, type Move } from './route';
 
 const POLL_MS = 6_000;
 /** How long a hunter's page waits for a seal it was told about before saying it never came. */
 const NEVER_SEALED_MS = 10 * 60_000;
-const MESSAGE = "I'm hiding somewhere in the city. You have 8 turns to catch me:";
 
 const STAGE: Record<ChaseInfo['status'], number> = { none: 0, sealed: 1, active: 2, caught: 3, escaped: 3, gaveUp: 3, timedOut: 3, closed: 3 };
 /** How far along a chase is. Reads race several nodes and a lagging one can answer first: never step back. */
@@ -105,6 +108,7 @@ function whoAmI(id: bigint): { sent: SentChase | null; seat: Seat | null } {
 }
 
 export function Chase({ idText }: { idText: string }) {
+  useLocale();
   const id = parseId(idText.toLowerCase());
   const [{ sent, seat }] = useState(() => (id === null ? { sent: null, seat: null } : whoAmI(id)));
   const [openedAt] = useState(Date.now);
@@ -117,14 +121,17 @@ export function Chase({ idText }: { idText: string }) {
   }, []);
 
   const role: Role = sent || same(info?.hider, me) ? 'hider' : seat && (seat.seatKey || same(info?.hunter, me)) ? 'hunter' : 'viewer';
-  const tag = role === 'hider' ? 'Your getaway' : role === 'hunter' ? 'Your hunt' : 'Getaway';
   return (
     <main className={app}>
-      <Header tag={tag} />
+      <TopBar badge={{ text: t(`getaway.badge.${role}`), live: true }} language />
       {id === null ? (
-        <Note title="This link is broken." line="Ask your friend to send it again." />
+        <Note title={t('getaway.note.broken')} line={t('getaway.note.brokenLine')} />
       ) : !info ? (
-        <Note title={error ? 'Sepolia is not answering.' : 'Finding the chase…'} line={error ?? 'Reading it from Ethereum.'} busy={!error} />
+        <Note
+          title={t(error ? 'getaway.note.silent' : 'getaway.note.finding')}
+          line={error ?? t('getaway.note.reading')}
+          busy={!error}
+        />
       ) : (
         <Body id={id} info={info} role={role} sent={sent} seat={seat} openedAt={openedAt} me={me} refresh={refresh} />
       )}
@@ -151,10 +158,8 @@ function Body({
   me: string;
   refresh: () => void;
 }) {
-  const names = {
-    hider: role === 'hider' ? 'you' : seat?.name ?? 'the hider',
-    hunter: role === 'hider' ? sent?.forName ?? 'your friend' : role === 'hunter' ? 'you' : 'the hunter',
-  };
+  /** The other player's name, as this side knows it. */
+  const other = role === 'hider' ? friendName(sent?.forName) : role === 'hunter' ? friendName(seat?.name) : '';
 
   if (isEnded(info.status))
     return (
@@ -162,18 +167,18 @@ function Body({
         id={id}
         info={info}
         role={role}
-        names={names}
+        other={other}
         planned={sent?.route ?? null}
         heard={role === 'hunter' ? savedHunt(id)?.outcomes ?? null : null}
-        rematchFor={sent?.forName ?? null}
+        rematchFor={(role === 'hider' ? sent?.forName : role === 'hunter' ? seat?.name : null) || null}
         onChange={refresh}
       />
     );
   if (info.status === 'closed')
     return (
       <Note
-        title="This getaway was withdrawn."
-        line={role === 'hider' ? 'Nobody started it, and your route was never opened.' : 'It was closed before anyone played, and its route stays sealed.'}
+        title={t('getaway.note.withdrawn')}
+        line={t(role === 'hider' ? 'getaway.note.withdrawnHider' : 'getaway.note.withdrawnOther')}
         action={<PlanLink role={role} sent={sent} />}
       />
     );
@@ -182,27 +187,27 @@ function Body({
   const expired = info.status === 'sealed' && nowSeconds() >= info.sealedAt + JOIN_WINDOW;
   if (role === 'hunter' && seat) {
     if (seat.seatKey && info.status !== 'none' && !same(computeAddress(seat.seatKey), info.seat))
-      return <Note title="This link does not match the chase." line="Part of it may have been cut off. Ask your friend to send it again." />;
+      return <Note title={t('getaway.note.mismatch')} line={t('getaway.note.mismatchLine')} />;
     if (info.status === 'none')
       return Date.now() - openedAt > NEVER_SEALED_MS ? (
-        <Note title="This route was never sealed." line={`Ask ${seat.name} to send it again.`} />
+        <Note title={t('getaway.note.neverSealed')} line={t('getaway.note.neverSealedLine', named(other))} />
       ) : (
-        <Note title={`${cap(seat.name)}'s route is being sealed…`} line="It takes about 15 seconds. This page carries on by itself." busy />
+        <Note title={t('getaway.note.beingSealed', named(other))} line={t('getaway.note.beingSealedLine')} busy />
       );
     if (expired) return <Expired id={id} refresh={refresh} />;
     if (info.status === 'sealed' || same(info.hunter, me))
       return <Hunt id={id} info={info} name={seat.name} seatKey={seat.seatKey} saved={seat.outcomes} onEnded={refresh} />;
     return (
       <>
-        <Note title="This chase has already started on another device." line="Only the device that took the first turn can play it. You can still follow it here." />
+        <Note title={t('getaway.note.otherDevice')} line={t('getaway.note.otherDeviceLine')} />
         <Spectate id={id} info={info} refresh={refresh} />
       </>
     );
   }
 
-  if (info.status === 'none') return <Note title="No getaway with this link yet." line="If it was just sent, it appears within a minute." busy />;
+  if (info.status === 'none') return <Note title={t('getaway.note.none')} line={t('getaway.note.noneLine')} busy />;
   if (expired) return <Expired id={id} refresh={refresh} />;
-  if (info.status === 'sealed') return <Note title="This getaway is waiting for its hunter." line="Only the person with the full link can start it." />;
+  if (info.status === 'sealed') return <Note title={t('getaway.note.waitingHunter')} line={t('getaway.note.waitingHunterLine')} />;
   return <Spectate id={id} info={info} refresh={refresh} />;
 }
 
@@ -216,7 +221,7 @@ function Note({ title: heading, line, busy = false, action }: { title: string; l
       {busy && <div className="h-1 overflow-hidden rounded-full bg-paper after:block after:h-full after:w-1/3 after:animate-pulse after:bg-ink-3 after:content-['']" />}
       {action ?? (
         <a className={cn(button('quiet'), 'text-center no-underline')} href="/getaway">
-          Plan your own getaway
+          {t('getaway.planOwn')}
         </a>
       )}
     </section>
@@ -227,7 +232,7 @@ function PlanLink({ role, sent }: { role: Role; sent: SentChase | null }) {
   const href = role === 'hider' && sent?.forName ? `/getaway?for=${encodeURIComponent(sent.forName)}` : '/getaway';
   return (
     <a className={cn(button(), 'text-center no-underline')} href={href}>
-      {role === 'hider' ? 'Plan another getaway' : 'Plan your own getaway'}
+      {t(role === 'hider' ? 'getaway.planAnother' : 'getaway.planOwn')}
     </a>
   );
 }
@@ -237,7 +242,7 @@ function Confirm({ label, again, busy, onConfirm }: { label: string; again: stri
   const [armed, setArmed] = useState(false);
   return (
     <button type="button" className={cn(link(), TOOL, 'self-center')} disabled={busy} onClick={() => (armed ? onConfirm() : setArmed(true))}>
-      {busy ? 'Sending…' : armed ? again : label}
+      {busy ? t('getaway.sending') : armed ? again : label}
     </button>
   );
 }
@@ -260,12 +265,12 @@ function Expired({ id, refresh }: { id: bigint; refresh: () => void }) {
   const { busy, error, run } = useAct(refresh);
   return (
     <section className={stack}>
-      <h1 className={title}>This getaway expired.</h1>
-      <p className={lede}>Nobody started it within a week. Its route stays sealed for good.</p>
+      <h1 className={title}>{t('getaway.expired.title')}</h1>
+      <p className={lede}>{t('getaway.expired.line')}</p>
       {error && <p className={hint(true)}>{error}</p>}
-      <Confirm label="Close it" again="Tap again to close it" busy={busy} onConfirm={() => run(() => closeChase(id))} />
+      <Confirm label={t('getaway.expired.close')} again={t('getaway.expired.closeAgain')} busy={busy} onConfirm={() => run(() => closeChase(id))} />
       <a className={cn(button('quiet'), 'text-center no-underline')} href="/getaway">
-        Plan your own getaway
+        {t('getaway.planOwn')}
       </a>
     </section>
   );
@@ -276,26 +281,16 @@ function Finishable({ id, info, caught, refresh }: { id: bigint; info: ChaseInfo
   const { busy, error, run } = useAct(refresh);
   const timedOut = nowSeconds() >= info.lastTurnAt + TURN_WINDOW;
   if (!caught && info.turn < STEPS && !timedOut) return null;
-  const what = caught ? 'The hunter caught the hider.' : info.turn >= STEPS ? 'All 8 turns are played.' : 'The hunter has not played for a day.';
+  const what: MessageKey = caught ? 'getaway.finish.caught' : info.turn >= STEPS ? 'getaway.finish.played' : 'getaway.finish.quiet';
   return (
     <div className="flex flex-col gap-2 rounded-card bg-paper p-4 text-[15px] leading-[1.45]">
-      <span>{what} Anyone can record the result, which opens the sealed route.</span>
+      <span>{sentences(t(what), t('getaway.finish.anyone'))}</span>
       {error && <span className={hint(true)}>{error}</span>}
       <button type="button" className={button()} disabled={busy} onClick={() => run(() => endChase(id, info))}>
-        {busy ? 'Recording…' : 'Record the result'}
+        {t(busy ? 'getaway.finish.recording' : 'getaway.hunt.record')}
       </button>
     </div>
   );
-}
-
-function lastLine(results: readonly TurnResult[], them: string): string {
-  const r = results.at(-1)!;
-  if (r.hit) return r.action === 'scan' ? `Turn ${r.turn}: ${them} stepped right onto you.` : `Turn ${r.turn}: ${them} netted you.`;
-  const away = manhattan(r.target, r.dest);
-  const squares = `${away} square${away === 1 ? '' : 's'} away`;
-  return r.action === 'scan'
-    ? `Turn ${r.turn}: ${them} heard ${bandOf(r.band!).word}, ${squares}.`
-    : `Turn ${r.turn}: ${them} threw a net and missed by ${away} square${away === 1 ? '' : 's'}.`;
 }
 
 /**
@@ -305,27 +300,41 @@ function lastLine(results: readonly TurnResult[], them: string): string {
 function Watch({ id, info, sent, refresh }: { id: bigint; info: ChaseInfo; sent: SentChase | null; refresh: () => void }) {
   const moves = useMoves(id, info.turn);
   const { busy, error, run } = useAct(refresh);
-  const them = sent?.forName ?? 'your friend';
-  const Them = cap(them);
+  const [tip, setTip] = useState(() => !tipSeen('watch'));
+  const them = named(friendName(sent?.forName));
   const route = sent?.route ?? null;
   const results = route && moves.length === info.turn ? replay(route, moves) : [];
   const caught = route ? (results.at(-1)?.hit ?? false) : null;
   const now: Cell | null = route ? route[Math.min(info.turn, STEPS - 1)]! : null;
 
+  const last = results.at(-1);
   const [word, line] =
     info.status === 'none'
       ? sent && Date.now() - sent.at > NEVER_SEALED_MS
-        ? ['Never sealed', 'The seal transaction did not land. Plan it again and send the new link.']
-        : ['Sealing your route…', 'Your link already works: it waits for the seal.']
+        ? [t('getaway.watch.neverSealed'), t('getaway.watch.neverSealedLine')]
+        : [t('getaway.watch.sealing'), t('getaway.watch.sealingLine')]
       : info.status === 'sealed'
-        ? [`Waiting for ${them}`, 'They have a week to start. Your route stays sealed until they play.']
-        : caught
-          ? ['Caught!', lastLine(results, them)]
-          : [`${Them}'s turn ${Math.min(info.turn + 1, STEPS)} of ${STEPS}`, results.length ? lastLine(results, them) : 'Their first move is on its way.'];
+        ? [t('getaway.watch.waiting', them), t('getaway.watch.waitingLine')]
+        : caught && last
+          ? [t('getaway.hunt.caught'), turnLine('hider', them.name, last)]
+          : [
+              t('getaway.watch.turn', { ...them, turn: Math.min(info.turn + 1, STEPS), total: STEPS }),
+              last ? turnLine('hider', them.name, last) : t('getaway.watch.firstMove'),
+            ];
 
   return (
     <section className={panel}>
       <Headline word={word} line={line} />
+      {tip && route && info.status === 'active' && (
+        <Coach
+          text={t('getaway.watch.tip', them)}
+          onSkip={() => {
+            dismissTip('watch');
+            setTip(false);
+          }}
+          skipLabel={t('common.gotIt')}
+        />
+      )}
       {route && (
         <div className="relative">
           <Board
@@ -342,7 +351,7 @@ function Watch({ id, info, sent, refresh }: { id: bigint; info: ChaseInfo; sent:
             interactive={false}
             thinking={false}
             focusSignal={0}
-            label="Your getaway"
+            label={t('getaway.watch.board')}
             onActivate={() => undefined}
             onMode={() => undefined}
           />
@@ -351,21 +360,21 @@ function Watch({ id, info, sent, refresh }: { id: bigint; info: ChaseInfo; sent:
       )}
       {info.status === 'active' && (
         <div className={STRIP}>
-          <span>{route ? `Numbers: your plan. Yellow: where you are now. Black dot: ${them}.` : 'Your plan is not stored in this browser.'}</span>
+          <span>{route ? t('getaway.watch.legend', them) : t('getaway.watch.noPlan')}</span>
           <NetPips left={RULES.nets - moves.filter((m) => m.action === 'catch').length} />
         </div>
       )}
-      {info.status === 'sealed' && sent && <ShareLink link={linkFor(id, sent.seatKey, sent.name)} message={MESSAGE} />}
+      {info.status === 'sealed' && sent && <ShareLink link={linkFor(id, sent.seatKey, sent.name)} message={t('getaway.message')} />}
       {info.status === 'active' && <Finishable id={id} info={info} caught={caught} refresh={refresh} />}
       <Checks>
         <Check tone={info.status === 'none' ? 'busy' : 'ok'}>
-          {info.status === 'none' ? 'Waiting for the seal to land on Ethereum.' : 'Sealed on Ethereum. Nobody else can read your route, not even us.'}
+          {t(info.status === 'none' ? 'getaway.watch.sealWait' : 'getaway.share.sealed')}
         </Check>
-        {info.status === 'active' && <Check tone="ok">{Them}'s clues come from your sealed route. You don't need to be here.</Check>}
+        {info.status === 'active' && <Check tone="ok">{t('getaway.watch.fromRoute', them)}</Check>}
       </Checks>
       {error && <p className={hint(true)}>{error}</p>}
       {info.status === 'sealed' && (
-        <Confirm label="Withdraw this getaway" again="Tap again: the link stops working" busy={busy} onConfirm={() => run(() => closeChase(id))} />
+        <Confirm label={t('getaway.watch.withdraw')} again={t('getaway.watch.withdrawAgain')} busy={busy} onConfirm={() => run(() => closeChase(id))} />
       )}
     </section>
   );
@@ -376,7 +385,7 @@ function Spectate({ id, info, refresh }: { id: bigint; info: ChaseInfo; refresh:
   const moves = useMoves(id, info.turn);
   return (
     <section className={panel}>
-      <Headline word={`Turn ${Math.min(info.turn + 1, STEPS)} of ${STEPS}`} line="You can see where the hunter goes. Only they hear the clues." />
+      <Headline word={t('getaway.turnOf', { turn: Math.min(info.turn + 1, STEPS), total: STEPS })} line={t('getaway.spectate.line')} />
       <Board
         hunter={info.turn ? info.hunterAt : map.hunterStart}
         legal={0n}
@@ -390,16 +399,14 @@ function Spectate({ id, info, refresh }: { id: bigint; info: ChaseInfo; refresh:
         interactive={false}
         thinking={false}
         focusSignal={0}
-        label="The chase"
+        label={t('getaway.board.chase')}
         onActivate={() => undefined}
         onMode={() => undefined}
       />
       {moves.length > 0 && (
         <ol className="m-0 flex list-none flex-col gap-1 p-0 text-[14px] text-ink-2">
-          {moves.map((m, t) => (
-            <li key={t}>
-              Turn {t + 1}: {m.action === 'scan' ? `stepped to ${cellName(m.dest)} and listened` : `threw a net at ${cellName(m.dest)}`}
-            </li>
+          {moves.map((m, k) => (
+            <li key={k}>{t(m.action === 'scan' ? 'getaway.spectate.scan' : 'getaway.spectate.net', { turn: k + 1, cell: cellName(m.dest) })}</li>
           ))}
         </ol>
       )}
