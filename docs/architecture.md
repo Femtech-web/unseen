@@ -17,7 +17,7 @@
  packages/rules                 TS rules, exact belief, bots: client overlay, simulator, offchain verifier
 ```
 
-No backend decides anything. An optional gas relayer only sponsors transactions: it can neither see the courier nor change it.
+No backend decides anything. The gas drip ([ADR 002](adr/002-gasless-play.md)) only sends test ETH to guest keys: it can neither see the target nor change it.
 
 ## The courier on ciphertext
 
@@ -53,5 +53,5 @@ A valid decryption proof only says which plaintext a handle holds. Rule-followin
 | Total gas | Calldata varies only with the zero bytes of public KMS signatures | Explained in test |
 | Reverts | No validity check reads hidden data (hidden values cannot branch Solidity) | By construction |
 | Random seed | Public in the `FheRand` event. The value comes from TFHE's oblivious PRNG (`generate_oblivious_pseudo_random_bounded`, coprocessor `tfhe_ops.rs`), so it is unreadable without the threshold key | Source-verified |
-| Relayer, coprocessor timing | Request metadata and latency | Latency measured on Sepolia ([speed.md](speed.md)); not yet analysed for any link to hidden values. The public [Peek challenge](peek-challenge.md) that would test this is planned, not built |
+| Relayer, coprocessor timing | Request metadata and latency | Latency measured on Sepolia ([speed.md](speed.md)); not analysed for any link to hidden values. A statistical timing analysis has not been done |
 | Player behaviour | A hunter's moves reveal what they learned | Irrelevant solo; part of play in multiplayer |

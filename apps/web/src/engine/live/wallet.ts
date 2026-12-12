@@ -1,5 +1,6 @@
 import { Wallet } from 'ethers';
 import type { Sender } from './chain';
+import { dripMessage, type DripRefusal } from './drip-request';
 import { timed } from './waits';
 
 const KEY = 'unseen.guest.v1';
@@ -27,25 +28,35 @@ export function guestWallet(): Wallet {
   return memory;
 }
 
+/** Why a guest could not get its gas: the drip's own answer, or what went wrong on the way to it. */
+export type GasProblem = DripRefusal | 'unreachable' | 'unconfirmed';
+
 export class NeedsGas extends Error {
   constructor(
     readonly address: string,
-    readonly reason: string,
+    readonly problem: GasProblem,
   ) {
-    super(reason);
+    super(`gas: ${problem}`);
   }
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function askDrip(address: string): Promise<string | null> {
+/** Asks for a top-up, signed by the guest so the drip funds only the key that asks. Null: it went out, or none was needed. */
+async function askDrip(wallet: Wallet): Promise<GasProblem | null> {
   try {
-    const response = await fetch('/api/drip', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address }) });
+    const at = Math.floor(Date.now() / 1000);
+    const signature = await wallet.signMessage(dripMessage(wallet.address, at));
+    const response = await fetch('/api/drip', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ address: wallet.address, at, signature }),
+    });
     if (response.ok) return null;
-    const body = (await response.json().catch(() => ({}))) as { error?: string };
-    return body.error ?? `The gas drip answered ${response.status}.`;
+    const body = (await response.json().catch(() => ({}))) as { refusal?: DripRefusal };
+    return body.refusal ?? 'failed';
   } catch {
-    return 'Could not reach the gas drip.';
+    return 'unreachable';
   }
 }
 
@@ -56,16 +67,17 @@ export async function ensureGas(sender: Sender, huntGas: bigint): Promise<void> 
 }
 
 async function topUp(sender: Sender, huntGas: bigint): Promise<void> {
-  let refusal = await askDrip(sender.address);
-  if (refusal) {
+  let problem = await askDrip(sender.wallet);
+  // Only a hiccup is worth a second try: a spent budget or a busy connection will say the same thing again.
+  if (problem === 'failed' || problem === 'unreachable') {
     await sleep(3_000);
-    refusal = await askDrip(sender.address);
+    problem = await askDrip(sender.wallet);
   }
-  if (refusal) throw new NeedsGas(sender.address, refusal);
+  if (problem) throw new NeedsGas(sender.address, problem);
   const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
     if (await sender.canAfford(huntGas)) return;
     await sleep(2_000);
   }
-  throw new NeedsGas(sender.address, 'The top-up was sent but Sepolia has not confirmed it yet.');
+  throw new NeedsGas(sender.address, 'unconfirmed');
 }

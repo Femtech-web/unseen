@@ -1,0 +1,2120 @@
+{
+  "examinedAt": "2026-12-12T00:39:02.292Z",
+  "arena": "0xdf6B3f81C81c6172d836050Ce8C39efb4681eD11",
+  "spec": "docs/spec.md",
+  "reports": [
+    {
+      "huntId": 1,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "6 events, 6 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "1 nets, 6 turns"
+        },
+        {
+          "name": "the hunt ended onchain and opened its record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record lists exactly the stored handles, in order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended with the recorded status and turn count",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this hunt",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "spawn index is in 0–7",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "every clue, hit and move follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (captured) is what the record implies",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict",
+          "ok": true,
+          "detail": "consistent"
+        }
+      ],
+      "hunt": {
+        "player": "0x853c690357837f1f079b8a89484e264e1653c364",
+        "level": 0,
+        "turns": 6,
+        "nets": 1,
+        "status": "captured",
+        "verdict": 1
+      },
+      "audit": {
+        "tx": "0xeb3b4e2725344956fd9e4efb187660157822ed58b8b527bbb99d1250a82ddfda",
+        "onchainVerdict": "consistent"
+      },
+      "spawnIndex": 1,
+      "path": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "draws": [
+        0,
+        3,
+        1,
+        2,
+        2,
+        2
+      ],
+      "values": [
+        "1",
+        "16",
+        "0",
+        "0",
+        "0",
+        "16",
+        "3",
+        "0",
+        "0",
+        "16",
+        "1",
+        "1",
+        "0",
+        "16",
+        "2",
+        "1",
+        "0",
+        "16",
+        "2",
+        "2",
+        "0",
+        "16",
+        "2",
+        "1",
+        "1",
+        "16"
+      ],
+      "turnInputs": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 33,
+          "action": 0
+        },
+        {
+          "dest": 35,
+          "action": 0
+        },
+        {
+          "dest": 36,
+          "action": 0
+        },
+        {
+          "dest": 20,
+          "action": 0
+        },
+        {
+          "dest": 4,
+          "action": 1
+        }
+      ]
+    },
+    {
+      "huntId": 2,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "2 events, 2 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 2 turns"
+        },
+        {
+          "name": "live target: the player may not decrypt it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: only the arena may compute with it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1: the clue is the player's alone",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1: position and draw stay sealed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 2: the clue is the player's alone",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 2: position and draw stay sealed",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "hunt": {
+        "player": "0x853c690357837f1f079b8a89484e264e1653c364",
+        "level": 1,
+        "turns": 2,
+        "nets": 0,
+        "status": "active",
+        "verdict": 0
+      }
+    },
+    {
+      "huntId": 3,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "6 events, 6 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "1 nets, 6 turns"
+        },
+        {
+          "name": "the hunt ended onchain and opened its record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record lists exactly the stored handles, in order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended with the recorded status and turn count",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this hunt",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "spawn index is in 0–7",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "name": "every clue, hit and move follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (captured) is what the record implies",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict",
+          "ok": true,
+          "detail": "consistent"
+        }
+      ],
+      "hunt": {
+        "player": "0x853c690357837f1f079b8a89484e264e1653c364",
+        "level": 0,
+        "turns": 6,
+        "nets": 1,
+        "status": "captured",
+        "verdict": 1
+      },
+      "audit": {
+        "tx": "0x30fdc220a2ef86f2bc1975a915bd04b0bcad3afd3c2c439593ebfa5f01fbb09a",
+        "onchainVerdict": "consistent"
+      },
+      "spawnIndex": 1,
+      "path": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "draws": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        0
+      ],
+      "values": [
+        "1",
+        "16",
+        "0",
+        "0",
+        "0",
+        "16",
+        "0",
+        "0",
+        "0",
+        "16",
+        "1",
+        "1",
+        "0",
+        "16",
+        "1",
+        "1",
+        "0",
+        "16",
+        "2",
+        "2",
+        "0",
+        "16",
+        "0",
+        "1",
+        "1",
+        "16"
+      ],
+      "turnInputs": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 33,
+          "action": 0
+        },
+        {
+          "dest": 35,
+          "action": 0
+        },
+        {
+          "dest": 36,
+          "action": 0
+        },
+        {
+          "dest": 20,
+          "action": 0
+        },
+        {
+          "dest": 4,
+          "action": 1
+        }
+      ]
+    },
+    {
+      "huntId": 4,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "3 events, 3 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 3 turns"
+        },
+        {
+          "name": "the hunt ended onchain and opened its record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record lists exactly the stored handles, in order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended with the recorded status and turn count",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this hunt",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "spawn index is in 0–7",
+          "ok": true,
+          "detail": "6"
+        },
+        {
+          "name": "every clue, hit and move follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (captured) is what the record implies",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict",
+          "ok": true,
+          "detail": "consistent"
+        }
+      ],
+      "hunt": {
+        "player": "0x853c690357837f1f079b8a89484e264e1653c364",
+        "level": 1,
+        "turns": 3,
+        "nets": 0,
+        "status": "captured",
+        "verdict": 1
+      },
+      "audit": {
+        "tx": "0x55f993de46ec910bb49eba1538b3b806e36e1c6f3a60accdff89e27d7b99bdb4",
+        "onchainVerdict": "consistent"
+      },
+      "spawnIndex": 6,
+      "path": [
+        36,
+        36,
+        35,
+        35
+      ],
+      "draws": [
+        2,
+        2,
+        2
+      ],
+      "values": [
+        "6",
+        "68719476736",
+        "2",
+        "1",
+        "0",
+        "68719476736",
+        "2",
+        "2",
+        "0",
+        "34359738368",
+        "2",
+        "3",
+        "1",
+        "34359738368"
+      ],
+      "turnInputs": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 33,
+          "action": 0
+        },
+        {
+          "dest": 35,
+          "action": 0
+        }
+      ]
+    },
+    {
+      "huntId": 5,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "5 events, 5 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 5 turns"
+        },
+        {
+          "name": "the hunt ended onchain and opened its record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record lists exactly the stored handles, in order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended with the recorded status and turn count",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this hunt",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "spawn index is in 0–7",
+          "ok": true,
+          "detail": "5"
+        },
+        {
+          "name": "every clue, hit and move follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (captured) is what the record implies",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict",
+          "ok": true,
+          "detail": "consistent"
+        }
+      ],
+      "hunt": {
+        "player": "0x853c690357837f1f079b8a89484e264e1653c364",
+        "level": 2,
+        "turns": 5,
+        "nets": 0,
+        "status": "captured",
+        "verdict": 1
+      },
+      "audit": {
+        "tx": "0xfe23c9058736d8d9e4299658fcb2c19d39722b2b006ae7fa53412f3cfa7d4336",
+        "onchainVerdict": "consistent"
+      },
+      "spawnIndex": 5,
+      "path": [
+        30,
+        31,
+        23,
+        31,
+        30,
+        30
+      ],
+      "draws": [
+        0,
+        0,
+        1,
+        1,
+        1
+      ],
+      "values": [
+        "5",
+        "1073741824",
+        "0",
+        "0",
+        "0",
+        "2147483648",
+        "0",
+        "0",
+        "0",
+        "8388608",
+        "1",
+        "0",
+        "0",
+        "2147483648",
+        "1",
+        "2",
+        "0",
+        "1073741824",
+        "1",
+        "3",
+        "1",
+        "1073741824"
+      ],
+      "turnInputs": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 33,
+          "action": 0
+        },
+        {
+          "dest": 35,
+          "action": 0
+        },
+        {
+          "dest": 37,
+          "action": 0
+        },
+        {
+          "dest": 30,
+          "action": 0
+        }
+      ]
+    },
+    {
+      "huntId": 6,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "8 events, 8 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 8 turns"
+        },
+        {
+          "name": "the hunt ended onchain and opened its record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record lists exactly the stored handles, in order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended with the recorded status and turn count",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this hunt",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "spawn index is in 0–7",
+          "ok": true,
+          "detail": "2"
+        },
+        {
+          "name": "every clue, hit and move follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (escaped) is what the record implies",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict",
+          "ok": true,
+          "detail": "consistent"
+        }
+      ],
+      "hunt": {
+        "player": "0x43120fb2a5e06e55f9975ab80fbdc701ddeef151",
+        "level": 0,
+        "turns": 8,
+        "nets": 0,
+        "status": "escaped",
+        "verdict": 1
+      },
+      "audit": {
+        "tx": "0x0afc845f726166d06db007f8668c7c8942022994eb44ffd85d26a68451ffc66d",
+        "onchainVerdict": "consistent"
+      },
+      "spawnIndex": 2,
+      "path": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "draws": [
+        2,
+        0,
+        0,
+        1,
+        3,
+        1,
+        3,
+        3
+      ],
+      "values": [
+        "2",
+        "128",
+        "2",
+        "0",
+        "0",
+        "128",
+        "0",
+        "0",
+        "0",
+        "128",
+        "0",
+        "0",
+        "0",
+        "128",
+        "1",
+        "0",
+        "0",
+        "128",
+        "3",
+        "0",
+        "0",
+        "128",
+        "1",
+        "0",
+        "0",
+        "128",
+        "3",
+        "0",
+        "0",
+        "128",
+        "3",
+        "1",
+        "0",
+        "128"
+      ],
+      "turnInputs": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 33,
+          "action": 0
+        },
+        {
+          "dest": 25,
+          "action": 0
+        },
+        {
+          "dest": 16,
+          "action": 0
+        },
+        {
+          "dest": 25,
+          "action": 0
+        },
+        {
+          "dest": 34,
+          "action": 0
+        },
+        {
+          "dest": 36,
+          "action": 0
+        },
+        {
+          "dest": 38,
+          "action": 0
+        }
+      ]
+    },
+    {
+      "huntId": 7,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "1 events, 1 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 1 turns"
+        },
+        {
+          "name": "live target: the player may not decrypt it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: only the arena may compute with it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1: the clue is the player's alone",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1: position and draw stay sealed",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "hunt": {
+        "player": "0x11191926b60f57f39d2f16fcf6af15af72dcbdd2",
+        "level": 0,
+        "turns": 1,
+        "nets": 0,
+        "status": "active",
+        "verdict": 0
+      }
+    },
+    {
+      "huntId": 8,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "4 events, 4 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 4 turns"
+        },
+        {
+          "name": "the hunt ended onchain and opened its record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record lists exactly the stored handles, in order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended with the recorded status and turn count",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this hunt",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "spawn index is in 0–7",
+          "ok": true,
+          "detail": "6"
+        },
+        {
+          "name": "every clue, hit and move follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (captured) is what the record implies",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict",
+          "ok": true,
+          "detail": "consistent"
+        }
+      ],
+      "hunt": {
+        "player": "0x9267e14d4be024e388a10390c69bc6a973cebe6d",
+        "level": 0,
+        "turns": 4,
+        "nets": 0,
+        "status": "captured",
+        "verdict": 1
+      },
+      "audit": {
+        "tx": "0xc559f0ccfee129e9223de52d3c8c2980e94643b67a5134cfc09fcee9e43750e5",
+        "onchainVerdict": "consistent"
+      },
+      "spawnIndex": 6,
+      "path": [
+        36,
+        36,
+        36,
+        36,
+        36
+      ],
+      "draws": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "values": [
+        "6",
+        "68719476736",
+        "1",
+        "1",
+        "0",
+        "68719476736",
+        "0",
+        "2",
+        "0",
+        "68719476736",
+        "0",
+        "3",
+        "0",
+        "68719476736",
+        "0",
+        "3",
+        "1",
+        "68719476736"
+      ],
+      "turnInputs": [
+        {
+          "dest": 58,
+          "action": 0
+        },
+        {
+          "dest": 51,
+          "action": 0
+        },
+        {
+          "dest": 35,
+          "action": 0
+        },
+        {
+          "dest": 36,
+          "action": 0
+        }
+      ]
+    },
+    {
+      "huntId": 9,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "1 events, 1 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 1 turns"
+        },
+        {
+          "name": "live target: the player may not decrypt it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: only the arena may compute with it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1: the clue is the player's alone",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1: position and draw stay sealed",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "hunt": {
+        "player": "0x853c690357837f1f079b8a89484e264e1653c364",
+        "level": 0,
+        "turns": 1,
+        "nets": 0,
+        "status": "active",
+        "verdict": 0
+      }
+    },
+    {
+      "huntId": 10,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "live target: the player may not decrypt it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: only the arena may compute with it",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "hunt": {
+        "player": "0x853c690357837f1f079b8a89484e264e1653c364",
+        "level": 0,
+        "turns": 0,
+        "nets": 0,
+        "status": "active",
+        "verdict": 0
+      }
+    },
+    {
+      "huntId": 11,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "4 events, 4 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "3 nets, 4 turns"
+        },
+        {
+          "name": "the hunt ended onchain and opened its record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record lists exactly the stored handles, in order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended with the recorded status and turn count",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this hunt",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "spawn index is in 0–7",
+          "ok": true,
+          "detail": "4"
+        },
+        {
+          "name": "every clue, hit and move follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (abandoned) is what the record implies",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict",
+          "ok": true,
+          "detail": "consistent"
+        }
+      ],
+      "hunt": {
+        "player": "0x853c690357837f1f079b8a89484e264e1653c364",
+        "level": 0,
+        "turns": 4,
+        "nets": 3,
+        "status": "abandoned",
+        "verdict": 1
+      },
+      "audit": {
+        "tx": "0xc663653a2a09d05c300f186f6e72c6b59aab59fb763fa8855bd194ed4f054f75",
+        "onchainVerdict": "consistent"
+      },
+      "spawnIndex": 4,
+      "path": [
+        21,
+        21,
+        21,
+        21,
+        21
+      ],
+      "draws": [
+        3,
+        0,
+        1,
+        1
+      ],
+      "values": [
+        "4",
+        "2097152",
+        "3",
+        "0",
+        "0",
+        "2097152",
+        "0",
+        "0",
+        "0",
+        "2097152",
+        "1",
+        "0",
+        "0",
+        "2097152",
+        "1",
+        "0",
+        "0",
+        "2097152"
+      ],
+      "turnInputs": [
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 1
+        },
+        {
+          "dest": 56,
+          "action": 1
+        },
+        {
+          "dest": 56,
+          "action": 1
+        }
+      ]
+    },
+    {
+      "huntId": 12,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "8 events, 8 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 8 turns"
+        },
+        {
+          "name": "the hunt ended onchain and opened its record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record lists exactly the stored handles, in order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended with the recorded status and turn count",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this hunt",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "spawn index is in 0–7",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "name": "every clue, hit and move follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (escaped) is what the record implies",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict",
+          "ok": true,
+          "detail": "consistent"
+        }
+      ],
+      "hunt": {
+        "player": "0xb265f69650f4e95c638ecbb26e40badb8cd09add",
+        "level": 0,
+        "turns": 8,
+        "nets": 0,
+        "status": "escaped",
+        "verdict": 1
+      },
+      "audit": {
+        "tx": "0xbee0f71880331f72e290fa6526f8456b9ca07c1ba584231ad6eabe9806bfaa1f",
+        "onchainVerdict": "consistent"
+      },
+      "spawnIndex": 3,
+      "path": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "draws": [
+        3,
+        3,
+        2,
+        3,
+        1,
+        0,
+        3,
+        2
+      ],
+      "values": [
+        "3",
+        "262144",
+        "3",
+        "1",
+        "0",
+        "262144",
+        "3",
+        "0",
+        "0",
+        "262144",
+        "2",
+        "1",
+        "0",
+        "262144",
+        "3",
+        "0",
+        "0",
+        "262144",
+        "1",
+        "1",
+        "0",
+        "262144",
+        "0",
+        "0",
+        "0",
+        "262144",
+        "3",
+        "1",
+        "0",
+        "262144",
+        "2",
+        "0",
+        "0",
+        "262144"
+      ],
+      "turnInputs": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 58,
+          "action": 0
+        },
+        {
+          "dest": 59,
+          "action": 0
+        },
+        {
+          "dest": 58,
+          "action": 0
+        },
+        {
+          "dest": 59,
+          "action": 0
+        },
+        {
+          "dest": 58,
+          "action": 0
+        },
+        {
+          "dest": 59,
+          "action": 0
+        }
+      ]
+    },
+    {
+      "huntId": 13,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "7 events, 7 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 7 turns"
+        },
+        {
+          "name": "the hunt ended onchain and opened its record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record lists exactly the stored handles, in order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended with the recorded status and turn count",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this hunt",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "spawn index is in 0–7",
+          "ok": true,
+          "detail": "3"
+        },
+        {
+          "name": "every clue, hit and move follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (captured) is what the record implies",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict",
+          "ok": true,
+          "detail": "consistent"
+        }
+      ],
+      "hunt": {
+        "player": "0x04a9cdcf65ee54af8eb25c6ece0578fdea9581aa",
+        "level": 0,
+        "turns": 7,
+        "nets": 0,
+        "status": "captured",
+        "verdict": 1
+      },
+      "audit": {
+        "tx": "0x548d71be3cb6d65fce8722de38b31e71ab37eb5f78b3ce212c810febf18e208e",
+        "onchainVerdict": "consistent"
+      },
+      "spawnIndex": 3,
+      "path": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "draws": [
+        1,
+        2,
+        0,
+        1,
+        1,
+        0,
+        2
+      ],
+      "values": [
+        "3",
+        "262144",
+        "1",
+        "1",
+        "0",
+        "262144",
+        "2",
+        "2",
+        "0",
+        "262144",
+        "0",
+        "2",
+        "0",
+        "262144",
+        "1",
+        "1",
+        "0",
+        "262144",
+        "1",
+        "1",
+        "0",
+        "262144",
+        "0",
+        "2",
+        "0",
+        "262144",
+        "2",
+        "3",
+        "1",
+        "262144"
+      ],
+      "turnInputs": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 33,
+          "action": 0
+        },
+        {
+          "dest": 35,
+          "action": 0
+        },
+        {
+          "dest": 36,
+          "action": 0
+        },
+        {
+          "dest": 36,
+          "action": 0
+        },
+        {
+          "dest": 20,
+          "action": 0
+        },
+        {
+          "dest": 18,
+          "action": 0
+        }
+      ]
+    },
+    {
+      "huntId": 14,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "1 events, 1 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 1 turns"
+        },
+        {
+          "name": "live target: the player may not decrypt it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: only the arena may compute with it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1: the clue is the player's alone",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "turn 1: position and draw stay sealed",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "hunt": {
+        "player": "0x7f19f48f867384c2364190f58dd9a9de2903c1c3",
+        "level": 0,
+        "turns": 1,
+        "nets": 0,
+        "status": "active",
+        "verdict": 0
+      }
+    },
+    {
+      "huntId": 15,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "5 events, 5 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 5 turns"
+        },
+        {
+          "name": "the hunt ended onchain and opened its record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record lists exactly the stored handles, in order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended with the recorded status and turn count",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this hunt",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "spawn index is in 0–7",
+          "ok": true,
+          "detail": "0"
+        },
+        {
+          "name": "every clue, hit and move follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (captured) is what the record implies",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict",
+          "ok": true,
+          "detail": "consistent"
+        }
+      ],
+      "hunt": {
+        "player": "0x04a9cdcf65ee54af8eb25c6ece0578fdea9581aa",
+        "level": 0,
+        "turns": 5,
+        "nets": 0,
+        "status": "captured",
+        "verdict": 1
+      },
+      "audit": {
+        "tx": "0xabc3e59be23d330e777b9e8a1fdf31a5a7b3debcf4347c124d6bbe8feba07c3d",
+        "onchainVerdict": "consistent"
+      },
+      "spawnIndex": 0,
+      "path": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "draws": [
+        1,
+        1,
+        0,
+        1,
+        3
+      ],
+      "values": [
+        "0",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "2",
+        "0",
+        "1",
+        "3",
+        "3",
+        "1",
+        "1"
+      ],
+      "turnInputs": [
+        {
+          "dest": 40,
+          "action": 0
+        },
+        {
+          "dest": 33,
+          "action": 0
+        },
+        {
+          "dest": 25,
+          "action": 0
+        },
+        {
+          "dest": 16,
+          "action": 0
+        },
+        {
+          "dest": 0,
+          "action": 0
+        }
+      ]
+    },
+    {
+      "huntId": 16,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "live target: the player may not decrypt it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: only the arena may compute with it",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "hunt": {
+        "player": "0x04a9cdcf65ee54af8eb25c6ece0578fdea9581aa",
+        "level": 1,
+        "turns": 0,
+        "nets": 0,
+        "status": "active",
+        "verdict": 0
+      }
+    },
+    {
+      "huntId": 17,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "8 events, 8 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 8 turns"
+        },
+        {
+          "name": "the hunt ended onchain and opened its record",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the record lists exactly the stored handles, in order",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ended with the recorded status and turn count",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the audit call is for this hunt",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "spawn index is in 0–7",
+          "ok": true,
+          "detail": "5"
+        },
+        {
+          "name": "every clue, hit and move follows the spec, replayed independently",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the status (escaped) is what the record implies",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "the contract reached the same verdict",
+          "ok": true,
+          "detail": "consistent"
+        }
+      ],
+      "hunt": {
+        "player": "0xec02c19188d8a707fcb3a3046435fbb858ee8d28",
+        "level": 0,
+        "turns": 8,
+        "nets": 0,
+        "status": "escaped",
+        "verdict": 1
+      },
+      "audit": {
+        "tx": "0x264706dfe40b7e470d5a6c900a0ccf066d23dc5b7bf794d873f29df1bd0b5ec2",
+        "onchainVerdict": "consistent"
+      },
+      "spawnIndex": 5,
+      "path": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "draws": [
+        1,
+        3,
+        1,
+        1,
+        0,
+        1,
+        3,
+        1
+      ],
+      "values": [
+        "5",
+        "1073741824",
+        "1",
+        "0",
+        "0",
+        "1073741824",
+        "3",
+        "0",
+        "0",
+        "1073741824",
+        "1",
+        "0",
+        "0",
+        "1073741824",
+        "1",
+        "0",
+        "0",
+        "1073741824",
+        "0",
+        "0",
+        "0",
+        "1073741824",
+        "1",
+        "0",
+        "0",
+        "1073741824",
+        "3",
+        "0",
+        "0",
+        "1073741824",
+        "1",
+        "0",
+        "0",
+        "1073741824"
+      ],
+      "turnInputs": [
+        {
+          "dest": 58,
+          "action": 0
+        },
+        {
+          "dest": 59,
+          "action": 0
+        },
+        {
+          "dest": 57,
+          "action": 0
+        },
+        {
+          "dest": 56,
+          "action": 0
+        },
+        {
+          "dest": 49,
+          "action": 0
+        },
+        {
+          "dest": 48,
+          "action": 0
+        },
+        {
+          "dest": 41,
+          "action": 0
+        },
+        {
+          "dest": 40,
+          "action": 0
+        }
+      ]
+    },
+    {
+      "huntId": 18,
+      "checks": [
+        {
+          "name": "the hunt exists",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "started by the recorded player, at the recorded level",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "one TurnPlayed per turn, numbered 1, 2, 3 … and matching the stored turns",
+          "ok": true,
+          "detail": "0 events, 0 stored"
+        },
+        {
+          "name": "every move is within 2 street steps, with a known action",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "at most 3 nets and 8 turns",
+          "ok": true,
+          "detail": "0 nets, 0 turns"
+        },
+        {
+          "name": "live target: the player may not decrypt it",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: not open to public decryption",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "live target: only the arena may compute with it",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "hunt": {
+        "player": "0x3967886230396a2c474bdf6090c7deaa9f9a3fe2",
+        "level": 0,
+        "turns": 0,
+        "nets": 0,
+        "status": "active",
+        "verdict": 0
+      }
+    }
+  ],
+  "randomness": {
+    "spawnCounts": [
+      1,
+      2,
+      1,
+      2,
+      1,
+      2,
+      2,
+      0
+    ],
+    "drawCounts": [
+      17,
+      23,
+      12,
+      12
+    ]
+  }
+}

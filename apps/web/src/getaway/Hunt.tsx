@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Board } from '../components/Board';
 import { ActionBar, Coach, suggestion, useSeconds } from '../components/HuntHud';
 import { Peek, type PeekTarget } from '../components/Peek';
+import { Tooltip } from '../components/Settings';
 import { EyeIcon } from '../components/TopBar';
 import { SEPOLIA } from '../config';
 import { relayerLoaded } from '../engine/live/fhe';
@@ -125,7 +126,7 @@ export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
       })
       .catch((e: unknown) => {
         if (!live) return;
-        setReady(e instanceof NeedsGas ? { state: 'failed', error: e.reason, address: e.address } : { state: 'failed', error: firstLine(e) });
+        setReady(e instanceof NeedsGas ? { state: 'failed', error: t(`gas.${e.problem}`), address: e.address } : { state: 'failed', error: firstLine(e) });
       });
     return () => {
       live = false;
@@ -188,7 +189,11 @@ export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
               : ready.state === 'failed'
                 ? t('getaway.hunt.notReady', { error: ready.error })
                 : t('getaway.hunt.legal')}
-            {ready.state === 'failed' && ready.address && <span className={cn(mono, 'block')}>{ready.address}</span>}
+            {ready.state === 'failed' && ready.address && (
+              <span className="block">
+                {t('hunt.failed.fund')} <span className={mono}>{ready.address}</span>
+              </span>
+            )}
           </Check>
         </Checks>
         <button type="button" className={cn(link(), 'flex items-center gap-1.5 self-start')} onClick={() => setPeek(true)}>
@@ -247,9 +252,11 @@ export function Hunt({ id, info, name, seatKey, saved, onEnded }: Props) {
           <span className="flex items-center gap-3">
             <NetPips left={netsLeft} />
             {!over && (
-              <button type="button" className={iconButton} aria-label={t('getaway.hunt.peek')} onClick={() => setPeek(true)}>
-                <EyeIcon />
-              </button>
+              <Tooltip label={t('getaway.hunt.peek')}>
+                <button type="button" className={iconButton} aria-label={t('getaway.hunt.peek')} onClick={() => setPeek(true)}>
+                  <EyeIcon />
+                </button>
+              </Tooltip>
             )}
           </span>
         </div>

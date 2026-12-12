@@ -13,7 +13,7 @@
 | Hunter move legality | Enforced off-chain ("v1 simplification", referee comment) | Enforced onchain (`OutOfReach`) |
 | Post-game verification | Reveals at fixed rounds | Whole transcript opened, KMS signatures checked onchain, rules re-executed by the contract (`HuntAudited`) and independently offchain |
 | Trust assumption | Proof soundness; the hider's own device | Zama's threshold KMS (privacy, decryption) and coprocessors (computation, re-checked by the audit) |
-| Turn speed | Their docs give ~1 s per proof in Node; Stellar ledgers are ~5 s | Sepolia blocks (12 s) plus decryption; **to be measured** |
+| Turn speed | Their docs give ~1 s per proof in Node; Stellar ledgers are ~5 s | Sepolia blocks (12 s) plus decryption: a step takes p50 16.8 s from tap to clue (measured 2026-11-29, [speed.md](speed.md)) |
 
 ## Where Blackout is stronger
 

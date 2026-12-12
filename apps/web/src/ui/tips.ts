@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 
 const KEY = 'unseen.tips.v1';
 
-export type TipId = 'lookout' | 'courier' | 'plan' | 'hunt' | 'watch';
+export type TipId = 'lookout' | 'courier' | 'peek' | 'plan' | 'hunt' | 'watch';
 
 const listeners = new Set<() => void>();
 

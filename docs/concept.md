@@ -114,18 +114,4 @@ The game also depends on things only FHE gives here:
 - capture checked against hidden state without anyone's cooperation;
 - random draws that nobody, including the courier's own logic, can predict or bias.
 
-Assumptions and limits (threshold KMS, coprocessors, what stays public) are in [trust-model.md](trust-model.md). [peek-challenge.md](peek-challenge.md) invites anyone to break the claim.
-
-## Later (only after the core loop is proven fun)
-
-Tools that are real Zama capabilities, introduced one per district:
-- **Share:** ACL delegation; hand a teammate your scan, verifiably genuine.
-- **Flare:** a proven public partial reveal.
-- **Trap:** your encrypted trap against its encrypted position.
-- **Bounty:** stakes in cUSDT from the official Sepolia confidential token registry, where shielding is the buy-in.
-
-Also later:
-- co-op and competitive hunts with private scans;
-- a human-controlled courier whose choices are encrypted inputs, legal by construction.
-
-Partner products (Morpho, Zerion, Yield.xyz) run on mainnet only and are not simulated in the game.
+Assumptions and limits (threshold KMS, coprocessors, what stays public) are in [trust-model.md](trust-model.md). The game's eye button lets anyone try to break the claim during a live hunt.

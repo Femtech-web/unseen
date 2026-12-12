@@ -5,6 +5,7 @@ import { Home } from './components/Home';
 import { ActionBar, Clue, Coach, suggestion } from './components/HuntHud';
 import { Peek, type PeekTarget } from './components/Peek';
 import { Reveal } from './components/Reveal';
+import { Tooltip } from './components/Settings';
 import { EyeIcon, TopBar } from './components/TopBar';
 import { SEPOLIA } from './config';
 import { LiveEngine, targetHandle, type SavedHunt } from './engine/live/arena';
@@ -61,7 +62,7 @@ export function App() {
   const [copied, setCopied] = useState(false);
   const [unfinished, setUnfinished] = useState<SavedHunt | null>(null);
   const [newBest, setNewBest] = useState(false);
-  const [tip, setTip] = useState<'lookout' | 'courier' | null>(null);
+  const [tip, setTip] = useState<'lookout' | 'courier' | 'peek' | null>(null);
   const tourStartedAt = useRef(0);
   const level = LEVELS[progress.level];
   const hunt = useHunt(level);
@@ -105,7 +106,8 @@ export function App() {
   }, [model.outcomes.length]);
 
   const begin = (next: Kind, lvl: Level, voluntary = false) => {
-    if (next === 'guide') live.warmUp();
+    // The SDK is free to fetch; test ETH is sponsored, so it goes to players who finish the guided hunt.
+    if (next === 'guide') void relayer().catch(() => undefined);
     setKind(next);
     setNewBest(false);
     setMode('scan');
@@ -116,7 +118,8 @@ export function App() {
     setScreen('hunt');
     setFocusSignal((n) => n + 1);
     const rule = next === 'guide' ? undefined : NEW_RULE[lvl.id];
-    setTip(rule && !tipSeen(rule) ? rule : null);
+    // A new level's rule comes first; a first hunt on Ethereum points at the eye, since phones never show its tooltip.
+    setTip(rule && !tipSeen(rule) ? rule : next === 'live' && !tipSeen('peek') ? 'peek' : null);
     if (next === 'guide') tourStartedAt.current = performance.now();
     const engine = next === 'live' ? live : new PracticeEngine(next === 'guide' ? { script: TUTORIAL_SCRIPT, beatMs: 550 } : { beatMs: 650 });
     void hunt.start(engine, next === 'guide' ? TUTORIAL_LEVEL : lvl, { guided: next === 'guide', assist: true, voluntary });
@@ -156,7 +159,10 @@ export function App() {
   useEffect(() => {
     if (model.status !== 'captured' && model.status !== 'escaped') return;
     if (guided) {
-      if (model.status === 'captured') playtest.tutorial(true, false, Math.round(performance.now() - tourStartedAt.current));
+      if (model.status === 'captured') {
+        playtest.tutorial(true, false, Math.round(performance.now() - tourStartedAt.current));
+        live.warmUp();
+      }
       setProgress((p) => ({ ...p, guided: true }));
       return;
     }
@@ -244,9 +250,11 @@ export function App() {
         badge={screen === 'hunt' ? { text: t(kind === 'live' ? 'common.live' : kind === 'guide' ? 'common.guided' : 'common.practice'), live: kind === 'live' } : null}
       >
         {screen === 'hunt' && !guided && (
-          <button type="button" className={iconButton} aria-label={t('hunt.peek')} onClick={() => setPeek(true)}>
-            <EyeIcon />
-          </button>
+          <Tooltip label={t('hunt.peek')}>
+            <button type="button" className={iconButton} aria-label={t('hunt.peek')} onClick={() => setPeek(true)}>
+              <EyeIcon />
+            </button>
+          </Tooltip>
         )}
       </TopBar>
 

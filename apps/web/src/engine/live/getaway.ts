@@ -179,11 +179,38 @@ export interface ChaseRecord {
 
 const cellOf = (mask: bigint): Cell => mask.toString(2).length - 1;
 
+const RECORDS_KEY = 'unseen.getaway.records.v1';
+
+/**
+ * An ended chase's record never changes once opened, so this browser keeps the KMS's answer, proof included: a second
+ * visit replays it at once instead of loading the SDK and asking the relayer again.
+ */
+function keptRecords(): Record<string, { handles: string[]; opened: Opened }> {
+  try {
+    return JSON.parse(localStorage.getItem(RECORDS_KEY) ?? '{}') as Record<string, { handles: string[]; opened: Opened }>;
+  } catch {
+    return {};
+  }
+}
+
+function keepRecord(id: bigint, handles: string[], opened: Opened): void {
+  const kept = Object.entries(keptRecords()).filter(([key]) => key !== idText(id)).slice(-19);
+  const entry = { handles, opened };
+  try {
+    localStorage.setItem(RECORDS_KEY, JSON.stringify(Object.fromEntries([...kept, [idText(id), entry]]), (_, v: unknown) => (typeof v === 'bigint' ? v.toString() : v)));
+  } catch {
+    // Without storage the next visit opens it again.
+  }
+}
+
 /** The opened record, with the KMS proof over every value (docs/getaway-spec.md §5). */
 export async function openRecord(id: bigint): Promise<ChaseRecord> {
   const [handles] = await view('recordHandles', [id]);
   const list = [...(handles as string[])];
-  const opened = await openPublic(list, 300_000);
+  const kept = keptRecords()[idText(id)];
+  const fresh = kept?.handles.join() !== list.join();
+  const opened = fresh || !kept ? await openPublic(list, 300_000) : kept.opened;
+  if (fresh) keepRecord(id, list, opened);
   const values = list.map((h) => clearValue(opened, h));
   const turns = (values.length - 9) / 2;
   return {

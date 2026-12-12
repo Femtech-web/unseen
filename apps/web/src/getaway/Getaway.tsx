@@ -185,14 +185,17 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
   const done = route.length === STEPS;
   const seconds = useSeconds(sealing.stage === 'encrypting' || sealing.stage === 'sending' ? sealing.since : null);
 
-  // The SDK and the guest's gas are fetched while the route is planned, so sealing never waits for them.
+  // The SDK and the guest's gas are fetched while the route is planned, so sealing never waits for them. Test ETH is
+  // sponsored, so it waits for the first square: someone only looking around costs nothing.
+  useEffect(() => void relayer().catch(() => undefined), []);
+  const planning = route.length > 0;
   useEffect(() => {
-    void relayer().catch(() => undefined);
+    if (!planning || sender.current) return;
     sender.current = senderReady();
     sender.current.catch(() => {
       sender.current = null;
     });
-  }, []);
+  }, [planning]);
   useEffect(() => {
     if (!done) return;
     const key = route.join('.');
@@ -209,7 +212,7 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
 
   const fail = (error: unknown) => {
     prepared.current = null;
-    setSealing(error instanceof NeedsGas ? { stage: 'failed', error: error.reason, address: error.address } : { stage: 'failed', error: firstLine(error) });
+    setSealing(error instanceof NeedsGas ? { stage: 'failed', error: t(`gas.${error.problem}`), address: error.address } : { stage: 'failed', error: firstLine(error) });
   };
 
   const seal = async () => {
@@ -328,7 +331,11 @@ function Plan({ forName, onSent }: { forName: string | null; onSent: (draft: Dra
             {sealing.stage === 'failed' && (
               <p className={hint(true)}>
                 {sealing.error}
-                {sealing.address && <span className="block font-mono text-[12px] break-all">{sealing.address}</span>}
+                {sealing.address && (
+                  <span className="block">
+                    {t('hunt.failed.fund')} <span className="font-mono text-[12px] break-all">{sealing.address}</span>
+                  </span>
+                )}
               </p>
             )}
           </>

@@ -13,7 +13,7 @@ The question is always the same: **during the hunt, who can see where the courie
 | Built as | Who can see it during the hunt | Private clue for each player? | Can anyone check fair play afterwards? | What you must trust |
 |---|---|---|---|---|
 | **Public chain** ([`GlassArena`](../contracts/evm/contracts/GlassArena.sol), live on Sepolia) | Everyone. A bot that reads storage caught it in 25/25 hunts, mean 5.0 turns ([`GlassArena.ts`](../contracts/evm/test/GlassArena.ts)) | No: every value is public | Yes: re-run the transactions | Nothing, but there is no secret left to play for |
-| **Trusted server** | The operator, and anyone who breaches the server. Our own prototype is an example: the square sits in the page's memory | Yes | Only if the server committed to its random seed first. Nobody can check that it kept the secret | The operator |
+| **Trusted server** | The operator, and anyone who breaches the server. Our practice mode is an example: the square sits in the page's memory | Yes | Only if the server committed to its random seed first. Nobody can check that it kept the secret | The operator |
 | **Commit-reveal** | Whoever committed the position | Only if the committer answers every scan, which makes them the server | Yes, if they reveal. They can refuse | The committer's honesty and liveness |
 | **ZK hider** (e.g. zkTable's Blackout, [comparison](blackout-comparison.md)) | The hider, or the server that plays the hider | Yes, sent by the hider | Yes: each answer carries a proof | The hider not to leak, and to stay online |
 | **FHE** ([`HuntArena`](../contracts/evm/contracts/HuntArena.sol), live on Sepolia) | No single party. The ACL lists only the arena; Zama's threshold KMS decrypts only what the contract marks | Yes: computed by the contract, readable only by you | Yes: KMS-signed transcript, onchain re-execution, independent offchain replay ([verified reveal](verified-reveal.md)) | Zama's threshold KMS and coprocessors (see [assumptions](#trust-assumptions)) |
@@ -35,7 +35,7 @@ A server can hide the courier, and a public chain can be verified. In this game 
 - each turn's outcome: whether it was found or netted, and nothing more;
 - after `finish`, everything above.
 
-A hunter's moves reveal what the hunter has learned. In a solo hunt that is irrelevant. The [Peek challenge](peek-challenge.md) removes it by playing no turns at all.
+A hunter's moves reveal what the hunter has learned. In a solo hunt that is irrelevant: nobody else is hunting the same target.
 
 ## Getaway: when the secret has an owner
 
@@ -61,13 +61,13 @@ In Getaway ([spec](getaway-spec.md), [design](getaway-design.md)), the secret is
 1. **Zama's threshold KMS.** Zama's documentation describes 13 MPC nodes run by different organizations, with no node holding the full key and decryption needing a threshold of them ([KMS overview](https://docs.zama.org/protocol/protocol/overview/kms)). If enough nodes collude, they can read anything, including the courier mid-hunt. We do not test this, and the Sepolia testnet's operator set may differ from mainnet's.
 2. **Coprocessors compute correctly.** Zama's design assumes an honest majority of coprocessors ([coprocessor overview](https://docs.zama.org/protocol/protocol/overview/coprocessor)). Coprocessors never hold the decryption key, so this assumption is about correctness, not secrecy.
    - A wrongly computed move or clue shows up in our audit as a mismatch.
-   - A biased random draw would still obey the rules, so the audit cannot catch it. Draw and spawn frequencies across all audited hunts are therefore published as a statistical check: the examiner's `randomness` report ([`examiner-2026-11-30.json`](results/examiner-2026-11-30.json); see [examiner.md](examiner.md) for the chi-square figures).
+   - A biased random draw would still obey the rules, so the audit cannot catch it. Draw and spawn frequencies across all audited hunts are therefore published as a statistical check: the examiner's `randomness` report ([`examiner-2026-12-12.json`](results/examiner-2026-12-12.json): 11 audited hunts, spawn χ² 2.82 and draw χ² 5.13, both well under their 5% lines; see [examiner.md](examiner.md)).
 3. **TFHE is secure.** It rests on lattice cryptography. We do not attack it.
 4. **The random seed is public.** It appears in the `FheRand` event. The value comes from TFHE's oblivious PRNG, so reading it needs the network key. We verified this from the coprocessor's source; we have not attacked it.
 5. **Our code.**
-   - `HuntArena` and `GetawayArena` have no owner, no admin function and no upgrade path. They are not audited. As of 2026-12-11 none of the three deployed contracts has its source verified on Etherscan or Sourcify; the matching source is in [`contracts/evm/contracts`](../contracts/evm/contracts).
+   - `HuntArena` and `GetawayArena` have no owner, no admin function and no upgrade path. They are not audited. As of 2026-12-12 none of the three deployed contracts has its source verified on Etherscan or Sourcify; the matching source is in [`contracts/evm/contracts`](../contracts/evm/contracts).
    - The frontend shows you your own clues, so it sees what you see and nothing more.
-   - The gas drip ([ADR 002](adr/002-gasless-play.md)) sends test ETH to a player's guest key when it runs low. It sees that address and nothing else, and holds no key that decrypts anything. Each guest key lives in its player's browser and signs their own moves.
+   - The gas drip ([ADR 002](adr/002-gasless-play.md)) sends test ETH to a player's guest key when it runs low, a few hunts' worth at a time and within a daily budget counted onchain. It sees that address and nothing else, and holds no key that decrypts anything. Each guest key lives in its player's browser and signs their own moves. If the drip is down or its budget is spent, nothing about the game's secrecy changes: live play pauses, and practice still works.
 
 ## What we do not claim
 

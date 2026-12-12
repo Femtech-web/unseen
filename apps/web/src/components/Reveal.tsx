@@ -1,10 +1,11 @@
+import { DIRS, DISTRICT_ONE, step as street, type Cell } from '@blackops/rules';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { SEPOLIA, addressUrl, docUrl, txUrl } from '../config';
 import type { Model } from '../hunt/useHunt';
 import { rich, t, useLocale, type MessageKey } from '../i18n';
 import { cn } from '../ui/cn';
 import { button, clueLine, iconButton, link, panel, row, verdict as verdictClass } from '../ui/styles';
-import { chaseLine, closestCall } from '../words';
+import { cellName, chaseLine, closestCall } from '../words';
 import { Feedback } from './Feedback';
 
 interface Props {
@@ -65,6 +66,14 @@ export function WhoKnew({ lines, vars }: { lines: readonly MessageKey[]; vars?: 
 /** A miss this near is worth pointing out; a farther one is not a close call. */
 export const CLOSE = 3;
 
+/**
+ * G4, behind buildings: the one hideout where the Package and the Lookout get away from careful players most of the
+ * time (docs/concept.md, paired runs). The map is part of HuntArena, so the reveal says so instead.
+ */
+const HARDEST = 5;
+const HARDEST_CELL = DISTRICT_ONE.spawns[HARDEST]!;
+const WAYS_IN = DIRS.map((d) => street(HARDEST_CELL, d, DISTRICT_ONE.walk)).filter((c): c is Cell => c !== null);
+
 const external = (href: string) => (chunk: string) => (
   <a href={href} target="_blank" rel="noreferrer">
     {chunk}
@@ -99,6 +108,15 @@ export function Reveal(p: Props) {
         </p>
       )}
       {reveal && model.status !== 'captured' && closest && closest.away <= CLOSE && <p className={clueLine}>{t('reveal.closest', { turn: closest.turn, count: closest.away })}</p>}
+      {reveal?.spawnIndex === HARDEST && model.level.id !== 'courier' && (
+        <p className={clueLine}>
+          {t(model.status === 'captured' ? 'reveal.hard.caught' : `reveal.hard.${model.level.id}`, {
+            cell: cellName(HARDEST_CELL),
+            a: cellName(WAYS_IN[0]!),
+            b: cellName(WAYS_IN[1]!),
+          })}
+        </p>
+      )}
 
       {reveal && (
         <div className="flex items-center gap-2.5 text-[14px] text-ink-2">

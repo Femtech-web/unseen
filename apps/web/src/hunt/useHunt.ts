@@ -142,7 +142,7 @@ export function useHunt(initial: Level) {
         if (generation.current !== gen) return;
         const problem =
           error instanceof NeedsGas
-            ? { message: t('hunt.problem.gas', { reason: error.reason }), fundAddress: error.address }
+            ? { message: t('hunt.problem.gas', { reason: t(`gas.${error.problem}`) }), fundAddress: error.address }
             : { message: messageOf(error) };
         update((m) => ({ ...m, phase: 'failed', progress: null, problem }));
       }

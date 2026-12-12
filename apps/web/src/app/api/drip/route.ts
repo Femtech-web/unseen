@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { topUp } from '../../../server/drip';
+import { callerOf, liveChain, topUp, type DripRequest } from '../../../server/drip';
 
 /** In development the key comes from .secrets/, as the Vite dev server did; production sets DRIP_KEY. */
 function dripKey(): string | undefined {
@@ -10,13 +10,20 @@ function dripKey(): string | undefined {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const caller = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  const text = await request.text().catch(() => '');
+  let body: DripRequest = {};
   try {
-    const body = (await request.json().catch(() => ({}))) as { address?: unknown };
-    const result = await topUp(body.address, caller, dripKey());
+    const parsed: unknown = text.length <= 2_000 ? JSON.parse(text) : null;
+    if (parsed && typeof parsed === 'object') body = parsed as DripRequest;
+  } catch {
+    // Refused below as invalid.
+  }
+  try {
+    const key = dripKey();
+    const result = await topUp(body, callerOf(request.headers), key ? liveChain(key) : null);
     return Response.json(result.body, { status: result.status });
   } catch (error) {
     console.error('drip failed', error);
-    return Response.json({ error: 'The gas drip could not send right now.' }, { status: 502 });
+    return Response.json({ refusal: 'failed' }, { status: 502 });
   }
 }

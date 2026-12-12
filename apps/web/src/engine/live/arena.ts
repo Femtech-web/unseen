@@ -79,7 +79,7 @@ export class LiveEngine implements HuntEngine {
   readonly kind = 'live';
   private gas: Promise<void> | null = null;
 
-  /** A first hunt's SDK and gas, fetched while the guided hunt teaches the rules, so the real one starts sooner. */
+  /** A first hunt's SDK and gas, fetched as the guided hunt ends, so the real one starts sooner. */
   warmUp(): void {
     void relayer().catch(() => undefined);
     void this.funded().catch(() => undefined);

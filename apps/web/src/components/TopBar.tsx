@@ -4,7 +4,7 @@ import { t, useLocale } from '../i18n';
 import { cn } from '../ui/cn';
 import { badge, iconButton } from '../ui/styles';
 import { Help, type HelpContext } from './Help';
-import { LanguagePicker, ThemeToggle } from './Settings';
+import { LanguagePicker, ThemeToggle, Tooltip } from './Settings';
 
 export function EyeIcon() {
   return (
@@ -65,11 +65,13 @@ export function TopBar(p: Props) {
         {p.children}
         {p.language && <LanguagePicker />}
         {p.language && <ThemeToggle />}
-        <button type="button" ref={helpButton} className={iconButton} aria-label={t('common.help')} onClick={() => setHelp(true)}>
-          <span aria-hidden="true" className="font-bold">
-            ?
-          </span>
-        </button>
+        <Tooltip label={t('common.help')}>
+          <button type="button" ref={helpButton} className={iconButton} aria-label={t('common.help')} onClick={() => setHelp(true)}>
+            <span aria-hidden="true" className="font-bold">
+              ?
+            </span>
+          </button>
+        </Tooltip>
       </div>
       {help && <Help context={p.help ?? 'home'} onClose={closeHelp} onReplayTour={p.onReplayTour} onReplayPlan={p.onReplayPlan} />}
     </header>

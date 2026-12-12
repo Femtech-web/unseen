@@ -22,7 +22,7 @@ const TOPICS: readonly [Topic, MessageKey][] = [
   ['faq', 'help.topic.faq'],
 ];
 
-const FAQ = ['wallet', 'cost', 'wait', 'privacy', 'recover'] as const;
+const FAQ = ['repeat', 'wallet', 'cost', 'wait', 'privacy', 'recover'] as const;
 
 const TEXT = 'm-0 text-[15px] leading-normal text-ink-2 [&_b]:text-ink';
 const LIST = cn(TEXT, 'flex list-disc flex-col gap-1.5 pl-5');
@@ -71,11 +71,16 @@ function TopicBody({ topic }: { topic: Topic }) {
         </>
       );
     case 'levels':
-      return LEVEL_ORDER.map((level) => (
-        <p key={level.id} className={TEXT}>
-          <b>{t(`level.${level.id}.name`)}</b>: {t(`level.${level.id}.tip`)}
-        </p>
-      ));
+      return (
+        <>
+          <p className={TEXT}>{t('help.levels.intro')}</p>
+          {LEVEL_ORDER.map((level) => (
+            <p key={level.id} className={TEXT}>
+              <b>{t(`level.${level.id}.name`)}</b>: {t(`level.${level.id}.tip`)}
+            </p>
+          ))}
+        </>
+      );
     case 'getaway':
       return (
         <>
@@ -91,6 +96,7 @@ function TopicBody({ topic }: { topic: Topic }) {
           <p className={TEXT}>{rich('help.secret.public')}</p>
           <p className={TEXT}>{rich('help.secret.fhe')}</p>
           <p className={TEXT}>{rich('help.secret.why')}</p>
+          <p className={TEXT}>{rich('help.secret.peek')}</p>
         </>
       );
     case 'reveal':
