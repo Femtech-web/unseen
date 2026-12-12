@@ -11,6 +11,8 @@ const ATTEMPT_TIMEOUT_MS = 20_000;
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 let instance: Promise<Instance> | null = null;
+/** The SDK once it has loaded: only a loaded one is replaced after an attempt that got no answer. */
+let loaded: Instance | null = null;
 let started = false;
 
 /** Whether the SDK has finished loading in this page. The first load in a browser downloads Zama's keys (~20 s). */
@@ -24,6 +26,7 @@ export function relayer(): Promise<Instance> {
     await sdk.initSDK(self.crossOriginIsolated ? { thread: navigator.hardwareConcurrency } : undefined);
     const created = await sdk.createInstance({ ...sdk.SepoliaConfig, network: SEPOLIA.rpcUrls[0] });
     started = true;
+    loaded = created;
     return created;
   }).catch((error: unknown) => {
     instance = null;
@@ -35,7 +38,12 @@ export function relayer(): Promise<Instance> {
 /** An attempt cut off at ATTEMPT_TIMEOUT_MS, as opposed to one the relayer answered with an error. */
 const CUT = new Error('no answer');
 
-async function patiently<T>(what: Wait['what'], attempt: () => Promise<T>, totalMs: number): Promise<T> {
+/**
+ * Each attempt is cut off after ATTEMPT_TIMEOUT_MS, and the next one starts from a fresh SDK: on Sepolia on 2026-12-12 a
+ * page's retries kept getting no answer for ten minutes while the same values decrypted in 3 s from a new instance, and
+ * a reload recovered at once.
+ */
+async function patiently<T>(what: Wait['what'], attempt: (signal: AbortSignal) => Promise<T>, totalMs: number): Promise<T> {
   const at = performance.now();
   const deadline = Date.now() + totalMs;
   const attempts: { ms: number; end: 'answer' | 'error' | 'cut' }[] = [];
@@ -43,8 +51,9 @@ async function patiently<T>(what: Wait['what'], attempt: () => Promise<T>, total
   for (;;) {
     const started = performance.now();
     const took = () => Math.round(performance.now() - started);
+    const abort = new AbortController();
     try {
-      const pending = attempt();
+      const pending = attempt(abort.signal);
       pending.catch(() => undefined);
       const value = await Promise.race([pending, sleep(ATTEMPT_TIMEOUT_MS).then(() => Promise.reject(CUT))]);
       attempts.push({ ms: took(), end: 'answer' });
@@ -52,6 +61,13 @@ async function patiently<T>(what: Wait['what'], attempt: () => Promise<T>, total
       return value;
     } catch (error) {
       attempts.push({ ms: took(), end: error === CUT ? 'cut' : 'error' });
+      if (error === CUT) {
+        abort.abort();
+        if (loaded) {
+          loaded = null;
+          instance = null;
+        }
+      }
       if (Date.now() > deadline) {
         done(false);
         throw error === CUT ? new Error('no answer') : error;
@@ -98,12 +114,13 @@ const valueOf = (values: Record<string, unknown>, handle: string): unknown => va
 
 /** A clue only this guest may read: user decryption through the relayer, checked against the ACL by the KMS. */
 export async function readClue(wallet: Wallet, handle: string, contractAddress: string = SEPOLIA.arena): Promise<number> {
-  const fhe = await relayer();
-  const p = await permitFor(wallet, fhe);
+  await relayer();
   const values = await patiently(
     'clue',
-    () =>
-      fhe.userDecrypt(
+    async (signal) => {
+      const fhe = await relayer();
+      const p = await permitFor(wallet, fhe);
+      return fhe.userDecrypt(
         [{ handle, contractAddress }],
         p.privateKey,
         p.publicKey,
@@ -111,8 +128,10 @@ export async function readClue(wallet: Wallet, handle: string, contractAddress: 
         CLUE_CONTRACTS,
         wallet.address,
         p.start,
-        p.days
-      ),
+        p.days,
+        { signal }
+      );
+    },
     45_000
   );
   return Number(valueOf(values as Record<string, unknown>, handle));
@@ -128,8 +147,8 @@ export const afterCompute = (): Promise<void> => sleep(1_200);
 
 /** Public decryption with the KMS proof the contract checks. Refused for anything not marked public. */
 export async function openPublic(handles: readonly string[], totalMs = 60_000): Promise<Opened> {
-  const fhe = await relayer();
-  return patiently('public', () => fhe.publicDecrypt([...handles]), totalMs);
+  await relayer();
+  return patiently('public', async (signal) => (await relayer()).publicDecrypt([...handles], { signal }), totalMs);
 }
 
 export function clearValue(opened: Opened, handle: string): bigint {
