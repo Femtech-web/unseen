@@ -1,12 +1,13 @@
 import { DIRS, DISTRICT_ONE, step as street, type Cell } from '@blackops/rules';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SEPOLIA, addressUrl, docUrl, txUrl } from '../config';
 import type { Model } from '../hunt/useHunt';
 import { rich, t, useLocale, type MessageKey } from '../i18n';
 import { cn } from '../ui/cn';
 import { button, clueLine, iconButton, link, panel, row, verdict as verdictClass } from '../ui/styles';
 import { cellName, chaseLine, closestCall } from '../words';
-import { Feedback } from './Feedback';
+import { isPlaytest } from '../playtest';
+import { Feedback, GiveFeedback } from './Feedback';
 
 interface Props {
   model: Model;
@@ -85,6 +86,7 @@ export function Reveal(p: Props) {
   const { model } = p;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
+  const [playtest] = useState(isPlaytest);
   const ending = model.ending;
   const reveal = ending?.reveal ?? null;
   const live = model.session?.engine === 'live';
@@ -181,8 +183,6 @@ export function Reveal(p: Props) {
         {!live && reveal && <Check tone="idle">{t('reveal.practice')}</Check>}
       </ul>
 
-      {live && reveal && <WhoKnew lines={['knew.solo.you', 'knew.solo.contract', 'knew.solo.public', 'knew.solo.now']} />}
-
       {p.onNext && (
         <button type="button" className={button('yellow')} onClick={p.onNext}>
           {t('reveal.next')}
@@ -196,6 +196,9 @@ export function Reveal(p: Props) {
           {t('common.menu')}
         </button>
       </div>
+
+      {/* The next move comes first; who could see what follows it. */}
+      {live && reveal && <WhoKnew lines={['knew.solo.you', 'knew.solo.contract', 'knew.solo.public', 'knew.solo.now']} />}
 
       {live && model.session && (
         <details className="border-t border-line pt-3 text-[14px]">
@@ -215,7 +218,11 @@ export function Reveal(p: Props) {
         </details>
       )}
 
-      <Feedback />
+      {playtest ? (
+        <Feedback />
+      ) : (
+        <GiveFeedback about={`Solo Hunt · ${model.level.name} · ${model.status} on turn ${turn} · ${live ? 'live' : 'practice'}`} />
+      )}
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { SEPOLIA } from '../../config';
 import type { TurnOutcome, TurnStage, Verdict } from '../types';
 import { Sender, race } from './chain';
 import { afterCompute, clearValue, openPublic, readClue, relayer, type Opened } from './fhe';
+import { isPlaytest } from '../../playtest';
 import { ensureGas, guestWallet } from './wallet';
 
 export const getaway = new Interface([
@@ -64,10 +65,12 @@ const fromBase64Url = (text: string) => decodeBase64(text.replace(/-/g, '+').rep
 
 /**
  * The challenge link: the chase ID in the path, the seat key and the sender's name in the #fragment, which
- * browsers never send to a server. Nothing in it says anything about the route.
+ * browsers never send to a server. Nothing in it says anything about the route. A playtester's link puts the friend
+ * in playtest mode too.
  */
 export function linkFor(id: bigint, seatKey: string, name: string): string {
-  return `${location.origin}/getaway/${idText(id)}#s=${base64Url(getBytes(seatKey))}${name ? `&n=${encodeURIComponent(name)}` : ''}`;
+  const mode = isPlaytest() ? '?playtest=1' : '';
+  return `${location.origin}/getaway/${idText(id)}${mode}#s=${base64Url(getBytes(seatKey))}${name ? `&n=${encodeURIComponent(name)}` : ''}`;
 }
 
 export function readFragment(hash: string): { seatKey: string | null; name: string | null } {
@@ -175,6 +178,8 @@ export interface ChaseRecord {
   readonly hits: readonly boolean[];
   readonly legal: boolean;
   readonly opened: Opened;
+  /** Read from this browser's copy rather than opened from the network. */
+  readonly kept: boolean;
 }
 
 const cellOf = (mask: bigint): Cell => mask.toString(2).length - 1;
@@ -203,15 +208,8 @@ function keepRecord(id: bigint, handles: string[], opened: Opened): void {
   }
 }
 
-/** The opened record, with the KMS proof over every value (docs/getaway-spec.md §5). */
-export async function openRecord(id: bigint): Promise<ChaseRecord> {
-  const [handles] = await view('recordHandles', [id]);
-  const list = [...(handles as string[])];
-  const kept = keptRecords()[idText(id)];
-  const fresh = kept?.handles.join() !== list.join();
-  const opened = fresh || !kept ? await openPublic(list, 300_000) : kept.opened;
-  if (fresh) keepRecord(id, list, opened);
-  const values = list.map((h) => clearValue(opened, h));
+function decode(handles: readonly string[], opened: Opened, kept: boolean): ChaseRecord {
+  const values = handles.map((h) => clearValue(opened, h));
   const turns = (values.length - 9) / 2;
   return {
     legal: values[0] === 1n,
@@ -219,7 +217,28 @@ export async function openRecord(id: bigint): Promise<ChaseRecord> {
     results: Array.from({ length: turns }, (_, t) => Number(values[9 + 2 * t])),
     hits: Array.from({ length: turns }, (_, t) => values[10 + 2 * t] === 1n),
     opened,
+    kept,
   };
+}
+
+/**
+ * The opened record, with the KMS proof over every value (docs/getaway-spec.md §5). This browser's copy is used only
+ * for the very handles the chain holds now; `fromCopy: false` opens it from the network again.
+ */
+export async function openRecord(id: bigint, fromCopy = true): Promise<ChaseRecord> {
+  const [handles] = await view('recordHandles', [id]);
+  const list = [...(handles as string[])];
+  const kept = fromCopy ? keptRecords()[idText(id)] : undefined;
+  if (kept?.handles.join() === list.join()) {
+    try {
+      return decode(list, kept.opened, true);
+    } catch {
+      // A damaged copy: open it again.
+    }
+  }
+  const opened = await openPublic(list, 300_000);
+  keepRecord(id, list, opened);
+  return decode(list, opened, false);
 }
 
 // ───────────────────────────── the sender ─────────────────────────────

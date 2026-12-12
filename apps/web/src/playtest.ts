@@ -53,6 +53,22 @@ export interface Session {
 }
 
 const MAX_WAITS = 400;
+const MODE_KEY = 'unseen.playtest.mode';
+
+/**
+ * Playtest mode shows the playtest questions and the export of this browser's play data, and nothing else changes.
+ * `?playtest=1` switches it on, `?playtest=0` off; this browser remembers it in between.
+ */
+export function isPlaytest(): boolean {
+  try {
+    const asked = new URLSearchParams(location.search).get('playtest');
+    if (asked === '1') localStorage.setItem(MODE_KEY, '1');
+    if (asked === '0') localStorage.removeItem(MODE_KEY);
+    return asked === '1' || (asked !== '0' && localStorage.getItem(MODE_KEY) === '1');
+  } catch {
+    return false;
+  }
+}
 
 const KEY = 'unseen.playtest.v2';
 const uid = () => crypto.randomUUID().slice(0, 8);

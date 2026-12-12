@@ -39,15 +39,30 @@ guest key and the one-tap start, and adds no accounts, CAPTCHA, database or depe
 
 | Control | What it stops | How durable |
 |---|---|---|
-| **Daily budget:** at most 80 top-ups, and at most a fifth of the drip's balance, in any 24 hours (7,200 blocks) | Draining the drip, however many addresses, connections or server instances are used | Durable. Counted from the drip's own nonce now and 7,200 blocks ago, read from Sepolia: nothing to lose on a restart, the same on every instance |
+| **Daily budget:** at most 80 top-ups in any 7,200 blocks (24 hours), and at most a fifth of what the drip held 7,200 blocks earlier (or now, after a refill) | Draining the drip, however many addresses, connections or server instances are used | Read from Sepolia, so nothing is lost on a restart and every instance sees the same budget. Holds under races: see below |
 | **Small top-ups:** three hunts at full gas limits and the highest fee the page offers, sent only when the guest holds less than half of that, and only up to it | Over-funding. A full real hunt uses about 22M gas against 37.6M budgeted, so a top-up still lasts at least four hunts | Onchain balances |
 | **Signed requests:** the guest signs `Unseen gas drip: top up <address> at <time>` (no prompt; it is the browser's own key), good for 10 minutes | Using the drip as a faucet for an existing wallet: an address can only be funded by its own key | Stateless |
 | **One top-up per guest at a time:** the same guest asking twice (two tabs, a reload before the top-up is mined) shares one top-up for 3 minutes | Paying twice for one guest | In memory: one warm instance |
 | **30 top-ups per connection per hour**, for 30 different guests | One script on one connection. Shared Wi-Fi (a classroom, a judging room) stays well inside it | In memory, best effort. The connection is the last `X-Forwarded-For` hop, which Vercel sets; elsewhere it can be forged, and nothing relies on it |
 | **No single top-up over 1/20 of the drip** | A fee spike | Onchain balance |
 
-**Measured** (fake chain, today's balance and fees, `drip.test.ts`): 50 connections asking for 400 fresh guests in a day
-get at most 80 top-ups and take under a fifth of the drip. Since no day can take more than a fifth of what is left, a week
+**Why the budget holds when requests race.** Each top-up is sent with an explicit nonce: the next one the drip has not
+used. That nonce is its place in the day's queue, and the drip refuses a place 80 or more past its nonce 7,200 blocks
+earlier. Ethereum mines at most one transaction per nonce, so if two server instances pick the same place at the same
+moment, only one of their top-ups can ever land, and the other instance's next try is one place later and refused when
+the day is full. The share limit counts mined spending exactly, from the drip's balance now and 7,200 blocks earlier,
+and prices only the top-ups still waiting to be mined at their full amount. Under the same race, a top-up
+waiting on one node and unseen by another can be counted by one instance and missed by the other, but the two then
+carry the same nonce and only one lands.
+
+**The one cost of that.** When two instances do pick the same nonce, one guest's top-up is dropped by the network. Its
+player sees "the test ETH was sent, but Sepolia has not confirmed it yet" after two minutes, and starting again sends a
+fresh top-up, or is refused if the day's budget is spent. The budget itself is never exceeded.
+
+**Measured** (fake chain, today's balance and fees, `drip.test.ts`, 21 cases): 50 connections asking for 400 fresh
+guests in a day get at most 80 top-ups and take under a fifth of the drip. Two instances racing for the last top-up of
+the day, or the last fifth of its budget, land exactly one, both when their nodes share what is waiting and when neither
+has seen the other's. Since no day can take more than a fifth of what is left, a week
 of it still leaves over a fifth of the drip. One real top-up on Sepolia (2026-12-12) answered in 1.1 s, landed in 14 s, and a second
 request from the same guest, at once or after a reload, returned the same transaction.
 

@@ -150,6 +150,7 @@
   "gas.unconfirmed": "El ETH de prueba se envió, pero Sepolia aún no lo ha confirmado.",
   "footer.copy": "Copiar mis resultados",
   "footer.copied": "Copiado: pégalo en tu mensaje",
+  "footer.playtest": "Modo de prueba",
 
   "cell.you": "tú",
   "cell.itWas": "estaba aquí",
@@ -527,6 +528,11 @@
   "feedback.difference": "Con tus palabras: ¿qué diferencia hay entre Pisar y Red?",
   "feedback.note": "¿Qué te confundió o te encantó?",
   "feedback.save": "Guardar",
+  "feedback.give": "Dar tu opinión",
+  "feedback.rate": "¿Qué tal?",
+  "feedback.comment": "¿Algo que contarnos? (opcional)",
+  "feedback.send": "Enviar por GitHub",
+  "feedback.sent": "¡Gracias! GitHub se abrió en una pestaña nueva con tu nota, lista para enviar.",
 
   "help.title": "Ayuda",
   "help.turn": "Cada turno te mueves hasta 2 calles y luego eliges una:",

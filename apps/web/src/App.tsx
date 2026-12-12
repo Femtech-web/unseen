@@ -13,7 +13,7 @@ import { relayer } from './engine/live/fhe';
 import { PracticeEngine } from './engine/practice';
 import { useHunt } from './hunt/useHunt';
 import { rich, t, useLocale } from './i18n';
-import { downloadPlaytest, playtest } from './playtest';
+import { downloadPlaytest, isPlaytest, playtest } from './playtest';
 import { TUTORIAL_LEVEL, TUTORIAL_LINES, TUTORIAL_SCRIPT, TUTORIAL_STEPS } from './tutorial/script';
 import { cn } from './ui/cn';
 import { app, button, clueLine, iconButton, link, mono, notice, panel, row, split, splitBoard, splitRest, splitTop, verdict } from './ui/styles';
@@ -60,6 +60,7 @@ export function App() {
   const [replaying, setReplaying] = useState(false);
   const [focusSignal, setFocusSignal] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [playtestMode] = useState(isPlaytest);
   const [unfinished, setUnfinished] = useState<SavedHunt | null>(null);
   const [newBest, setNewBest] = useState(false);
   const [tip, setTip] = useState<'lookout' | 'courier' | 'peek' | null>(null);
@@ -433,22 +434,25 @@ export function App() {
         </main>
       )}
 
-      <footer className="mt-auto flex flex-wrap justify-center gap-x-3.5 gap-y-1">
-        <button
-          type="button"
-          className={link()}
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(playtest.exportJson());
-              setCopied(true);
-            } catch {
-              downloadPlaytest();
-            }
-          }}
-        >
-          {t(copied ? 'footer.copied' : 'footer.copy')}
-        </button>
-      </footer>
+      {playtestMode && (
+        <footer className="mt-auto flex flex-wrap justify-center gap-x-3.5 gap-y-1">
+          <span className="text-[13px] text-ink-3">{t('footer.playtest')}</span>
+          <button
+            type="button"
+            className={link()}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(playtest.exportJson());
+                setCopied(true);
+              } catch {
+                downloadPlaytest();
+              }
+            }}
+          >
+            {t(copied ? 'footer.copied' : 'footer.copy')}
+          </button>
+        </footer>
+      )}
 
       {peek && <Peek target={peekTarget} onClose={() => setPeek(false)} />}
     </div>

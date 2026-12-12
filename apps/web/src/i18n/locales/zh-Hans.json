@@ -150,6 +150,7 @@
   "gas.unconfirmed": "测试 ETH 已经发出，但 Sepolia 还没有确认。",
   "footer.copy": "复制我的结果",
   "footer.copied": "已复制：粘贴到你的消息里",
+  "footer.playtest": "试玩模式",
 
   "cell.you": "你",
   "cell.itWas": "它曾在这里",
@@ -527,6 +528,11 @@
   "feedback.difference": "用你自己的话说：踩点和撒网有什么区别？",
   "feedback.note": "有什么让你困惑或惊喜？",
   "feedback.save": "保存",
+  "feedback.give": "提供反馈",
+  "feedback.rate": "感觉怎么样？",
+  "feedback.comment": "想告诉我们什么吗？（可选）",
+  "feedback.send": "通过 GitHub 发送",
+  "feedback.sent": "谢谢！GitHub 已在新标签页打开，你的反馈已填好，可以直接发送。",
 
   "help.title": "帮助",
   "help.turn": "每回合你最多走 2 格，然后选一个：",

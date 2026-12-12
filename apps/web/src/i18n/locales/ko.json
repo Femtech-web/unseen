@@ -150,6 +150,7 @@
   "gas.unconfirmed": "테스트 ETH를 보냈지만 Sepolia가 아직 확인하지 않았어요.",
   "footer.copy": "결과 복사",
   "footer.copied": "복사했어요: 메시지에 붙여 넣으세요",
+  "footer.playtest": "플레이테스트 모드",
 
   "cell.you": "나",
   "cell.itWas": "여기 있었어요",
@@ -527,6 +528,11 @@
   "feedback.difference": "당신의 말로: 탐색과 그물은 무엇이 다른가요?",
   "feedback.note": "무엇이 헷갈렸거나 즐거웠나요?",
   "feedback.save": "저장",
+  "feedback.give": "의견 보내기",
+  "feedback.rate": "어땠나요?",
+  "feedback.comment": "하고 싶은 말이 있나요? (선택)",
+  "feedback.send": "GitHub로 보내기",
+  "feedback.sent": "고마워요! 새 탭에 GitHub가 열렸고, 의견이 채워져 있어 바로 보낼 수 있어요.",
 
   "help.title": "도움말",
   "help.turn": "매 턴 최대 2칸 움직인 뒤, 하나를 고르세요:",

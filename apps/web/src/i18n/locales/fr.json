@@ -150,6 +150,7 @@
   "gas.unconfirmed": "L'ETH de test a été envoyé, mais Sepolia ne l'a pas encore confirmé.",
   "footer.copy": "Copier mes résultats",
   "footer.copied": "Copié : colle-le dans ton message",
+  "footer.playtest": "Mode test",
 
   "cell.you": "toi",
   "cell.itWas": "il était ici",
@@ -527,6 +528,11 @@
   "feedback.difference": "Avec tes mots : quelle est la différence entre Fouiller et Filet ?",
   "feedback.note": "Qu'est-ce qui t'a perdu ou ravi ?",
   "feedback.save": "Enregistrer",
+  "feedback.give": "Donner ton avis",
+  "feedback.rate": "C'était comment ?",
+  "feedback.comment": "Quelque chose à nous dire ? (facultatif)",
+  "feedback.send": "Envoyer sur GitHub",
+  "feedback.sent": "Merci ! GitHub s'est ouvert dans un nouvel onglet avec ton message, prêt à être envoyé.",
 
   "help.title": "Aide",
   "help.turn": "À chaque tour, tu avances jusqu'à 2 rues, puis tu choisis :",

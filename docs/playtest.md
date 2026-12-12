@@ -16,7 +16,12 @@ pnpm --filter @blackops/web dev    # http://localhost:5178
 People who have never seen Unseen, on their own phones, with no explanation. Watch them in person or ask for a screen
 recording; polite ratings matter less than what they do.
 
-**Send only this:** "Try this little game and tell me honestly what you think: https://unseen-seven-azure.vercel.app"
+**Send only this:** "Try this little game and tell me honestly what you think: https://unseen-seven-azure.vercel.app/?playtest=1"
+
+`?playtest=1` turns on playtest mode in that browser, which remembers it: the full feedback form, Getaway's questions
+and **Copy my results** appear. Nothing about the game, the contracts or who may decrypt what changes, and every
+player's browser records its turns and waits the same way. `?playtest=0` turns it off. Players without it see only a
+small **Give feedback** link, which opens a prefilled GitHub issue.
 
 **Solo Hunt (each person, about 10 minutes)**
 
@@ -31,7 +36,8 @@ recording; polite ratings matter less than what they do.
 
 **Getaway (two people in different places)**
 
-1. Send person A the link and: "Hide from B." Note whether A plans, seals and shares **without help**.
+1. Send person A https://unseen-seven-azure.vercel.app/getaway?playtest=1 and: "Hide from B." Note whether A plans,
+   seals and shares **without help**. A's challenge link carries playtest mode to B.
 2. B gets only A's message and link. Note whether B **starts hunting without help** and finishes the chase.
 3. Both answer the questions at the end and tap **Copy my answers** (the network waits come with them).
 
@@ -45,6 +51,8 @@ play again unasked; every Getaway pair creates, shares, plays and finishes a cha
 should be won 30–70% of the time. Internal testing by the team does not count.
 
 ## Human sessions (you, then anyone you can get)
+
+*History: this protocol was written for the November plaintext prototype, whose speed profiles no longer exist.*
 
 1. Give no explanation. Let the first screen do the work, and note the first moment of hesitation.
 2. Three hunts on **Sepolia, optimized**, then one on **Instant**. Pacing feedback is only valid on the realistic profile.

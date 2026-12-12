@@ -150,6 +150,7 @@
   "gas.unconfirmed": "The test ETH was sent, but Sepolia has not confirmed it yet.",
   "footer.copy": "Copy my results",
   "footer.copied": "Copied: paste it in your message",
+  "footer.playtest": "Playtest mode",
 
   "cell.you": "you",
   "cell.itWas": "it was here",
@@ -527,6 +528,11 @@
   "feedback.difference": "In your own words: what is the difference between Step and Net?",
   "feedback.note": "What confused or delighted you?",
   "feedback.save": "Save",
+  "feedback.give": "Give feedback",
+  "feedback.rate": "How was it?",
+  "feedback.comment": "Anything to tell us? (optional)",
+  "feedback.send": "Send on GitHub",
+  "feedback.sent": "Thanks! GitHub opened in a new tab with your note, ready to send.",
 
   "help.title": "Help",
   "help.turn": "Each turn you move up to 2 streets, then choose one:",

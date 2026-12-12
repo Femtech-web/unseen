@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { REPO_URL } from '../config';
 import { t, useLocale, type MessageKey } from '../i18n';
 import { playtest, type Feedback as Answers } from '../playtest';
+import { cn } from '../ui/cn';
 import { button, fine, link } from '../ui/styles';
 
 type Crypto = NonNullable<Answers['crypto']>;
@@ -45,7 +47,60 @@ function Scale(p: { label: string; value: number; set: (n: number) => void; low:
   );
 }
 
-/** Thirty seconds of playtest feedback, kept with the play data in this browser. */
+/**
+ * Feedback from anyone, if they want to give it: a rating and a note, sent as a GitHub issue on the public repository
+ * (the game has no server to receive it). `about` says where it came from, in English, for us.
+ */
+export function GiveFeedback({ about }: { about: string }) {
+  const locale = useLocale();
+  const [open, setOpen] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [note, setNote] = useState('');
+  const [sent, setSent] = useState(false);
+  if (sent)
+    return (
+      <p className={cn(fine, 'text-left')} role="status">
+        {t('feedback.sent')}
+      </p>
+    );
+  if (!open)
+    return (
+      <button type="button" className={cn(link(), 'self-start text-[14px]')} onClick={() => setOpen(true)}>
+        {t('feedback.give')}
+      </button>
+    );
+  const send = () => {
+    const body = [`Rating: ${rating}/5`, `Where: ${about}`, `Language: ${locale} · Screen: ${innerWidth}×${innerHeight}`, '', note.trim()].join('\n');
+    window.open(`${REPO_URL}/issues/new?title=${encodeURIComponent(`Feedback: ${rating}/5`)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener');
+    setSent(true);
+  };
+  return (
+    <form
+      className="flex flex-col gap-3 rounded-card border border-line p-3.5"
+      aria-label={t('feedback.give')}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (rating) send();
+      }}
+    >
+      <Scale label={t('feedback.rate')} value={rating} set={setRating} low={t('feedback.fun.low')} high={t('feedback.fun.high')} />
+      <label className="text-[14px] font-semibold">
+        {t('feedback.comment')}
+        <textarea className={TEXTAREA} value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000} />
+      </label>
+      <div className="flex gap-2 *:flex-1">
+        <button type="submit" className={button()} disabled={!rating}>
+          {t('feedback.send')}
+        </button>
+        <button type="button" className={button('quiet')} onClick={() => setOpen(false)}>
+          {t('common.close')}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** The playtest's thirty seconds of questions, kept with the play data in this browser. Playtest mode only. */
 export function Feedback() {
   useLocale();
   const [open, setOpen] = useState(false);

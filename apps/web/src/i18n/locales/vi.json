@@ -150,6 +150,7 @@
   "gas.unconfirmed": "ETH thử nghiệm đã được gửi, nhưng Sepolia chưa xác nhận.",
   "footer.copy": "Sao chép kết quả",
   "footer.copied": "Đã sao chép: dán vào tin nhắn của bạn",
+  "footer.playtest": "Chế độ thử nghiệm",
 
   "cell.you": "bạn",
   "cell.itWas": "nó đã ở đây",
@@ -527,6 +528,11 @@
   "feedback.difference": "Theo cách của bạn: Bước và Lưới khác nhau thế nào?",
   "feedback.note": "Điều gì làm bạn bối rối hoặc thích thú?",
   "feedback.save": "Lưu",
+  "feedback.give": "Góp ý",
+  "feedback.rate": "Bạn thấy thế nào?",
+  "feedback.comment": "Bạn muốn nhắn gì không? (không bắt buộc)",
+  "feedback.send": "Gửi qua GitHub",
+  "feedback.sent": "Cảm ơn bạn! GitHub đã mở trong thẻ mới với góp ý của bạn, sẵn sàng để gửi.",
 
   "help.title": "Trợ giúp",
   "help.turn": "Mỗi lượt bạn đi tối đa 2 ô, rồi chọn một:",

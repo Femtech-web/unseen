@@ -1,0 +1,59 @@
+{
+  "checkedAt": "2026-12-12T01:58:55.197Z",
+  "chainId": 11155111,
+  "how": "Submitted with Sourcify API v2 (POST /v2/verify/11155111/<address>) from the Hardhat standard-JSON input; read back with GET https://sourcify.dev/server/v2/contract/11155111/<address>?fields=sources,compilation and every contracts/ source compared byte for byte with this repository.",
+  "note": "Compiled with metadata.bytecodeHash \"none\", so Sourcify reports \"match\" (bytecode) rather than \"exact_match\" (metadata). Before submitting, the local build was compared with the deployed code: every differing byte lies inside an immutable slot.",
+  "contracts": {
+    "HuntArena": {
+      "address": "0xdf6B3f81C81c6172d836050Ce8C39efb4681eD11",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": null,
+      "verifiedAt": "2026-12-12T01:33:28Z",
+      "matchId": "61799758",
+      "compiler": "0.8.27+commit.40a35a09",
+      "settings": {
+        "optimizer": {
+          "runs": 800,
+          "enabled": true
+        },
+        "evmVersion": "cancun"
+      },
+      "repo": "https://repo.sourcify.dev/11155111/0xdf6B3f81C81c6172d836050Ce8C39efb4681eD11"
+    },
+    "GetawayArena": {
+      "address": "0xd443F20568719b44D112621E8c2144fAa51d828C",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": null,
+      "verifiedAt": "2026-12-12T01:33:37Z",
+      "matchId": "61799767",
+      "compiler": "0.8.27+commit.40a35a09",
+      "settings": {
+        "optimizer": {
+          "runs": 800,
+          "enabled": true
+        },
+        "evmVersion": "cancun"
+      },
+      "repo": "https://repo.sourcify.dev/11155111/0xd443F20568719b44D112621E8c2144fAa51d828C"
+    },
+    "GlassArena": {
+      "address": "0x7b291a44B4E803DF01a3F0dC7E65e17ad61Ec4bf",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "verifiedAt": "2026-12-12T01:33:43Z",
+      "matchId": "61799777",
+      "compiler": "0.8.27+commit.40a35a09",
+      "settings": {
+        "optimizer": {
+          "runs": 800,
+          "enabled": true
+        },
+        "evmVersion": "cancun"
+      },
+      "repo": "https://repo.sourcify.dev/11155111/0x7b291a44B4E803DF01a3F0dC7E65e17ad61Ec4bf"
+    }
+  }
+}
