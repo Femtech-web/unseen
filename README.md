@@ -11,6 +11,7 @@
 
 [Play now](https://unseen-seven-azure.vercel.app) · [Challenge a friend](https://unseen-seven-azure.vercel.app/getaway) · Demo video: coming · [Check any game yourself](docs/examiner.md) · [Trust model](docs/trust-model.md) · [Verified source](#the-contracts)
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-ffd208)](LICENSE)
 ![Tests](https://img.shields.io/badge/tests-81%20passing-ffd208)
 ![Examiners](https://img.shields.io/badge/independent%20examiners-82%20games%2C%200%20failed-ffd208)
 ![Sourcify](https://img.shields.io/badge/Sourcify-3%20contracts%20verified-4fd18b)
@@ -223,5 +224,9 @@ Live hunts in development use a testnet gas drip whose key goes in `.secrets/dri
 - `packages/rules`: the TypeScript rules, belief model and simulator;
 - `examiner`: the independent checkers, one per mode;
 - `docs/results`: every measurement, dated.
+
+## License
+
+[MIT](LICENSE) for this repository's own code. The Zama libraries it builds on (`@fhevm/solidity`, `@zama-fhe/relayer-sdk`, `@fhevm/hardhat-plugin`) keep their own BSD-3-Clause-Clear license, which grants no patent rights; the Inter font is under the SIL Open Font License 1.1.
 
 This project is not audited, endorsed or operated by Zama. Use at your own risk.

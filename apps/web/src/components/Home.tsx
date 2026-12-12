@@ -217,6 +217,7 @@ export function Home(p: Props) {
                 </div>
               </>
             )}
+            <p className={fine}>{t('home.solo.note')}</p>
           </Mode>
         )}
 
@@ -225,12 +226,11 @@ export function Home(p: Props) {
             <a href="/getaway" className={cn(button('yellow'), 'text-center no-underline')}>
               {t('home.getaway.plan')}
             </a>
+            <p className={fine}>{t('home.getaway.note')}</p>
           </Mode>
         )}
 
-        <p className={fine}>
-          {t('home.fine.pass')}
-          <br />
+        <p className={cn(fine, 'pt-1')}>
           {GAME.name} ·{' '}
           <a href={addressUrl(SEPOLIA.arena)} target="_blank" rel="noreferrer">
             {t('home.fine.contract')}
