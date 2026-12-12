@@ -157,14 +157,7 @@ function Home({ onPlan }: { onPlan: () => void }) {
           ))}
         </div>
       )}
-      <p className={fine}>
-        {t('getaway.home.fine')}
-        <br />
-        {t('getaway.home.pass')} ·{' '}
-        <a href={docUrl('docs/getaway-design.md')} target="_blank" rel="noreferrer">
-          {t('getaway.home.how')}
-        </a>
-      </p>
+      <p className={fine}>{t('getaway.home.note')}</p>
     </section>
   );
 }

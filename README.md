@@ -31,7 +31,7 @@
 | | Do | See |
 |---|---|---|
 | 1 | Open [the game](https://unseen-seven-azure.vercel.app) and press **Learn by playing** | A guided hunt that teaches Step and Net in four taps |
-| 2 | Press **Hunt on Ethereum** | A live hunt on Sepolia, paid by a free guest pass. Each clue is decrypted for you alone |
+| 2 | Press **Start live hunt** | A live hunt on Sepolia, paid by a free guest pass. Each clue is decrypted for you alone |
 | 3 | Tap the **eye** at the top | Try to cheat: ask Zama's network for the hiding place, in public and with another player's key. Both are refused |
 | 4 | Finish the hunt | Where it really was each turn, "every clue you heard was true", and the contract's own onchain check |
 | 5 | **Getaway** tab, **Plan a getaway** | Seal an escape route, open the link in a second browser and hunt yourself. The route opens and is checked at the end |
