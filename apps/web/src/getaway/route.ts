@@ -36,6 +36,37 @@ export function playTurn(route: readonly Cell[], turn: number, move: Move): Turn
 /** The chase as it really happened, from the opened route and the hunter's public moves. */
 export const replay = (route: readonly Cell[], moves: readonly Move[]): TurnResult[] => moves.map((m, t) => playTurn(route, t, m));
 
+/** The turns the hider is on each square of the route (several where it waits). */
+export function routeTurns(route: readonly Cell[]): Map<Cell, number[]> {
+  const at = new Map<Cell, number[]>();
+  route.forEach((c, k) => at.set(c, [...(at.get(c) ?? []), k + 1]));
+  return at;
+}
+
+/** Turns as a short label: 2·3 for two, 1–8 for a longer wait. */
+export function turnsLabel(turns: readonly number[]): string {
+  const runs: number[][] = [];
+  for (const t of turns) {
+    const run = runs.at(-1);
+    if (run && run.at(-1) === t - 1) run.push(t);
+    else runs.push([t]);
+  }
+  return runs.map((r) => (r.length > 2 ? `${r[0]}–${r.at(-1)}` : r.join('·'))).join('·');
+}
+
+/**
+ * What a turn's distance alone does not explain. A hunter on a route square the hider had already left, or only
+ * reached later, missed all the same; a net can catch the hider from the square beside its own.
+ */
+export type TurnNote = { kind: 'left' | 'ahead'; square: string } | { kind: 'netNext' } | null;
+
+export function turnNote(route: readonly Cell[], r: TurnResult): TurnNote {
+  if (r.hit) return r.action === 'catch' && r.dest !== r.target ? { kind: 'netNext' } : null;
+  const turns = routeTurns(route).get(r.dest);
+  if (!turns) return null;
+  return { kind: turns.some((k) => k < r.turn) ? 'left' : 'ahead', square: turnsLabel(turns) };
+}
+
 /**
  * This browser's own check of an opened record against the rules: the route is legal exactly when the record
  * says so, and every result and hit is what the rules give for the hunter's public moves.

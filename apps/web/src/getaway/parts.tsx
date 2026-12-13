@@ -9,7 +9,7 @@ import { playtest } from '../playtest';
 import { cn } from '../ui/cn';
 import { button, clue as clueClass, clueLine, clueWord, input, link, row, splitBoard, splitRest } from '../ui/styles';
 import { bandOf, directionKey } from '../words';
-import { map, type TurnResult } from './route';
+import { map, routeTurns, turnNote, turnsLabel, type TurnResult } from './route';
 
 export const SMALL = 'text-[24px]';
 export const STRIP = 'flex items-center justify-between text-[13px] text-ink-2';
@@ -30,21 +30,22 @@ export function NetPips({ left }: { left: number }) {
   );
 }
 
-/** Turns as a short label: 2·3 for two, 1–8 for a longer wait. */
-function turnsLabel(turns: readonly number[]): string {
-  const runs: number[][] = [];
-  for (const t of turns) {
-    const run = runs.at(-1);
-    if (run && run.at(-1) === t - 1) run.push(t);
-    else runs.push([t]);
-  }
-  return runs.map((r) => (r.length > 2 ? `${r[0]}–${r.at(-1)}` : r.join('·'))).join('·');
-}
-
-/** Numbers each square with the turns the hider is there (2·3 means: waits there on turns 2 and 3). */
-export function RouteMarks({ route, start = true }: { route: readonly Cell[]; start?: boolean }) {
-  const at = new Map<Cell, number[]>();
-  route.forEach((c, k) => at.set(c, [...(at.get(c) ?? []), k + 1]));
+/**
+ * Numbers each square with the turns the hider is there (2·3 means: waits there on turns 2 and 3). A replay marks
+ * the turn it shows (`current`) and dims the squares the hider had not reached by then (after turn `reached`).
+ */
+export function RouteMarks({
+  route,
+  start = true,
+  current,
+  reached,
+}: {
+  route: readonly Cell[];
+  start?: boolean;
+  current?: number;
+  reached?: number;
+}) {
+  const at = routeTurns(route);
   return (
     <div className="pointer-events-none absolute inset-0 grid grid-cols-8 grid-rows-8 gap-1 p-1.5" aria-hidden="true">
       {start && (
@@ -58,7 +59,14 @@ export function RouteMarks({ route, start = true }: { route: readonly Cell[]; st
       {[...at].map(([c, turns]) => (
         <span
           key={c}
-          className="z-4 mt-0.75 ml-1 self-start justify-self-start text-[11px] font-[750] text-ink tabular-nums"
+          className={cn(
+            'z-4 mt-0.75 ml-1 self-start justify-self-start text-[11px] font-[750] tabular-nums',
+            current !== undefined && turns.includes(current)
+              ? 'rounded-[4px] bg-ink px-1 text-bg'
+              : reached !== undefined && turns[0]! > reached
+                ? 'text-ink-3'
+                : 'text-ink'
+          )}
           style={{ gridRow: rowOf(c) + 1, gridColumn: colOf(c) + 1 }}
         >
           {turnsLabel(turns)}
@@ -156,6 +164,21 @@ function chaseLine(role: Role, other: string, route: readonly Cell[], results: r
   return sentences(turnLine(role, other, r), then);
 }
 
+/** Where the hider was on the turn shown, and why the hunter's square did or did not count. */
+function whereLine(role: Role, other: string, route: readonly Cell[], results: readonly TurnResult[], step: number): string | null {
+  if (step === 0) return null;
+  const r = results[step - 1]!;
+  const note = turnNote(route, r);
+  const vars = named(other);
+  return sentences(
+    t(`getaway.replay.${role}.where`, { ...vars, turn: r.turn }),
+    note &&
+      (note.kind === 'netNext'
+        ? t(`getaway.replay.${role}.netNext`, vars)
+        : t(`getaway.replay.${role}.${note.kind}`, { ...vars, square: note.square }))
+  );
+}
+
 /** The chase replayed from the opened record: where the hider really was, turn by turn. */
 export function Replay({
   role,
@@ -185,6 +208,7 @@ export function Replay({
   }, [playing, step, results.length]);
 
   const at = step === 0 ? route[0]! : route[step - 1]!;
+  const where = whereLine(role, other, route, results, step);
   const toggle = () => {
     if (playing) return setPlaying(false);
     if (step >= results.length) setStep(0);
@@ -211,11 +235,13 @@ export function Replay({
           onActivate={() => undefined}
           onMode={() => undefined}
         />
+        <RouteMarks route={route} start={false} current={Math.max(1, step)} reached={Math.max(1, step)} />
       </div>
       <div className={splitRest}>
-        <p className="m-0 leading-[1.4] text-ink" aria-live="polite">
-          {chaseLine(role, other, route, results, step)}
-        </p>
+        <div className="flex flex-col gap-1.5" aria-live="polite">
+          <p className="m-0 leading-[1.4] text-ink">{chaseLine(role, other, route, results, step)}</p>
+          {where && <p className="m-0 text-[15px] leading-[1.45] text-ink-2">{where}</p>}
+        </div>
         <div className="flex items-center gap-2.5">
           <button type="button" className={button('quiet')} onClick={toggle}>
             {t(playing ? 'replay.pause' : 'replay.play')}
@@ -227,6 +253,7 @@ export function Replay({
             ›
           </button>
         </div>
+        <p className="m-0 text-[13px] leading-[1.45] text-ink-2">{t(`getaway.replay.${role}.rule`, named(other))}</p>
       </div>
     </>
   );

@@ -1,5 +1,5 @@
 # Unseen (codename BLACKOPS). Every command runs offline except the *-sepolia ones.
-#   make test           rules unit tests, gas drip limits, and contracts on the FHEVM mock (parity, confidentiality, adversarial, cost)
+#   make test           rules unit tests, gas drip limits, Getaway replay notes, and contracts on the FHEVM mock (parity, confidentiality, adversarial, cost)
 #   make sim            skill-vs-luck balance over simulated hunts → docs/results/balance-district-1.json
 #   make skill          reference players from random to careful, all three levels and Getaway → docs/results/skill-<date>.json
 #   make key            generate the Sepolia deployer key into .secrets/ (prints the address to fund)
@@ -9,7 +9,7 @@
 SHELL := /bin/bash
 HUNTS ?= 5
 
-.PHONY: install build format test test-rules test-drip test-contracts sim skill key deploy-sepolia bench-sepolia examine attack-sepolia
+.PHONY: install build format test test-rules test-drip test-replay test-contracts sim skill key deploy-sepolia bench-sepolia examine attack-sepolia
 
 install:
 	pnpm install
@@ -21,13 +21,16 @@ build:
 format:
 	npx prettier --write "apps/web/src/**/*.{ts,tsx,css}" "apps/web/next.config.ts" "packages/rules/{src,test}/*.ts" "scripts/sim/*.ts"
 
-test: build test-rules test-drip test-contracts
+test: build test-rules test-drip test-replay test-contracts
 
 test-rules:
 	pnpm --filter @blackops/rules test
 
 test-drip:
 	pnpm --filter @blackops/scripts test-drip
+
+test-replay:
+	pnpm --filter @blackops/scripts test-replay
 
 test-contracts:
 	cd contracts/evm && npx hardhat test

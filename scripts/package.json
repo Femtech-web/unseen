@@ -7,6 +7,7 @@
     "sim": "tsx sim/balance.ts",
     "skill": "tsx sim/skill.ts",
     "test-drip": "tsx --test ../apps/web/src/server/drip.test.ts",
+    "test-replay": "tsx --test ../apps/web/src/getaway/replay.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
