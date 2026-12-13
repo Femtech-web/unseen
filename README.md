@@ -9,7 +9,7 @@
 ### A hunt game on Ethereum where the hidden target stays encrypted onchain while you track it down.
 **Zama's FHE lets the contract move the target and answer your clues without ever decrypting them. When the hunt ends, anyone can check that every clue was true.**
 
-[Play now](https://unseen-seven-azure.vercel.app) · [Challenge a friend](https://unseen-seven-azure.vercel.app/getaway) · Demo video: coming · [Check any game yourself](docs/examiner.md) · [Trust model](docs/trust-model.md) · [Verified source](#the-contracts)
+[Demo video](https://youtu.be/nLmXgO6wGoU) · [Play now](https://unseen-seven-azure.vercel.app) · [Challenge a friend](https://unseen-seven-azure.vercel.app/getaway) · [Check any game yourself](docs/examiner.md) · [Trust model](docs/trust-model.md) · [Verified source](#the-contracts)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-ffd208)](LICENSE)
 ![Tests](https://img.shields.io/badge/tests-81%20passing-ffd208)
@@ -25,6 +25,8 @@
 ![A live hunt on Sepolia in dark mode: the Lookout on turn 4. Three cold clues (blue dots) leave three yellow squares where it can still be.](docs/images/live-hunt-dark.png)
 
 ## For judges
+
+**Watch first:** [the 3-minute demo](https://youtu.be/nLmXgO6wGoU).
 
 **Three minutes, on a phone or a laptop, no wallet:**
 
