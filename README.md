@@ -12,7 +12,7 @@
 [Demo video](https://youtu.be/nLmXgO6wGoU) · [Play now](https://unseen-seven-azure.vercel.app) · [Challenge a friend](https://unseen-seven-azure.vercel.app/getaway) · [Check any game yourself](docs/examiner.md) · [Trust model](docs/trust-model.md) · [Verified source](#the-contracts)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-ffd208)](LICENSE)
-![Tests](https://img.shields.io/badge/tests-81%20passing-ffd208)
+![Tests](https://img.shields.io/badge/tests-87%20passing-ffd208)
 ![Examiners](https://img.shields.io/badge/independent%20examiners-82%20games%2C%200%20failed-ffd208)
 ![Sourcify](https://img.shields.io/badge/Sourcify-3%20contracts%20verified-4fd18b)
 ![Languages](https://img.shields.io/badge/languages-6-4fd18b)
@@ -37,6 +37,10 @@
 | 3 | Tap the **eye** at the top | Try to cheat: ask Zama's network for the hiding place, in public and with another player's key. Both are refused |
 | 4 | Finish the hunt | Where it really was each turn, "every clue you heard was true", and the contract's own onchain check |
 | 5 | **Getaway** tab, **Plan a getaway** | Seal an escape route, open the link in a second browser and hunt yourself. The route opens and is checked at the end |
+
+**Or open two finished games**, played through the app:
+- **Getaway:** [chase 3d58fb1e1e762898](https://unseen-seven-azure.vercel.app/getaway/3d58fb1e1e762898). Step through the opened route: the hunter came within one square on turn 4 and threw a net on turn 5, and the hider still got away. The page replays the record in your browser and shows the contract's own check ([audit transaction](https://sepolia.etherscan.io/tx/0x4548343af9b2a6f52802d3175d83501784935331713ea4dd219914d343589535)).
+- **Solo Hunt:** hunt 13, caught on turn 7. A Solo Hunt's replay opens only in the player's browser. The contract's [audit transaction](https://sepolia.etherscan.io/tx/0x548d71be3cb6d65fce8722de38b31e71ab37eb5f78b3ce212c810febf18e208e) records it as consistent, and `node examiner/examine.mjs --hunt 13` replays it from public data.
 
 **Check every claim yourself**, from a clone with Node 22 and no key: `make examine` replays every finished game from public Sepolia data with two independent examiners. On 2026-12-12: **18 hunts and 64 chases, 0 failed checks.** The three contracts' source is [verified on Sourcify](#the-contracts).
 
@@ -174,7 +178,7 @@ None has an owner, an admin function or an upgrade path. Verified on Sourcify on
 
   A full 8-turn hunt is about 22M gas, a few hundred-thousandths of a test ETH at today's fees.
 - **FHE cost:** a Solo Hunt transaction uses at most 13.6% of the per-transaction HCU limit ([hcu-local.json](docs/results/hcu-local.json)); the heaviest Getaway transaction, the seal, 28.2%.
-- **Tests:** 81 in all: 13 for the rules, 47 for the contracts (parity with the TypeScript rules over every case, gas independence, access control, forged and replayed proofs, Getaway's seat claim and deadlines) and 21 for the gas drip (signatures, budgets, and server instances racing for the last top-up).
+- **Tests:** 87 in all: 13 for the rules, 47 for the contracts (parity with the TypeScript rules over every case, gas independence, access control, forged and replayed proofs, Getaway's seat claim and deadlines), 21 for the gas drip (signatures, budgets, and server instances racing for the last top-up) and 6 for the Getaway replay's turn notes.
 
 ## What you still trust
 
