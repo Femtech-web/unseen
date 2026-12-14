@@ -21,20 +21,27 @@ export const directionKey = (from: Cell, to: Cell): MessageKey => {
   return dr < 0 ? 'dir.up' : dr > 0 ? 'dir.down' : dc < 0 ? 'dir.left' : 'dir.right';
 };
 
-/** One plain line per replay step: what you did, what it was, what it did. */
-export function chaseLine(records: readonly TurnRecord[], level: Level, step: number): string {
+/**
+ * One plain line per replay step: what the hunter did, what it was, what it did. Told to the player ("you"), or to
+ * someone watching a finished hunt ("the hunter").
+ */
+export function chaseLine(records: readonly TurnRecord[], level: Level, step: number, to: 'player' | 'viewer' = 'player'): string {
   if (step === 0) return t('replay.start');
   const r = records[step - 1];
   if (!r) return '';
-  if (r.hit) return t(r.action === 'scan' ? 'replay.stepFound' : 'replay.netFound', { turn: r.turn });
+  const v = to === 'viewer';
+  if (r.hit) {
+    const found = r.action === 'scan' ? (v ? 'replay.viewer.stepFound' : 'replay.stepFound') : v ? 'replay.viewer.netFound' : 'replay.netFound';
+    return t(found, { turn: r.turn });
+  }
   const away = manhattan(r.targetBefore, r.hunter);
   const did =
     r.action === 'scan'
-      ? t('replay.scan', { turn: r.turn, word: t(`band.${r.result as Band}`), count: away })
-      : t('replay.net', { turn: r.turn, count: away });
+      ? t(v ? 'replay.viewer.scan' : 'replay.scan', { turn: r.turn, word: t(`band.${r.result as Band}`), count: away })
+      : t(v ? 'replay.viewer.net' : 'replay.net', { turn: r.turn, count: away });
   if (r.targetAfter !== r.targetBefore) {
     const dir = t(directionKey(r.targetBefore, r.targetAfter));
-    return sentences(did, t(level.movement === 'whenNear' ? 'replay.slipped' : 'replay.moved', { dir }));
+    return sentences(did, t(level.movement === 'whenNear' ? (v ? 'replay.viewer.slipped' : 'replay.slipped') : 'replay.moved', { dir }));
   }
   const cornered = level.movement === 'always' || (level.movement === 'whenNear' && runs(level, r.targetBefore, r.hunter));
   return sentences(did, cornered && t('replay.cornered'));

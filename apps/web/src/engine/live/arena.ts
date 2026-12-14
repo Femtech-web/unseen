@@ -3,16 +3,19 @@ import {
   DISTRICT_ONE,
   LEVELS,
   checkTranscript,
+  levelByCode,
   type Action,
   type Band,
   type Cell,
   type Level,
   type LevelId,
+  type TranscriptCheck,
   type TurnInput,
 } from '@blackops/rules';
 import { Interface, type TransactionReceipt } from 'ethers';
 import { SEPOLIA } from '../../config';
 import type { MessageKey } from '../../i18n';
+import { replayRecord } from '../../hunt/record';
 import type { HuntEngine, HuntSession, Reveal, RevealStage, TurnOutcome, TurnStage, Verdict } from '../types';
 import { Sender, race } from './chain';
 import { afterCompute, clearValue, openPublic, readClue, relayer, type Opened } from './fhe';
@@ -24,6 +27,7 @@ export const arena = new Interface([
   'function finish(uint256 huntId, bool hit, bytes proof)',
   'function audit(uint256 huntId, bytes cleartexts, bytes decryptionProof)',
   'function targetHandle(uint256 huntId) view returns (bytes32)',
+  'function transcriptHandles(uint256 huntId) view returns (bytes32[])',
   'function huntOf(uint256 huntId) view returns (address player, uint8 level, uint8 hunter, uint8 turn, uint8 netsUsed, uint8 status, uint8 verdict)',
   'function turnOf(uint256 huntId, uint256 index) view returns (uint8 hunter, uint8 action, bytes32 draw, bytes32 result, bytes32 hit, bytes32 targetAfter)',
   'event HuntStarted(uint256 indexed huntId, address indexed player, uint8 level)',
@@ -47,13 +51,47 @@ function event(receipt: TransactionReceipt, name: string) {
   throw new Error(`${name} missing from ${receipt.hash}`);
 }
 
-async function view(fn: 'huntOf' | 'turnOf' | 'targetHandle', args: unknown[]) {
+async function view(fn: 'huntOf' | 'turnOf' | 'targetHandle' | 'transcriptHandles', args: unknown[]) {
   const raw = await race((p) => p.call({ to: SEPOLIA.arena, data: arena.encodeFunctionData(fn, args) }));
   return arena.decodeFunctionResult(fn, raw);
 }
 
 /** The encrypted square the target is on now: a handle anyone can read, a value nobody can. */
 export const targetHandle = async (huntId: bigint): Promise<string> => (await view('targetHandle', [huntId]))[0] as string;
+
+const HUNT_STATUS = ['none', 'active', 'captured', 'escaped', 'abandoned'] as const;
+const AUDIT = ['none', 'consistent', 'inconsistent'] as const;
+
+/** A hunt as anyone can read it from the chain: no wallet, nothing private. */
+export interface PublicHunt {
+  readonly level: Level;
+  readonly status: (typeof HUNT_STATUS)[number];
+  readonly turns: number;
+  readonly verdict: (typeof AUDIT)[number];
+}
+
+export async function readHunt(huntId: bigint): Promise<PublicHunt> {
+  const h = await view('huntOf', [huntId]);
+  return {
+    level: levelByCode(Number(h.level)),
+    status: HUNT_STATUS[Number(h.status)] ?? 'none',
+    turns: Number(h.turn),
+    verdict: AUDIT[Number(h.verdict)] ?? 'none',
+  };
+}
+
+/** Opens a finished hunt's record (public once it ends) and replays it in this browser. */
+export async function openHunt(huntId: bigint, hunt: PublicHunt): Promise<TranscriptCheck> {
+  const [handles] = await view('transcriptHandles', [huntId]);
+  const list = [...(handles as string[])];
+  const turns = await Promise.all(Array.from({ length: hunt.turns }, (_, t) => view('turnOf', [huntId, t])));
+  const opened = await openPublic(list, 300_000);
+  return replayRecord(
+    hunt.level,
+    turns.map((r) => ({ hunter: Number(r.hunter), action: Number(r.action) })),
+    list.map((h) => clearValue(opened, h))
+  );
+}
 
 /** A live hunt as this browser remembers it, so a reload can pick it up where it was. */
 export interface SavedHunt {

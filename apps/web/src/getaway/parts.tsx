@@ -17,7 +17,7 @@ export const LIST = 'm-0 flex flex-col gap-2 pl-5 text-[15px] leading-[1.45]';
 export const TOOL = 'disabled:cursor-default disabled:opacity-40';
 const QUESTION = 'text-[14px] text-ink-2';
 /** A square button beside a full-width one, for stepping a replay. */
-const NARROW =
+export const NARROW =
   'flex-[0_0_52px] rounded-[14px] border-0 bg-paper py-[15px] text-[16px] font-[650] text-ink disabled:cursor-default disabled:opacity-50';
 
 export function NetPips({ left }: { left: number }) {

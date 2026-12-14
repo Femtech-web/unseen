@@ -8,6 +8,7 @@
     "skill": "tsx sim/skill.ts",
     "test-drip": "tsx --test ../apps/web/src/server/drip.test.ts",
     "test-replay": "tsx --test ../apps/web/src/getaway/replay.test.ts",
+    "test-hunt-page": "tsx --test ../apps/web/src/hunt/public.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
