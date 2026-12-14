@@ -9,7 +9,7 @@
 ### A hunt game on Ethereum where the hidden target stays encrypted onchain while you track it down.
 **Zama's FHE lets the contract move the target and answer your clues without ever decrypting them. When the hunt ends, anyone can check that every clue was true.**
 
-[Demo video](https://youtu.be/nLmXgO6wGoU) · [Play now](https://unseen-seven-azure.vercel.app) · [Challenge a friend](https://unseen-seven-azure.vercel.app/getaway) · [Check any game yourself](docs/examiner.md) · [Trust model](docs/trust-model.md) · [Verified source](#the-contracts)
+[Demo video](https://youtu.be/nLmXgO6wGoU) · [Play now](https://unseen.femdev.site) · [Challenge a friend](https://unseen.femdev.site/getaway) · [Check any game yourself](docs/examiner.md) · [Trust model](docs/trust-model.md) · [Verified source](#the-contracts)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-ffd208)](LICENSE)
 ![Tests](https://img.shields.io/badge/tests-87%20passing-ffd208)
@@ -32,14 +32,14 @@
 
 | | Do | See |
 |---|---|---|
-| 1 | Open [the game](https://unseen-seven-azure.vercel.app) and press **Learn by playing** | A guided hunt that teaches Step and Net in four taps |
+| 1 | Open [the game](https://unseen.femdev.site) and press **Learn by playing** | A guided hunt that teaches Step and Net in four taps |
 | 2 | Press **Start live hunt** | A live hunt on Sepolia, paid by a free guest pass. Each clue is decrypted for you alone |
 | 3 | Tap the **eye** at the top | Try to cheat: ask Zama's network for the hiding place, in public and with another player's key. Both are refused |
 | 4 | Finish the hunt | Where it really was each turn, "every clue you heard was true", and the contract's own onchain check |
 | 5 | **Getaway** tab, **Plan a getaway** | Seal an escape route, open the link in a second browser and hunt yourself. The route opens and is checked at the end |
 
 **Or open two finished games**, played through the app:
-- **Getaway:** [chase 3d58fb1e1e762898](https://unseen-seven-azure.vercel.app/getaway/3d58fb1e1e762898). Step through the opened route: the hunter came within one square on turn 4 and threw a net on turn 5, and the hider still got away. The page replays the record in your browser and shows the contract's own check ([audit transaction](https://sepolia.etherscan.io/tx/0x4548343af9b2a6f52802d3175d83501784935331713ea4dd219914d343589535)).
+- **Getaway:** [chase 3d58fb1e1e762898](https://unseen.femdev.site/getaway/3d58fb1e1e762898). Step through the opened route: the hunter came within one square on turn 4 and threw a net on turn 5, and the hider still got away. The page replays the record in your browser and shows the contract's own check ([audit transaction](https://sepolia.etherscan.io/tx/0x4548343af9b2a6f52802d3175d83501784935331713ea4dd219914d343589535)).
 - **Solo Hunt:** hunt 13, caught on turn 7. A Solo Hunt's replay opens only in the player's browser. The contract's [audit transaction](https://sepolia.etherscan.io/tx/0x548d71be3cb6d65fce8722de38b31e71ab37eb5f78b3ce212c810febf18e208e) records it as consistent, and `node examiner/examine.mjs --hunt 13` replays it from public data.
 
 **Check every claim yourself**, from a clone with Node 22 and no key: `make examine` replays every finished game from public Sepolia data with two independent examiners. On 2026-12-12: **18 hunts and 64 chases, 0 failed checks.** The three contracts' source is [verified on Sourcify](#the-contracts).
